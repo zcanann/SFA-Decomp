@@ -119,7 +119,6 @@ void wcapertures_update(GameObject* obj) {
     WCApertureSetup* setup = (WCApertureSetup*)obj->anim.placementData;
     WCApertureState* state = obj->extra;
     GameObject* player = Obj_GetPlayerObject();
-    ModelLight* light;
     int alpha;
     int target;
 
@@ -155,12 +154,11 @@ void wcapertures_update(GameObject* obj) {
         obj->anim.alpha = nextAlpha < target ? target : nextAlpha;
     }
 
-    light = state->light;
-    if (light != NULL) {
+    if (state->light != NULL) {
         if (obj->anim.alpha > 128) {
-            modelLightStruct_setEnabled(light, 1, 1.0f);
+            modelLightStruct_setEnabled(state->light, 1, 1.0f);
         } else {
-            modelLightStruct_setEnabled(light, 0, 1.0f);
+            modelLightStruct_setEnabled(state->light, 0, 1.0f);
         }
     }
 }

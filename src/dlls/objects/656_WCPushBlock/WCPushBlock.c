@@ -1,11 +1,7 @@
 /*
  * WCPushBlock (DLL 656) - the sliding push-block puzzle object in the
- * Walled City (WC). Two block variants (anim.bankIndex: VARIANT_A vs B)
- * ride a shared tile grid owned by a separate level-controller object,
- * found via objGetNearestTypeTo on controller group
- * WCPUSHBLOCK_CONTROLLER_GROUP; the controller's WCLevelContInterface
- * (vtable at controller+0x68) does all tile<->world mapping, move tracing
- * and tile-occupancy writes (A/B method pairs).
+ * Walled City (WC). The model bank selects the same grid as WCTile.
+ * WCLevelCont maps cells to world positions and traces each slide.
  *
  * Per-frame phase machine: INIT_MOVE places the block at its initial tile;
  * IDLE fades in, polls the player push and traces a move; SLIDING eases
@@ -44,8 +40,6 @@
 #include "main/audio/sfx_keep_alive_api.h"
 #include "main/audio/sfx_play_api.h"
 
-#define WCPUSHBLOCK_CONTROLLER_GROUP 9
-
 #define WCPUSHBLOCK_PHASE_INIT_MOVE 0
 #define WCPUSHBLOCK_PHASE_IDLE      1
 #define WCPUSHBLOCK_PHASE_SLIDING   2
@@ -53,8 +47,6 @@
 #define WCPUSHBLOCK_PHASE_LOCKED    4
 #define WCPUSHBLOCK_PHASE_FADE_IN   5
 #define WCPUSHBLOCK_PHASE_SOLVED    6
-
-#define WCPUSHBLOCK_VARIANT_A 1
 
 #define WCPUSHBLOCK_DIR_POS_X 0
 #define WCPUSHBLOCK_DIR_NEG_X 1
@@ -80,7 +72,7 @@ void wcpushblock_init(GameObject* obj, WCPushBlockSetup* setup) {
     obj->anim.alpha = 0;
     obj->anim.bankIndex = setup->modelIndex;
     if (obj->anim.bankIndex >= obj->anim.modelInstance->modelCount) {
-        obj->anim.bankIndex = 0;
+        obj->anim.bankIndex = WC_GRID_MODEL_B;
     }
     ObjHitbox_SetStateIndex(obj, obj->anim.hitReactState, obj->anim.bankIndex);
     state->block.tileIndex = setup->initialTile;
@@ -102,7 +94,7 @@ void wcpushblock_update(GameObject* obj) {
 
     range = 100000.0f;
     if (state->block.controller == NULL) {
-        state->block.controller = objGetNearestTypeTo(WCPUSHBLOCK_CONTROLLER_GROUP, obj, &range);
+        state->block.controller = objGetNearestTypeTo(WCLEVELCONT_OBJGROUP, obj, &range);
         obj->anim.alpha = 0;
         return;
     }
@@ -115,7 +107,7 @@ void wcpushblock_update(GameObject* obj) {
     obj->objectFlags &= ~0x100;
 
     if (state->flags.phase != WCPUSHBLOCK_PHASE_SOLVED) {
-        if (obj->anim.bankIndex == WCPUSHBLOCK_VARIANT_A) {
+        if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
             if (mainGetBit(GAMEBIT_WC_PushBlockASolved)) {
                 state->flags.phase = WCPUSHBLOCK_PHASE_SOLVED;
                 WC_LEVEL_CONT_INTERFACE(state->block.controller)
@@ -141,7 +133,7 @@ void wcpushblock_update(GameObject* obj) {
     }
 
     if (state->flags.phase != WCPUSHBLOCK_PHASE_FADE_OUT && state->flags.phase != WCPUSHBLOCK_PHASE_FADE_IN) {
-        if (obj->anim.bankIndex == WCPUSHBLOCK_VARIANT_A) {
+        if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
             objfx_spawnBoxBurst(obj, 1, 2.0f, 3, 1, 50, 65.0f, 2.0f, 65.0f, NULL, 0);
         } else {
             objfx_spawnBoxBurst(obj, 1, 2.0f, 1, 1, 50, 65.0f, 2.0f, 65.0f, NULL, 0);
@@ -150,7 +142,7 @@ void wcpushblock_update(GameObject* obj) {
 
     switch (state->flags.phase) {
     case WCPUSHBLOCK_PHASE_INIT_MOVE:
-        if (obj->anim.bankIndex == WCPUSHBLOCK_VARIANT_A) {
+        if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
             WC_LEVEL_CONT_INTERFACE(state->block.controller)
                 ->getInitialTileXYA(state->block.tileIndex, &state->block.cellX, &state->block.cellZ);
             WC_LEVEL_CONT_INTERFACE(state->block.controller)
@@ -171,7 +163,7 @@ void wcpushblock_update(GameObject* obj) {
         obj->anim.velocityX = 0.0f;
         obj->anim.velocityZ = 0.0f;
         if (playerIsPushingObject(player, obj, &state->block.pushDir)) {
-            if (obj->anim.bankIndex == WCPUSHBLOCK_VARIANT_A) {
+            if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
                 if (state->block.pushDir == WCPUSHBLOCK_DIR_POS_X) {
                     state->moveResult = WC_LEVEL_CONT_INTERFACE(state->block.controller)
                                             ->traceMoveA(obj, state->block.cellX, state->block.cellZ,
@@ -286,7 +278,7 @@ void wcpushblock_update(GameObject* obj) {
 
             if (state->moveResult == WCPUSHBLOCK_MOVE_RESULT_LOCKED) {
                 state->flags.phase = WCPUSHBLOCK_PHASE_LOCKED;
-                if (obj->anim.bankIndex == WCPUSHBLOCK_VARIANT_A) {
+                if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
                     if (gameBitIncrement(GAMEBIT_WC_PushBlockACount) != WCPUSHBLOCK_REQUIRED_LOCK_COUNT) {
                         Sfx_PlayFromObject(NULL, SFXTRIG_sc_menuups16k_ca);
                     }
@@ -302,14 +294,14 @@ void wcpushblock_update(GameObject* obj) {
                     Sfx_PlayFromObject(obj, SFXTRIG_mv_bflconc1);
                 }
             } else {
-                if (obj->anim.bankIndex == WCPUSHBLOCK_VARIANT_A) {
+                if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
                     mainSetBits(GAMEBIT_WC_PushBlockAFade, 1);
                 } else {
                     mainSetBits(GAMEBIT_WC_PushBlockBFade, 1);
                 }
             }
             if (state->flags.phase != WCPUSHBLOCK_PHASE_FADE_OUT) {
-                if (obj->anim.bankIndex == WCPUSHBLOCK_VARIANT_A) {
+                if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
                     WC_LEVEL_CONT_INTERFACE(state->block.controller)
                         ->setTileA(0, state->block.cellX, state->block.cellZ);
                     WC_LEVEL_CONT_INTERFACE(state->block.controller)
@@ -339,7 +331,7 @@ void wcpushblock_update(GameObject* obj) {
         obj->anim.alpha = CLAMP_EXPR(alpha, 0, alpha);
 
         if (obj->anim.alpha == 0 && wcblock_isPlayerAwayFromStoredCell(obj, &state->block, Obj_GetPlayerObject())) {
-            if (obj->anim.bankIndex == WCPUSHBLOCK_VARIANT_A) {
+            if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
                 WC_LEVEL_CONT_INTERFACE(state->block.controller)
                     ->getInitialTileXYA(state->block.tileIndex, &state->block.cellX, &state->block.cellZ);
                 WC_LEVEL_CONT_INTERFACE(state->block.controller)
@@ -399,7 +391,7 @@ void wcpushblock_free(void) {
 int wcpushblock_getObjectTypeId(GameObject* obj) {
     int modelIndex = ((WCPushBlockSetup*)obj->anim.placement)->modelIndex;
     if (modelIndex >= obj->anim.modelInstance->modelCount) {
-        modelIndex = 0;
+        modelIndex = WC_GRID_MODEL_B;
     }
 
     return (modelIndex << 11) | 0x400;
@@ -417,7 +409,7 @@ int wcblock_isPlayerAwayFromStoredCell(GameObject* obj, WCBlockState* state, Gam
     f32 minZ;
     f32 maxZ;
 
-    if (obj->anim.bankIndex == WCPUSHBLOCK_VARIANT_A) {
+    if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
         WC_LEVEL_CONT_INTERFACE(state->controller)->getInitialTileXYA(state->tileIndex, &state->cellX, &state->cellZ);
         WC_LEVEL_CONT_INTERFACE(state->controller)->tileAToWorldPos(obj, state->cellX, state->cellZ, &x, &z);
     } else {

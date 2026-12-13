@@ -23,8 +23,6 @@
 #include "sys/objects.h"
 #include "main/game_timer_control_api.h"
 
-#define WCLEVELCONT_OBJGROUP 0x9
-
 /* env effects co-activated once on first update (gated by gamebit 0xe05) alongside the sky preset; opaque distinct roles */
 #define WCLEVELCONT_ENVFX_A 0x1fb
 #define WCLEVELCONT_ENVFX_B 0x1ff
@@ -307,7 +305,7 @@ int wclevelcont_seqFn(GameObject* obj, int unused, ObjSeqState* animUpdate) {
     return 0;
 }
 
-int wclevelcont_traceMoveB(GameObject* obj, s16 a, s16 b, f32* outX, f32* outZ, int dx, int dy) {
+u8 wclevelcont_traceMoveB(GameObject* obj, s16 a, s16 b, f32* outX, f32* outZ, int dx, int dy) {
     int i;
     int limit;
 
@@ -427,7 +425,7 @@ void wclevelcont_getInitialTileXYB(s16 value, s16* outTileX, s16* outTileY) {
     }
 }
 
-int wclevelcont_getTileB(s16 tileX, s16 tileY) {
+u8 wclevelcont_getTileB(s16 tileX, s16 tileY) {
     if (tileX < 0 || tileX > 7 || tileY < 0 || tileY > 7) {
         return 0;
     }
@@ -460,7 +458,7 @@ void wclevelcont_tileBToWorldPos(GameObject* obj, s16 tileX, s16 tileY, f32* out
     }
 }
 
-int wclevelcont_traceMoveA(GameObject* obj, s16 a, s16 b, f32* outX, f32* outZ, int dx, int dy) {
+u8 wclevelcont_traceMoveA(GameObject* obj, s16 a, s16 b, f32* outX, f32* outZ, int dx, int dy) {
     int i;
     int limit;
 
@@ -586,7 +584,7 @@ void wclevelcont_getInitialTileXYA(s16 value, s16* outTileX, s16* outTileY) {
     }
 }
 
-int wclevelcont_getTileA(s16 tileX, s16 tileY) {
+u8 wclevelcont_getTileA(s16 tileX, s16 tileY) {
     if (tileX < 0 || tileX > 7 || tileY < 0 || tileY > 7) {
         return 0;
     }

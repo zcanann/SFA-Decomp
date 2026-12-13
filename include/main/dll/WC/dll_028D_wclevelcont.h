@@ -6,24 +6,32 @@
 #include "game/objects/object.h"
 #include "main/objseq.h"
 
+#define WCLEVELCONT_OBJGROUP 9
+
+/* Both the blocks and their targets select the grid by model bank. */
+enum WCGridModel {
+    WC_GRID_MODEL_B = 0,
+    WC_GRID_MODEL_A = 1,
+};
+
 typedef struct WCLevelContInterface WCLevelContInterface;
 
 struct WCLevelContInterface {
     u8 pad00[0x20];
-    void (*tileAToWorldPos)(GameObject* obj, int tileX, int tileY, f32* outX, f32* outZ);
+    void (*tileAToWorldPos)(GameObject* obj, s16 tileX, s16 tileY, f32* outX, f32* outZ);
     void (*worldPosToTileA)(GameObject* obj, f32 x, f32 z, s16* outTileX, s16* outTileY);
-    void (*setTileA)(int value, int tileX, int tileY);
-    int (*getTileA)(int tileX, int tileY);
-    void (*getInitialTileXYA)(int value, s16* outTileX, s16* outTileY);
-    void (*getSolvedTileXYA)(int value, s16* outTileX, s16* outTileY);
-    u8 (*traceMoveA)(GameObject* obj, int tileX, int tileY, f32* outX, f32* outZ, int dx, int dy);
-    void (*tileBToWorldPos)(GameObject* obj, int tileX, int tileY, f32* outX, f32* outZ);
+    void (*setTileA)(int value, s16 tileX, s16 tileY);
+    u8 (*getTileA)(s16 tileX, s16 tileY);
+    void (*getInitialTileXYA)(s16 value, s16* outTileX, s16* outTileY);
+    void (*getSolvedTileXYA)(s16 value, s16* outTileX, s16* outTileY);
+    u8 (*traceMoveA)(GameObject* obj, s16 tileX, s16 tileY, f32* outX, f32* outZ, int dx, int dy);
+    void (*tileBToWorldPos)(GameObject* obj, s16 tileX, s16 tileY, f32* outX, f32* outZ);
     void (*worldPosToTileB)(GameObject* obj, f32 x, f32 z, s16* outTileX, s16* outTileY);
-    void (*setTileB)(int value, int tileX, int tileY);
-    int (*getTileB)(int tileX, int tileY);
-    void (*getInitialTileXYB)(int value, s16* outTileX, s16* outTileY);
-    void (*getSolvedTileXYB)(int value, s16* outTileX, s16* outTileY);
-    u8 (*traceMoveB)(GameObject* obj, int tileX, int tileY, f32* outX, f32* outZ, int dx, int dy);
+    void (*setTileB)(int value, s16 tileX, s16 tileY);
+    u8 (*getTileB)(s16 tileX, s16 tileY);
+    void (*getInitialTileXYB)(s16 value, s16* outTileX, s16* outTileY);
+    void (*getSolvedTileXYB)(s16 value, s16* outTileX, s16* outTileY);
+    u8 (*traceMoveB)(GameObject* obj, s16 tileX, s16 tileY, f32* outX, f32* outZ, int dx, int dy);
 };
 
 #define WC_LEVEL_CONT_INTERFACE(controller) (*(WCLevelContInterface**)((controller)->anim.dll))
@@ -130,13 +138,13 @@ extern u8 gWcTileGridA[][8];
 
 void wclevelcont_getSolvedTileXYB(s16 value, s16* outTileX, s16* outTileY);
 void wclevelcont_getInitialTileXYB(s16 value, s16* outTileX, s16* outTileY);
-int wclevelcont_getTileB(s16 tileX, s16 tileY);
+u8 wclevelcont_getTileB(s16 tileX, s16 tileY);
 void wclevelcont_setTileB(int value, s16 tileX, s16 tileY);
 void wclevelcont_worldPosToTileB(GameObject* obj, f32 px, f32 pz, s16* outTileX, s16* outTileY);
 void wclevelcont_tileBToWorldPos(GameObject* obj, s16 tileX, s16 tileY, f32* outX, f32* outZ);
 void wclevelcont_getSolvedTileXYA(s16 value, s16* outTileX, s16* outTileY);
 void wclevelcont_getInitialTileXYA(s16 value, s16* outTileX, s16* outTileY);
-int wclevelcont_getTileA(s16 tileX, s16 tileY);
+u8 wclevelcont_getTileA(s16 tileX, s16 tileY);
 void wclevelcont_setTileA(int value, s16 tileX, s16 tileY);
 void wclevelcont_worldPosToTileA(GameObject* obj, f32 px, f32 pz, s16* outTileX, s16* outTileY);
 void wclevelcont_tileAToWorldPos(GameObject* obj, s16 tileX, s16 tileY, f32* outX, f32* outZ);
@@ -148,10 +156,10 @@ void wclevelcont_hitDetect(void);
 void wclevelcont_syncProgressBits(WcLevelControlState* state);
 void wclevelcont_update(GameObject* obj);
 void wclevelcont_updateAct2State(GameObject* obj, WcLevelControlState* state);
-int wclevelcont_traceMoveA(GameObject* obj, s16 x, s16 y, f32* outX, f32* outZ, int dx, int dy);
+u8 wclevelcont_traceMoveA(GameObject* obj, s16 x, s16 y, f32* outX, f32* outZ, int dx, int dy);
 void wclevelcont_updateAct1State(GameObject* obj, WcLevelControlState* state);
 int wclevelcont_seqFn(GameObject* obj, int unused, ObjSeqState* animUpdate);
-int wclevelcont_traceMoveB(GameObject* obj, s16 x, s16 y, f32* outX, f32* outZ, int dx, int dy);
+u8 wclevelcont_traceMoveB(GameObject* obj, s16 x, s16 y, f32* outX, f32* outZ, int dx, int dy);
 void wclevelcont_init(GameObject* obj);
 void wclevelcont_release(void);
 void wclevelcont_initialise(void);

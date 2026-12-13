@@ -1382,15 +1382,15 @@ enum GameBitId {
     GAMEBIT_WC_TimedPuzzleBComplete = 0x802,             /* WCLevelCont saves a checkpoint when the beacon B sequence timer expires. */
     GAMEBIT_MMP_SeqBit1A0803 = 0x803,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit1A; table 0 */
     GAMEBIT_MMP_SeqBit180804 = 0x804,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit18; table 2 */
-    GAMEBIT_WC_PushBlockAFade = 0x808,                   /* Push-block puzzle A's fade flag, aliased locally in dll_0290_wcpushblock.h as WCPUSHBLOCK_GAMEBIT_A_FADE. WCTile names the same bit its own tile-A fade */
-    GAMEBIT_WC_PushBlockBFade = 0x809,                   /* Push-block puzzle B's fade flag (WCPUSHBLOCK_GAMEBIT_B_FADE). WCTile names the same bit its own tile-B fade */
+    GAMEBIT_WC_PushBlockAFade = 0x808,                   /* Grid A is resetting. WCPushBlock and WCTile fade out together before returning to their starting cells. */
+    GAMEBIT_WC_PushBlockBFade = 0x809,                   /* Grid B is resetting. WCPushBlock and WCTile fade out together before returning to their starting cells. */
     GAMEBIT_MMP_SeqBit1A080B = 0x80B,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit1A; table 0 */
     GAMEBIT_MMP_SeqBit18080C = 0x80C,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit18; table 2 */
     GAMEBIT_OFB_Open080F = 0x80F,                        /* Named from map data alone - nothing in the code or in any name list mentions it: kraztest/DFP_RoundDo objId= param=open; table 2 */
     GAMEBIT_WC_PushBlockACount = 0x810,                  /* How many of push-block puzzle A's four blocks are placed - a counter, not a flag: wclevelcont marks the puzzle solved when it reads 4, and clears it on reset and at init beside restoring gWcTileGridA */
     GAMEBIT_WC_PushBlockBCount = 0x811,                  /* Push-block puzzle B's placed-block count, the counterpart to GAMEBIT_WC_PushBlockACount */
-    GAMEBIT_WC_PushBlockASolved = 0x812,                 /* Push-block puzzle A solved, which wclevelcont_init reads back into WCLEVELCTL_FLAG_TILE_A; two DLLs alias it locally from either end - WCPUSHBLOCK_GAMEBIT_A_SOLVED for the cause and WCTILE_GAMEBIT_A_HIDE for its effect on the tiles */
-    GAMEBIT_WC_PushBlockBSolved = 0x813,                 /* Push-block puzzle B solved (WCPUSHBLOCK_GAMEBIT_B_SOLVED / WCTILE_GAMEBIT_B_HIDE), read back into WCLEVELCTL_FLAG_TILE_B */
+    GAMEBIT_WC_PushBlockASolved = 0x812,                 /* All four blocks on grid A are locked. Hides the targets and triggers the sun aperture sequence. */
+    GAMEBIT_WC_PushBlockBSolved = 0x813,                 /* All four blocks on grid B are locked. Hides the targets and triggers the moon aperture sequence. */
     GAMEBIT_WC_Open0814 = 0x814,                         /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCGeneralDo objId= param=open; table 2 */
     GAMEBIT_WC_Open0815 = 0x815,                         /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCGeneralDo objId= param=open; table 2 */
     GAMEBIT_WC_HitAnimTarget0816 = 0x816,                /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/HitAnimator objId= param=target; table 2 */
