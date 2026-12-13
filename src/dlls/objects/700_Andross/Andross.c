@@ -298,12 +298,12 @@ void andross_processPartHits(GameObject* obj, AndrossState* state) {
                 primaryTextureState = 0;
             }
             texture = objFindTexture(obj, textureIndex * 2, 0);
-            texture->textureId = primaryTextureState << 8;
+            texture->frameFixed = primaryTextureState << 8;
             if ((u32)textureIndex == 2 && (u8)textureState == 1) {
                 textureState = 0;
             }
             texture = objFindTexture(obj, textureIndex * 2 + 1, 0);
-            texture->textureId = (u8)textureState << 8;
+            texture->frameFixed = (u8)textureState << 8;
         }
     }
 }

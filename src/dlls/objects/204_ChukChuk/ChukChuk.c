@@ -134,7 +134,7 @@ void ChukChuk_update(GameObject* obj) {
             if ((int)state->glowPhase == CHUKCHUK_GLOW_PRIMED_PHASE) {
                 state->flags |= CHUKCHUK_FLAG_PRIMED;
             }
-            texture->textureId = gChukChukGlowTextureRamp[(int)state->glowPhase] << 8;
+            texture->frameFixed = gChukChukGlowTextureRamp[(int)state->glowPhase] << 8;
             phaseLimit = CHUKCHUK_GLOW_RAMP_COUNT;
             nextPhase = (state->glowPhase += 1.0f);
             if (phaseLimit == nextPhase) {
@@ -146,7 +146,7 @@ void ChukChuk_update(GameObject* obj) {
             } else {
                 state->glowPhase = 0.0f;
             }
-            texture->textureId = 0;
+            texture->frameFixed = 0;
         }
         player = Obj_GetPlayerObject();
         playerDeltaX = player->anim.localPosX - obj->anim.localPosX;

@@ -4259,10 +4259,10 @@ void ObjSeq_ApplyFrameCurves(GameObject* obj, GameObject* seqObj, ObjSeqState* s
             tex5 = objFindTexture(seqObj, 5, 0);
             tex2 = objFindTexture(seqObj, 4, 0);
             if (tex5 != NULL) {
-                tex5->textureId = (s16)seq->texId5 << 8;
+                tex5->frameFixed = (s16)seq->texId5 << 8;
             }
             if (tex2 != NULL) {
-                tex2->textureId = (s16)seq->texId4 << 8;
+                tex2->frameFixed = (s16)seq->texId4 << 8;
             }
         }
     } else {

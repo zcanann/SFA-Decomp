@@ -59,7 +59,7 @@ void CF_DoorLight_update(GameObject* obj) {
                     state->currentFrame = state->resetFrame;
                 }
             }
-            textureFrame->textureId = state->currentFrame;
+            textureFrame->frameFixed = state->currentFrame;
         }
     }
 }

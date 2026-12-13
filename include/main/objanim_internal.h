@@ -300,7 +300,7 @@ typedef struct ObjAttachPoint {
 } ObjAttachPoint;
 
 typedef struct ObjTextureRuntimeSlot {
-    s32 textureId;
+    s32 frameFixed; /* Texture animation frame with eight fractional bits. */
     u8 pad04[4];
     s16 offsetS;
     s16 offsetT;
@@ -685,6 +685,7 @@ STATIC_ASSERT(sizeof(ObjHitVolumeRuntimeTransform) == 0x18);
 STATIC_ASSERT(sizeof(ObjHitVolumeRuntimeBounds) == 0x05);
 STATIC_ASSERT(sizeof(ObjTextureSlotDef) == 0x02);
 STATIC_ASSERT(sizeof(ObjTextureRuntimeSlot) == 0x10);
+STATIC_ASSERT(offsetof(ObjTextureRuntimeSlot, frameFixed) == 0x00);
 
 STATIC_ASSERT(sizeof(ObjDef) == 0x9C);
 STATIC_ASSERT(offsetof(ObjDef, avoidMinDistance) == 0x84);

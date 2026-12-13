@@ -61,7 +61,7 @@ void DR_EnergyDisc_update(GameObject* obj)
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL)
         {
-            texture->textureId = 0x100;
+            texture->frameFixed = 0x100;
         }
 
         texture = objFindTexture(obj, 0, 0);
@@ -96,7 +96,7 @@ void DR_EnergyDisc_init(GameObject* obj, DrenergydiscPlacement* setup)
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL)
         {
-            texture->textureId = 0x100;
+            texture->frameFixed = 0x100;
         }
     }
     else
@@ -105,7 +105,7 @@ void DR_EnergyDisc_init(GameObject* obj, DrenergydiscPlacement* setup)
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL)
         {
-            texture->textureId = 0;
+            texture->frameFixed = 0;
         }
     }
     obj->objectFlags =

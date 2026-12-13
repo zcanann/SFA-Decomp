@@ -216,9 +216,9 @@ void CFCrate_update(GameObject* obj) {
         break;
     case CFCRATE_OBJ_VFP_LOCKSYM: {
         ObjTextureRuntimeSlot* texture = objFindTexture(obj, 0, 0);
-        if ((texture != NULL) && (mainGetBit(state->gameBitA) != 0) && (texture->textureId == 0)) {
+        if ((texture != NULL) && (mainGetBit(state->gameBitA) != 0) && (texture->frameFixed == 0)) {
             Sfx_PlayFromObject(obj, SFXTRIG_en_littletink22_3c4);
-            texture->textureId = CFCRATE_LOCK_ACTIVE_TEXTURE_ID;
+            texture->frameFixed = CFCRATE_LOCK_ACTIVE_TEXTURE_ID;
         }
         break;
     }

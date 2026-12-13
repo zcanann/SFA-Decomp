@@ -36,7 +36,7 @@ int drgenerator_SeqFn(GameObject* obj, int unused, ObjSeqState* animUpdate)
             ObjTextureRuntimeSlot* t = objFindTexture(obj, 0, 0);
             if (t != 0)
             {
-                t->textureId = 0;
+                t->frameFixed = 0;
             }
         }
     }
@@ -96,7 +96,7 @@ void drgenerator_hitDetect(GameObject* obj)
         spawnExplosion(obj, 50.0f, 1, 1, 1, 1, 0, 1, 0);
         if (tex != 0)
         {
-            tex->textureId = 0x100;
+            tex->frameFixed = 0x100;
         }
     }
     state->flags.b0 = 1;
@@ -161,7 +161,7 @@ void drgenerator_init(GameObject* obj, DrgeneratorPlacement* placement)
         t = objFindTexture(obj, 0, 0);
         if (t != 0)
         {
-            t->textureId = 0x100;
+            t->frameFixed = 0x100;
         }
     }
     state->hitsRemaining = 2;

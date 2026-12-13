@@ -65,13 +65,13 @@ int Door_animEventCallback(GameObject* obj, int unused, ObjSeqState* animUpdate)
         if ((state->closeFlags & DOOR_CLOSE_FLAG_REQUESTED) != 0) {
             texture = objFindTexture(obj, DOOR_CLOSE_REQUEST_TEXTURE_SLOT, DOOR_TEXTURE_INDEX);
             if (texture != NULL) {
-                texture->textureId = DOOR_LATCHED_TEXTURE_ID;
+                texture->frameFixed = DOOR_LATCHED_TEXTURE_ID;
             }
         }
         if ((state->closeFlags & DOOR_CLOSE_FLAG_READY) != 0) {
             texture = objFindTexture(obj, DOOR_CLOSE_READY_TEXTURE_SLOT, DOOR_TEXTURE_INDEX);
             if (texture != NULL) {
-                texture->textureId = DOOR_LATCHED_TEXTURE_ID;
+                texture->frameFixed = DOOR_LATCHED_TEXTURE_ID;
             }
         }
     }

@@ -1401,7 +1401,7 @@ static u8 addShaderLayerStages(GameObject* obj, Shader* shader, ModelRenderOpTex
                             slotCount = objectDef->textureSlotCount;
                             for (slotIndex = 0; slotIndex < slotCount; slotIndex++) {
                                 if ((int)materialId == slotDefs->materialIndex) {
-                                    texture = textureGetAnimationFrame(texture, textureSlots[slotIndex].textureId);
+                                    texture = textureGetAnimationFrame(texture, textureSlots[slotIndex].frameFixed);
                                     break;
                                 }
                                 slotDefs++;

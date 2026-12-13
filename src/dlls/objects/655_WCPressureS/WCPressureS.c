@@ -213,9 +213,9 @@ void wcpressures_update(GameObject* obj) {
 
     texture = objFindTexture(obj, 0, 0);
     if (texture != NULL) {
-        texture->textureId =
+        texture->frameFixed =
             state->mode == WCPRESSURES_MODE_PRESSED ? WCPRESSURES_TEXTURE_PRESSED : WCPRESSURES_TEXTURE_DEFAULT;
-        texture->textureId <<= WCPRESSURES_TEXTURE_SHIFT;
+        texture->frameFixed <<= WCPRESSURES_TEXTURE_SHIFT;
     }
 }
 

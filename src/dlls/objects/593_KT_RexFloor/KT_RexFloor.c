@@ -89,7 +89,7 @@ void KT_RexFloorSwitch_update(GameObject* obj)
     obj->userData1 = mainGetBit(placement->activeBit);
     tex = objFindTexture(obj, 0, 0);
     if (obj->userData1 <= 1) {
-        tex->textureId = 0;
+        tex->frameFixed = 0;
         if (obj->userData1 == 0 && obj->userData2 != 0) {
             state->flags |= KTREXFLOORSWITCH_FLAG_SINKING;
         }
@@ -120,7 +120,7 @@ void KT_RexFloorSwitch_update(GameObject* obj)
         }
     } else {
         if (obj->userData2 != 0) {
-            tex->textureId = 0x100;
+            tex->frameFixed = 0x100;
             state->flags &= ~KTREXFLOORSWITCH_FLAG_CHARGE_LOCKED;
         } else {
             int curveId;
@@ -307,7 +307,7 @@ void KT_RexFloorSwitch_update(GameObject* obj)
             {
                 state->scrollSpeed = 8.0f;
             }
-            scroll = (int)(timeDelta * state->scrollSpeed + tex->textureId);
+            scroll = (int)(timeDelta * state->scrollSpeed + tex->frameFixed);
             if (scroll > 0x200)
             {
                 scroll = 0x200 - (scroll - 0x200);
@@ -318,11 +318,11 @@ void KT_RexFloorSwitch_update(GameObject* obj)
                 scroll = 0x200 - scroll;
                 state->scrollSpeed = -state->scrollSpeed;
             }
-            tex->textureId = scroll;
+            tex->frameFixed = scroll;
         }
         else
         {
-            scroll = (int)(timeDelta * state->scrollSpeed + tex->textureId);
+            scroll = (int)(timeDelta * state->scrollSpeed + tex->frameFixed);
             if (scroll > 0x200)
             {
                 scroll = 0x200 - (scroll - 0x200);
@@ -333,16 +333,16 @@ void KT_RexFloorSwitch_update(GameObject* obj)
                 scroll = 0x100;
                 state->scrollSpeed = 0.0f;
             }
-            tex->textureId = scroll;
+            tex->frameFixed = scroll;
         }
         if ((state->flags & KTREXFLOORSWITCH_FLAG_MOVING) == 0)
         {
             (*gPartfxInterface)->spawnEffect(obj, KTREXFLOORSWITCH_PARTFX_SETTLED, NULL, 2, -1, NULL);
         }
     } else {
-        if (tex->textureId != 0)
+        if (tex->frameFixed != 0)
         {
-            scroll = (int)(timeDelta * state->scrollSpeed + tex->textureId);
+            scroll = (int)(timeDelta * state->scrollSpeed + tex->frameFixed);
             if (scroll > 0x200)
             {
                 scroll = 0x200 - (scroll - 0x200);
@@ -352,7 +352,7 @@ void KT_RexFloorSwitch_update(GameObject* obj)
             {
                 scroll = 0;
             }
-            tex->textureId = scroll;
+            tex->frameFixed = scroll;
         }
     }
     state->prevGraceTimer = state->graceTimer;

@@ -721,7 +721,7 @@ enum GameBitId {
     GAMEBIT_DIM_SeqBit1A01FE = 0x1FE,                    /* Named from map data alone - nothing in the code or in any name list mentions it: snowmines/DIMSeqObjec objId= param=bit1A; table 2 */
     GAMEBIT_LINKB_SeqBit180200 = 0x200,                  /* Named from map data alone - nothing in the code or in any name list mentions it: linkb/linkB_Stone objId= param=bit18; table 2 */
     GAMEBIT_ITEM_WCSunStone_Got = 0x201,                 /* table 2. Backs the collectable item C-menu entry the game labels "Use Sun Stone" (its owned bit) */
-    GAMEBIT_ITEM_WCSunStone_Used = 0x202,                /* table 2. the sun temple DLL checks it as one of its four Walled City inventory bits, its C. Backs the collectable item C-menu entry the game labels "Use Sun Stone" (its used bit) */
+    GAMEBIT_ITEM_WCSunStone_Used = 0x202,                /* table 2. Used bit for "Use Sun Stone". WCInvUseObj checks it in act 2. */
     GAMEBIT_WC_TempleDiaBStage0 = 0x203,                 /* Walled City temple rotating-dial (bank B) - stage 0 complete, gWcTempleDiaGameBitsB[0]; bank chosen by ObjAnim.bankIndex != 0, otherwise as bank A */
     GAMEBIT_WC_TrexRunStart = 0x204,                     /* The last condition before the T-rex challenge starts: with the run requested, wclevelcont waits on this to clear the four lever bits and enter its TREX_INIT mode */
     GAMEBIT_WC_AllSwitchesActivated = 0x205,             /* Walled City - set by wclevelcont_updateAct2State once all three floor switches (0xC58/0xC59/0xC5A) read set; latches WCLEVELCTL_FLAG_SWITCHES and plays the confirm sfx */
@@ -771,7 +771,7 @@ enum GameBitId {
     GAMEBIT_SH_ThornTailRelated023D = 0x23D,             /* table 1; related to ThornTail */
     GAMEBIT_ITEM_SilverKey241_Got = 0x241,               /* table 0. Backs the collectable item C-menu entry the game labels "Use Silver Key" (its owned bit) */
     GAMEBIT_ITEM_SilverKey241_Used = 0x242,              /* table 2. Backs the collectable item C-menu entry the game labels "Use Silver Key" (its used bit) */
-    GAMEBIT_ITEM_WCMoonStone_Used = 0x243,               /* table 2. the sun temple DLL checks it as its Walled City inventory bit D. Backs the collectable item C-menu entry the game labels "Use Moon Stone" (its used bit) */
+    GAMEBIT_ITEM_WCMoonStone_Used = 0x243,               /* table 2. Used bit for "Use Moon Stone". WCInvUseObj checks it in act 2. */
     GAMEBIT_WC_MoonApertureSequenceStarted = 0x244,      /* WCSeqObject 0x41474 sets this when the moon aperture triggers sequence 11. */
     GAMEBIT_ITEM_TrickyFlame_Got = 0x245,                /* table 2 */
     GAMEBIT_WM_LaserTarToggle024C = 0x24C,               /* Read out of the retail placement data: warlock/WM_LaserTar toggleGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
@@ -785,8 +785,8 @@ enum GameBitId {
     GAMEBIT_LINKB_TrickyStateB = 0x256,                  /* LINKB_levco's second Tricky state bit, paired with GAMEBIT_LINKB_TrickyStateA */
     GAMEBIT_CF_PrisonDooClosedLatch0258 = 0x258,         /* Read out of the retail placement data: clouddungeon/CFPrisonDoo closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_CF_PrisonDooClosedLatch0259 = 0x259,         /* Read out of the retail placement data: clouddungeon/CFPrisonDoo closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
-    GAMEBIT_ITEM_WCGoldTooth_Used = 0x25A,               /* table 2. the sun temple DLL checks it as its Walled City inventory bit A. Backs the collectable item C-menu entry the game labels "Use Gold Tooth" (its used bit) */
-    GAMEBIT_ITEM_WCSilverTooth_Used = 0x25B,             /* table 2. the sun temple DLL checks it as its Walled City inventory bit B. Backs the collectable item C-menu entry the game labels "Use Silver Tooth" (its used bit) */
+    GAMEBIT_ITEM_WCGoldTooth_Used = 0x25A,               /* table 2. Used bit for "Use Gold Tooth". WCTrexStatu model 0 checks it at init. */
+    GAMEBIT_ITEM_WCSilverTooth_Used = 0x25B,             /* table 2. Used bit for "Use Silver Tooth". WCTrexStatu model 1 checks it at init. */
     GAMEBIT_WC_SunApertureArmed = 0x25C,                 /* Solving push-block puzzle A triggers WCSeqObject 0x4145B, which arms the sun aperture. */
     GAMEBIT_WC_MoonApertureArmed = 0x25D,                /* Solving push-block puzzle B triggers WCSeqObject 0x41458, which arms the moon aperture. */
     GAMEBIT_DIM2_IcicleActive = 0x25E,                   /* The DLL names this one itself: GAMEBIT_DIM2_ICICLE_ACTIVE in DIM_Boss.c */

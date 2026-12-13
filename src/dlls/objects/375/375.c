@@ -36,12 +36,12 @@ int dll_177_updateTextureAnimation(GameObject* obj) {
     case DLL_177_TEXTURE_STATE_FADE_IN:
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL) {
-            alpha = texture->textureId + framesThisStep * 0x10;
-            if (alpha > 0x100) {
-                alpha = 0x100;
+            alpha = texture->frameFixed + framesThisStep * 16;
+            if (alpha > 256) {
+                alpha = 256;
                 state->textureState = DLL_177_TEXTURE_STATE_PULSE;
             }
-            texture->textureId = alpha;
+            texture->frameFixed = alpha;
         }
         break;
     case DLL_177_TEXTURE_STATE_PULSE:
@@ -51,7 +51,7 @@ int dll_177_updateTextureAnimation(GameObject* obj) {
             phaseStep = (state->pulsePhase + framesThisStep * 800) & 0xFFFF;
             state->pulsePhase = phaseStep;
             phase = (DLL_177_PI * (f32)(u32)state->pulsePhase) / DLL_177_HALF_CYCLE_UNITS;
-            texture->textureId = (s32)(DLL_177_TEXTURE_VALUE_MAXIMUM -
+            texture->frameFixed = (s32)(DLL_177_TEXTURE_VALUE_MAXIMUM -
                                        DLL_177_TEXTURE_PULSE_AMPLITUDE * (DLL_177_UNIT_VALUE - mathCosf(phase)));
         }
         break;
@@ -96,9 +96,9 @@ void dll_177_init(GameObject* obj, const Dll177Placement* placement) {
     texture = objFindTexture(obj, 0, 0);
     if (texture != NULL) {
         if (state->textureState == DLL_177_TEXTURE_STATE_PULSE) {
-            texture->textureId = 1;
+            texture->frameFixed = 1;
         } else {
-            texture->textureId = 0;
+            texture->frameFixed = 0;
         }
     }
     state->pulsePhase = 0;

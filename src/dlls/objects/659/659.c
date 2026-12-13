@@ -10,9 +10,9 @@
  * Until its activation bit latches, suntemple_update watches the
  * engine-written INTERACT_FLAG_ACTIVATED bit in anim.resetHitboxFlags
  * and, when the player interacts, runs the configured trigger
- * sequence - choosing an alternate "+2" slot for the WarpStone-inventory
- * sequence (SUNTEMPLE_SEQ_WC_INV_USE) based on map-event mode and the
- * inventory game bits. Activation either clears a gate bit or latches the
+ * sequence. WCInvUseObj uses slot + 2 if either tooth has been used
+ * in act 1 or either stone has been used in act 2.
+ * Activation either clears a gate bit or latches the
  * activation bit and swaps the texture (SUNTEMPLE_TEXTURE_LATCHED). Once
  * latched it can preempt/run a sequence and is otherwise inert. The
  * SUNTEMPLE_SEQ_TIMER_LOCKOUT sequence disables the hitbox while the game
@@ -52,14 +52,10 @@ const Vec3f gSunTempleRestartPos = {-6318.10009765625f, -1232.0f, -5884.0f};
 #define SUNTEMPLE_FLAG_PREEMPT_ARG_4         0x80
 
 #define SUNTEMPLE_SEQUENCE_INVALID    -1
-#define SUNTEMPLE_SEQ_WC_INV_USE      0x526
+#define SUNTEMPLE_ROMDEF_WC_INV_USE   0x526
 #define SUNTEMPLE_SEQ_TIMER_LOCKOUT   0x830
 #define SUNTEMPLE_TEXTURE_LATCHED     0x100 /* coincidentally equal to SUNTEMPLE_BUTTON_DISABLE_MASK */
 #define SUNTEMPLE_BUTTON_DISABLE_MASK 0x100 /* coincidentally equal to SUNTEMPLE_TEXTURE_LATCHED */
-#define SUNTEMPLE_GAMEBIT_WC_INV_A    0x25a
-#define SUNTEMPLE_GAMEBIT_WC_INV_B    0x25b
-#define SUNTEMPLE_GAMEBIT_WC_INV_C    0x202
-#define SUNTEMPLE_GAMEBIT_WC_INV_D    0x243
 
 int suntemple_interactCallback(GameObject* obj, int unused, ObjSeqState* animUpdate) {
     GameObject* gameObj = obj;
@@ -77,7 +73,7 @@ int suntemple_interactCallback(GameObject* obj, int unused, ObjSeqState* animUpd
                 mainSetBits(cfg->activationGameBit, 1);
                 tex = objFindTexture(obj, 0, 0);
                 if (tex != NULL) {
-                    tex->textureId = SUNTEMPLE_TEXTURE_LATCHED;
+                    tex->frameFixed = SUNTEMPLE_TEXTURE_LATCHED;
                 }
             }
             break;
@@ -134,7 +130,7 @@ void suntemple_update(GameObject* obj) {
     if (state->activationLatched == 0) {
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL) {
-            texture->textureId = 0;
+            texture->frameFixed = 0;
         }
         gameObj->anim.localPosX = cfg->base.posX;
         gameObj->anim.localPosY = cfg->base.posY;
@@ -173,13 +169,13 @@ void suntemple_update(GameObject* obj) {
         if ((gameObj->anim.resetHitboxFlags & INTERACT_FLAG_ACTIVATED) != 0) {
             if (cfg->readyEventId == -1 || (*gGameUIInterface)->isItemBeingUsed(cfg->readyEventId) != 0) {
                 if (cfg->triggerSlot != -1) {
-                    if (gameObj->anim.romDefNo == SUNTEMPLE_SEQ_WC_INV_USE) {
-                        if (state->mapEventMode == 1 && (mainGetBit(SUNTEMPLE_GAMEBIT_WC_INV_A) != 0 ||
-                                                         mainGetBit(SUNTEMPLE_GAMEBIT_WC_INV_B) != 0)) {
+                    if (gameObj->anim.romDefNo == SUNTEMPLE_ROMDEF_WC_INV_USE) {
+                        if (state->mapEventMode == 1 && (mainGetBit(GAMEBIT_ITEM_WCGoldTooth_Used) != 0 ||
+                                                         mainGetBit(GAMEBIT_ITEM_WCSilverTooth_Used) != 0)) {
                             (*gObjectTriggerInterface)
                                 ->runSequence(cfg->triggerSlot + 2, (void*)obj, SUNTEMPLE_SEQUENCE_INVALID);
-                        } else if (state->mapEventMode == 2 && (mainGetBit(SUNTEMPLE_GAMEBIT_WC_INV_C) != 0 ||
-                                                                mainGetBit(SUNTEMPLE_GAMEBIT_WC_INV_D) != 0)) {
+                        } else if (state->mapEventMode == 2 && (mainGetBit(GAMEBIT_ITEM_WCSunStone_Used) != 0 ||
+                                                                mainGetBit(GAMEBIT_ITEM_WCMoonStone_Used) != 0)) {
                             (*gObjectTriggerInterface)
                                 ->runSequence(cfg->triggerSlot + 2, (void*)obj, SUNTEMPLE_SEQUENCE_INVALID);
                         } else {
@@ -195,7 +191,7 @@ void suntemple_update(GameObject* obj) {
                     mainSetBits(cfg->activationGameBit, 1);
                     texture = objFindTexture(obj, 0, 0);
                     if (texture != NULL) {
-                        texture->textureId = SUNTEMPLE_TEXTURE_LATCHED;
+                        texture->frameFixed = SUNTEMPLE_TEXTURE_LATCHED;
                     }
                 }
                 if ((cfg->flags & SUNTEMPLE_FLAG_CLEAR_GATE_BIT) != 0) {
@@ -249,7 +245,7 @@ void suntemple_init(GameObject* obj, SunTempleSetup* setup) {
     if (state->activationLatched != 0) {
         ObjTextureRuntimeSlot* texture = objFindTexture(obj, 0, 0);
         if (texture != NULL) {
-            texture->textureId = SUNTEMPLE_TEXTURE_LATCHED;
+            texture->frameFixed = SUNTEMPLE_TEXTURE_LATCHED;
         }
     }
 }

@@ -524,7 +524,7 @@ void AppleOnTree_update(GameObject* obj) {
             if (frac > ((AppleOnTreeState*)state)->fallEnd) {
                 val = (int)obj->extra;
                 texture = objFindTexture(obj, 0, 0);
-                texture->textureId = 0;
+                texture->frameFixed = 0;
                 ((AppleOnTreeState*)val)->fallScale = 1.0f;
                 obj->anim.rootMotionScale = obj->anim.modelInstance->rootMotionScaleBase;
                 Obj_SetActiveModelIndex(obj, APPLE_ON_TREE_FALLEN_MODEL_INDEX);
@@ -541,7 +541,7 @@ void AppleOnTree_update(GameObject* obj) {
                 fc *= fc;
                 state = 0x100 - (int)((fc * fc) / ((AppleOnTreeState*)val)->fallBlendDivisor);
                 texture = objFindTexture(obj, 0, 0);
-                texture->textureId = state;
+                texture->frameFixed = state;
                 ((AppleOnTreeState*)val)->fallScale = 0.75f * fallProgress + 0.25f;
                 obj->anim.rootMotionScale =
                     obj->anim.modelInstance->rootMotionScaleBase * ((AppleOnTreeState*)val)->fallScale;
@@ -598,7 +598,7 @@ void AppleOnTree_update(GameObject* obj) {
                     obj->anim.rotZ = (f32)((AppleOnTreeState*)state)->rotZ * fb;
                 }
                 texture = objFindTexture(obj, 0, 0);
-                texture->textureId = (int)(64.0f * frac);
+                texture->frameFixed = (int)(64.0f * frac);
                 appleontree_handleCollectableHit(obj);
             }
             break;
@@ -694,7 +694,7 @@ void AppleOnTree_init(GameObject* obj, AppleOnTreePlacement* placement) {
             } else {
                 AppleOnTreeState* reread = obj->extra;
                 texture = objFindTexture(obj, 0, 0);
-                texture->textureId = 0;
+                texture->frameFixed = 0;
                 reread->fallScale = 1.0f;
                 obj->anim.rootMotionScale = obj->anim.modelInstance->rootMotionScaleBase;
                 Obj_SetActiveModelIndex(obj, APPLE_ON_TREE_FALLEN_MODEL_INDEX);

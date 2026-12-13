@@ -13411,10 +13411,10 @@ void playerDoEyeAnims(GameObject* obj, PlayerState* state) {
         ObjTextureRuntimeSlot* t5 = objFindTexture(obj, 5, 0);
         ObjTextureRuntimeSlot* t4 = objFindTexture(obj, 4, 0);
         if (t5 != NULL) {
-            t5->textureId = 0x200;
+            t5->frameFixed = 0x200;
         }
         if (t4 != NULL) {
-            t4->textureId = 0x200;
+            t4->frameFixed = 0x200;
         }
     }
     if ((state->flags360 & 0x2000000u) == 0) {

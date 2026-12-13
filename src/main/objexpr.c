@@ -1146,13 +1146,13 @@ void characterCloseEyes(GameObject* obj, void* state) {
     if (foundA == NULL || foundB == NULL) {
         return;
     }
-    val = foundB->textureId;
+    val = foundB->frameFixed;
     val += framesThisStep * 0x30;
     if (val >= 0x200) {
         val = 0x200;
     }
-    foundA->textureId = val;
-    foundB->textureId = val;
+    foundA->frameFixed = val;
+    foundB->frameFixed = val;
     ((CharacterEyeAnimState*)state)->blinkState = 1;
 }
 
@@ -1173,7 +1173,7 @@ void characterDoEyeAnims(GameObject* obj, void* stateData) {
         int st;
         int v;
 
-        v = b->textureId;
+        v = b->frameFixed;
         st = state->blinkState;
 
         switch (st & 0xf) {
@@ -1207,8 +1207,8 @@ void characterDoEyeAnims(GameObject* obj, void* stateData) {
                     state->blinkTimer = 0x28;
                 }
             }
-            a->textureId = v;
-            b->textureId = v;
+            a->frameFixed = v;
+            b->frameFixed = v;
             break;
         }
         characterDoEyeMovements(obj, state, 0.0f);

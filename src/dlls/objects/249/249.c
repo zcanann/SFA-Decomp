@@ -116,7 +116,7 @@ void ProjectileSwitch_hitDetect(GameObject* obj) {
         }
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL) {
-            texture->textureId = PROJECTILE_SWITCH_TEXTURE_OFF;
+            texture->frameFixed = PROJECTILE_SWITCH_TEXTURE_OFF;
         }
         updatedState->isOn = 0;
         mainSetBits(switchState->gameBitId, 0);
@@ -129,7 +129,7 @@ void ProjectileSwitch_hitDetect(GameObject* obj) {
         }
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL) {
-            texture->textureId = PROJECTILE_SWITCH_TEXTURE_ON;
+            texture->frameFixed = PROJECTILE_SWITCH_TEXTURE_ON;
         }
         updatedState->isOn = 1;
         mainSetBits(switchState->gameBitId, 1);
@@ -152,7 +152,7 @@ void ProjectileSwitch_update(GameObject* obj) {
             updatedState = obj->extra;
             texture = objFindTexture(obj, 0, 0);
             if (texture != NULL) {
-                texture->textureId = PROJECTILE_SWITCH_TEXTURE_OFF;
+                texture->frameFixed = PROJECTILE_SWITCH_TEXTURE_OFF;
             }
             updatedState->isOn = 0;
         }
@@ -161,7 +161,7 @@ void ProjectileSwitch_update(GameObject* obj) {
             updatedState = obj->extra;
             texture = objFindTexture(obj, 0, 0);
             if (texture != NULL) {
-                texture->textureId = PROJECTILE_SWITCH_TEXTURE_ON;
+                texture->frameFixed = PROJECTILE_SWITCH_TEXTURE_ON;
             }
             updatedState->isOn = 1;
         }
@@ -215,14 +215,14 @@ void ProjectileSwitch_init(GameObject* obj, ProjectileSwitchPlacement* placement
         switchState = obj->extra;
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL) {
-            texture->textureId = PROJECTILE_SWITCH_TEXTURE_ON;
+            texture->frameFixed = PROJECTILE_SWITCH_TEXTURE_ON;
         }
         switchState->isOn = 1;
     } else {
         switchState = obj->extra;
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL) {
-            texture->textureId = PROJECTILE_SWITCH_TEXTURE_OFF;
+            texture->frameFixed = PROJECTILE_SWITCH_TEXTURE_OFF;
         }
         switchState->isOn = 0;
     }

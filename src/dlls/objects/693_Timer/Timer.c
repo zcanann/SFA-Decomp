@@ -165,11 +165,11 @@ void timer_update(GameObject* obj) {
         int scroll = (int)(durationRatio * gTimerTextureScrollScale);
         ObjTextureRuntimeSlot* texPtr = objFindTexture(obj, 0, 0);
         if (texPtr != 0) {
-            textureId[0] = texPtr->textureId + scroll * framesThisStep;
+            textureId[0] = texPtr->frameFixed + scroll * framesThisStep;
             if (textureId[0] > 512) {
                 textureId[0] -= 512;
             }
-            texPtr->textureId = textureId[0];
+            texPtr->frameFixed = textureId[0];
         }
         if (light != NULL) {
             /* Retail reads the uninitialized local if the texture lookup failed. */

@@ -711,7 +711,7 @@ void kaldachom_update(GameObject* obj) {
                 scrollPhase =
                     mathSinf((gKaldachomPi[0] * (f32)(s32)((KaldachomControl*)ref)->textureScrollAngle) / gKaldachomAngleUnitScale[0]);
                 scrollPhase = 1.0f + scrollPhase;
-                ((ObjTextureRuntimeSlot*)texture)->textureId = (int)(gKaldachomTextureIdScale[0] * scrollPhase);
+                ((ObjTextureRuntimeSlot*)texture)->frameFixed = (int)(gKaldachomTextureIdScale[0] * scrollPhase);
                 player = Obj_GetPlayerObject();
                 objectState->ground.baddie.targetObj = player;
                 kaldachom_handleAnimEvents(obj, objectState, &objectState->ground);

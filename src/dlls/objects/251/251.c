@@ -240,7 +240,7 @@ void PressureSwitchFB_update(GameObject* obj) {
                     if (state->flags.active != 0) {
                         texture = objFindTexture(obj, 0, 0);
                         if (texture != NULL) {
-                            texture->textureId = PRESSURESWITCHFB_PRESSED_TEXTURE_ID;
+                            texture->frameFixed = PRESSURESWITCHFB_PRESSED_TEXTURE_ID;
                         }
                         state->flags.latched = 1;
                     }
@@ -252,7 +252,7 @@ void PressureSwitchFB_update(GameObject* obj) {
                         if (state->flags.active != 0) {
                             texture = objFindTexture(obj, 0, 0);
                             if (texture != NULL) {
-                                texture->textureId = PRESSURESWITCHFB_PRESSED_TEXTURE_ID;
+                                texture->frameFixed = PRESSURESWITCHFB_PRESSED_TEXTURE_ID;
                             }
                             state->flags.latched = 1;
                         }
@@ -284,7 +284,7 @@ void PressureSwitchFB_update(GameObject* obj) {
                 if (mainGetBit(placement->pressedGameBit) == 0) {
                     texture = objFindTexture(obj, 0, 0);
                     if (texture != NULL) {
-                        texture->textureId = PRESSURESWITCHFB_DISABLED_TEXTURE_ID;
+                        texture->frameFixed = PRESSURESWITCHFB_DISABLED_TEXTURE_ID;
                     }
                     state->flags.latched = 0;
                     state->flags.released = 1;
@@ -375,7 +375,7 @@ void PressureSwitchFB_init(GameObject* obj, PressureSwitchFBPlacement* placement
         if (flags->active) {
             texture = objFindTexture(obj, 0, 0);
             if (texture != NULL) {
-                texture->textureId = PRESSURESWITCHFB_PRESSED_TEXTURE_ID;
+                texture->frameFixed = PRESSURESWITCHFB_PRESSED_TEXTURE_ID;
             }
         }
     }

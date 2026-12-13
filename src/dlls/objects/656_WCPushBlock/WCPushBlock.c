@@ -101,7 +101,7 @@ void wcpushblock_update(GameObject* obj) {
 
     tex = objFindTexture(obj, 0, 0);
     if (tex != NULL) {
-        tex->textureId = 0;
+        tex->frameFixed = 0;
     }
 
     obj->objectFlags &= ~0x100;
@@ -363,7 +363,7 @@ void wcpushblock_update(GameObject* obj) {
     case WCPUSHBLOCK_PHASE_LOCKED:
         tex = objFindTexture(obj, 0, 0);
         if (tex != NULL) {
-            tex->textureId = 0x100;
+            tex->frameFixed = 0x100;
         }
         obj->objectFlags |= 0x100;
         break;
