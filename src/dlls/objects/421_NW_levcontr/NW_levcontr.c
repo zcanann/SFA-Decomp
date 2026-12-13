@@ -221,7 +221,7 @@ void nwLevelControl_update(GameObject* obj) {
             }
             break;
         case NW_LEVEL_CONTROL_MODE_INIT_START:
-            (*gObjectTriggerInterface)->preempt((int)obj, 0x64a);
+            (*gObjectTriggerInterface)->preempt(obj, 0x64a);
             (*gObjectTriggerInterface)->runSequence(0, obj, 0x20);
             state->mode = NW_LEVEL_CONTROL_MODE_WALK_TABLE;
             mainSetBits(GAMEBIT_NW_WalkSequenceRunning, 1);
@@ -285,7 +285,7 @@ void nwLevelControl_update(GameObject* obj) {
             }
             break;
         case NW_LEVEL_CONTROL_MODE_RESCUE_RETRIGGER:
-            (*gObjectTriggerInterface)->preempt((int)obj, 0x5a);
+            (*gObjectTriggerInterface)->preempt(obj, 0x5a);
             (*gObjectTriggerInterface)->runSequence(1, obj, 8);
             state->mode = NW_LEVEL_CONTROL_MODE_CLEANUP;
         }

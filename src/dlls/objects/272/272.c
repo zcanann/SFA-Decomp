@@ -167,7 +167,7 @@ void Door_update(GameObject* obj) {
         triggerId = placement->triggerSequenceId;
         if (triggerId != 0 && state->phase != DOOR_PHASE_OPEN) {
             triggerArg = placement->triggerArg & DOOR_TRIGGER_ARG_MASK;
-            (*gObjectTriggerInterface)->preempt((int)obj, triggerId);
+            (*gObjectTriggerInterface)->preempt(obj, triggerId);
         } else {
             triggerArg = DOOR_TRIGGER_ARG_NONE;
         }

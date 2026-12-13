@@ -497,7 +497,7 @@
 #include "dlls/objects/662_WCTempleDia.h"
 #include "dlls/objects/663_WCTempleBri.h"
 #include "dlls/objects/664_WCFloorTile.h"
-#include "main/dll/WC/WCbeacon.h"
+#include "dlls/objects/654_WCBeacon.h"
 #include "main/dll/ARW/dll_029C_arwarwingbo.h"
 #include "main/dll/ARW/dll_029D_arwarwinggu.h"
 #include "main/dll/dll_029B_arwingandrossstuff.h"

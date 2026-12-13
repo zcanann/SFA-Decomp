@@ -180,7 +180,7 @@ void wclevelcont_updateAct1State(GameObject* obj, WcLevelControlState* state) {
             gameTimerInit(GAME_TIMER_COUNT_DOWN | GAME_TIMER_LOOP_SOUND | GAME_TIMER_END_SOUND | GAME_TIMER_DISPLAY,
                           0x3c);
             gameTimerResume();
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 1);
+            mainSetBits(GAMEBIT_WC_BeaconTimerActive, 1);
             mainSetBits(GAMEBIT_WC_TimedPuzzleATimerActive, 1);
         } else if (mainGetBit(GAMEBIT_WC_TimedPuzzleASolved) != 0) {
             state->completionFlags |= WCLEVELCTL_FLAG_PUZZLE_A;
@@ -190,7 +190,7 @@ void wclevelcont_updateAct1State(GameObject* obj, WcLevelControlState* state) {
             } else {
                 Sfx_PlayFromObject(0, SFXTRIG_menuups16k);
             }
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
+            mainSetBits(GAMEBIT_WC_BeaconTimerActive, 0);
             mainSetBits(GAMEBIT_WC_TimedPuzzleATimerActive, 0);
             if (mainGetBit(GAMEBIT_WC_TimedPuzzleBSolved) != 0) {
                 (*gObjectTriggerInterface)->runSequence(0, obj, -1);
@@ -203,7 +203,7 @@ void wclevelcont_updateAct1State(GameObject* obj, WcLevelControlState* state) {
         } else if (isGameTimerDisabled() != 0) {
             mainSetBits(GAMEBIT_WC_TimedPuzzleAActive, 0);
             mainSetBits(GAMEBIT_WC_TimedPuzzleATrigger, 0);
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
+            mainSetBits(GAMEBIT_WC_BeaconTimerActive, 0);
             mainSetBits(GAMEBIT_WC_TimedPuzzleATimerActive, 0);
             state->mode = WCLEVELCTL_MODE_IDLE;
         }
@@ -213,7 +213,7 @@ void wclevelcont_updateAct1State(GameObject* obj, WcLevelControlState* state) {
             gameTimerInit(GAME_TIMER_COUNT_DOWN | GAME_TIMER_LOOP_SOUND | GAME_TIMER_END_SOUND | GAME_TIMER_DISPLAY,
                           0x50);
             gameTimerResume();
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 1);
+            mainSetBits(GAMEBIT_WC_BeaconTimerActive, 1);
             mainSetBits(GAMEBIT_WC_TimedPuzzleBTimerActive, 1);
         } else if (mainGetBit(GAMEBIT_WC_TimedPuzzleBSolved) != 0) {
             state->completionFlags |= WCLEVELCTL_FLAG_PUZZLE_B;
@@ -223,7 +223,7 @@ void wclevelcont_updateAct1State(GameObject* obj, WcLevelControlState* state) {
             } else {
                 Sfx_PlayFromObject(0, SFXTRIG_menuups16k);
             }
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
+            mainSetBits(GAMEBIT_WC_BeaconTimerActive, 0);
             mainSetBits(GAMEBIT_WC_TimedPuzzleBTimerActive, 0);
             if (mainGetBit(GAMEBIT_WC_TimedPuzzleASolved) != 0) {
                 (*gObjectTriggerInterface)->runSequence(0, obj, -1);
@@ -236,7 +236,7 @@ void wclevelcont_updateAct1State(GameObject* obj, WcLevelControlState* state) {
         } else if (isGameTimerDisabled() != 0) {
             mainSetBits(GAMEBIT_WC_TimedPuzzleBActive, 0);
             mainSetBits(GAMEBIT_WC_TimedPuzzleBTrigger, 0);
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
+            mainSetBits(GAMEBIT_WC_BeaconTimerActive, 0);
             mainSetBits(GAMEBIT_WC_TimedPuzzleBTimerActive, 0);
             state->mode = WCLEVELCTL_MODE_IDLE;
         }
@@ -636,12 +636,12 @@ void wclevelcont_free(GameObject* obj) {
     if (mode == 1) {
         mainSetBits(GAMEBIT_WC_TimedPuzzleAActive, 0);
         mainSetBits(GAMEBIT_WC_TimedPuzzleATrigger, 0);
-        mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
+        mainSetBits(GAMEBIT_WC_BeaconTimerActive, 0);
         mainSetBits(GAMEBIT_WC_TimedPuzzleATimerActive, 0);
     } else if (mode == 2) {
         mainSetBits(GAMEBIT_WC_TimedPuzzleBActive, 0);
         mainSetBits(GAMEBIT_WC_TimedPuzzleBTrigger, 0);
-        mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
+        mainSetBits(GAMEBIT_WC_BeaconTimerActive, 0);
         mainSetBits(GAMEBIT_WC_TimedPuzzleBTimerActive, 0);
     }
     gameTimerStop();
@@ -678,12 +678,12 @@ void wclevelcont_syncProgressBits(WcLevelControlState* state) {
             Music_Trigger(MUSICTRIG_fox_arwing, 1);
         }
     }
-    GameBitLatch_Update(&state->gameBitLatch, 0x8, -1, -1, GAMEBIT_WC_PushBlockTimerActive, 0xd2);
+    GameBitLatch_Update(&state->gameBitLatch, 0x8, -1, -1, GAMEBIT_WC_BeaconTimerActive, 0xd2);
     GameBitLatch_Update(&state->gameBitLatch, 0x4, -1, -1, GAMEBIT_WC_WarpActive0CCE, 0x36);
     GameBitLatch_Update(&state->gameBitLatch, 0x10, -1, -1, GAMEBIT_WC_MusicLatch0CD0, 0xd4);
     GameBitLatch_Update(&state->gameBitLatch, 0x40, -1, -1, GAMEBIT_SHRINE_MUSIC_LOCK, MUSICTRIG_PU3_Adventure_c4);
     flag = 0;
-    if (mainGetBit(GAMEBIT_WC_PushBlockTimerActive) == 0 && (mainGetBit(GAMEBIT_WC_StopwatchEnabled) != 0 || gameTimerIsRunning() != 0)) {
+    if (mainGetBit(GAMEBIT_WC_BeaconTimerActive) == 0 && (mainGetBit(GAMEBIT_WC_StopwatchEnabled) != 0 || gameTimerIsRunning() != 0)) {
         flag = 1;
     }
     mainSetBits(GAMEBIT_CountdownTimerRunning, flag);

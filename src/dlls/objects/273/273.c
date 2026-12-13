@@ -153,7 +153,7 @@ void DoorLock_update(GameObject* obj) {
             if (obj->userData1 == DOOR_LOCK_SEQUENCE_NOT_STARTED) {
                 if (placement->unlockSequenceId != DOOR_LOCK_SEQUENCE_ID_NONE &&
                     placement->queuedSequenceId != DOOR_LOCK_QUEUED_SEQUENCE_ID_NONE) {
-                    (*gObjectTriggerInterface)->preempt((int)obj, placement->queuedSequenceId);
+                    (*gObjectTriggerInterface)->preempt(obj, placement->queuedSequenceId);
                     sequenceFlags = DOOR_LOCK_SEQUENCE_FLAGS_BASE;
                     placementFlags = placement->flags;
                     if ((placementFlags & DOOR_LOCK_FLAG_SEQUENCE_OPTION_2) != 0) {

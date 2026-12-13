@@ -92,7 +92,7 @@
 #include "main/dll/baddie_state.h"
 #include "main/dll/player_api.h"
 #include "main/dll/player_state_api.h"
-#include "main/dll/WC/WCbeacon.h"
+#include "dlls/objects/654_WCBeacon.h"
 #include "main/voxmaps.h"
 #include "main/dll/DR/dll_026B_drchimmey.h"
 #include "dlls/objects/452_DIMIceWall.h"
@@ -1157,7 +1157,7 @@ void Tricky_update(GameObject* obj) {
                                 (TrickyFlameTargetCallback)sh_beacon_resetFadeTimerCallback;
                             break;
                         case TRICKY_COMMAND_TARGET_WC_BEACON:
-                            trickyState->flameTargetCallback = (TrickyFlameTargetCallback)wcbeacon_aButtonCallback;
+                            trickyState->flameTargetCallback = wcbeacon_flameTargetCallback;
                             break;
                         default:
                             trickyResetCommandState(trickyState);

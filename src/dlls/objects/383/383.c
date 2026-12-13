@@ -84,7 +84,7 @@ void moonSeedBush_update(GameObject* obj) {
     }
     if (placement->preemptTriggerId != 0 && state->seedState != MOON_SEED_BUSH_STATE_UNPLANTED) {
         sequenceFlags = placement->sequenceFlags;
-        (*gObjectTriggerInterface)->preempt((int)obj, placement->preemptTriggerId);
+        (*gObjectTriggerInterface)->preempt(obj, placement->preemptTriggerId);
     } else {
         sequenceFlags = -1;
     }

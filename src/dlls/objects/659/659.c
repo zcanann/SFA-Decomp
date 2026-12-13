@@ -209,7 +209,7 @@ void suntemple_update(GameObject* obj) {
         }
     } else {
         if (gameObj->userData1 == 0 && cfg->triggerSlot != -1 && cfg->preemptSequenceId != 0) {
-            (*gObjectTriggerInterface)->preempt((int)obj, cfg->preemptSequenceId);
+            (*gObjectTriggerInterface)->preempt(obj, cfg->preemptSequenceId);
             flags = 1;
             if ((cfg->flags & SUNTEMPLE_FLAG_PREEMPT_ARG_2) != 0) {
                 flags |= 0x2;

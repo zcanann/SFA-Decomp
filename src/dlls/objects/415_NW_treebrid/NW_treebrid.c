@@ -154,7 +154,7 @@ void nwTreeBridge_update(GameObject* obj) {
     } else if (state->sequenceStarted == 0) {
         preemptSequenceId = state->preemptSequenceId;
         if (preemptSequenceId != 0) {
-            (*gObjectTriggerInterface)->preempt((int)obj, preemptSequenceId);
+            (*gObjectTriggerInterface)->preempt(obj, preemptSequenceId);
             (*gObjectTriggerInterface)
                 ->runSequence((int)state->sequenceId, (void*)obj, NW_TREE_BRIDGE_PREEMPT_SEQUENCE_FLAGS);
             state->sequenceStarted = 1;

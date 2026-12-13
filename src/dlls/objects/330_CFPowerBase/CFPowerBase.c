@@ -103,7 +103,7 @@ void cfPowerBase_update(GameObject* obj) {
         obj->anim.resetHitboxFlags |= INTERACT_FLAG_PROMPT_SUPPRESSED;
     }
     if (obj->userData1 != 0) {
-        (*gObjectTriggerInterface)->preempt((int)obj, CFPOWERBASE_PREEMPT_SEQUENCE_ID);
+        (*gObjectTriggerInterface)->preempt(obj, CFPOWERBASE_PREEMPT_SEQUENCE_ID);
         (*gObjectTriggerInterface)->runSequence(state->baseIndex, obj, CFPOWERBASE_RESTORE_SEQUENCE_FLAGS);
         obj->userData1 = 0;
     }

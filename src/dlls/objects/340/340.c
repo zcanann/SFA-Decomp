@@ -128,7 +128,7 @@ void cfPrisonCage_init(GameObject* obj, CfPrisonCagePlacement* placement) {
         }
     } else {
         if (mainGetBit(placement->openedGameBit) != 0) {
-            (*gObjectTriggerInterface)->preempt((int)obj, CFPRISONCAGE_OPEN_SEQUENCE_PREEMPT_FRAME);
+            (*gObjectTriggerInterface)->preempt(obj, CFPRISONCAGE_OPEN_SEQUENCE_PREEMPT_FRAME);
         }
     }
 }

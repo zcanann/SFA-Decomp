@@ -141,7 +141,7 @@ void SeqObj2_update(GameObject* obj) {
             OSReport(data->usedBitSetBeforePreempt, placement->base.ident);
         }
         OSReport(data->aboutToPreemptSequence, placement->base.ident, placement->sequenceParam);
-        (*gObjectTriggerInterface)->preempt((int)obj, placement->preemptSequenceId);
+        (*gObjectTriggerInterface)->preempt(obj, placement->preemptSequenceId);
         sequenceParam = placement->sequenceParam;
         (*gObjectTriggerInterface)->runSequence(placement->sequenceId, obj, sequenceParam);
         state->flags = (u8)(state->flags & ~SEQ_OBJ2_STATE_PREEMPT_SEQUENCE);

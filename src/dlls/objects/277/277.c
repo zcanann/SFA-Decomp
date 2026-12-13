@@ -91,7 +91,7 @@ void dll_115_update(GameObject* obj) {
 
     switch (state->step) {
     case DLL_115_STEP_FINISH:
-        (*gObjectTriggerInterface)->preempt((int)obj, placement->finishPreemptId);
+        (*gObjectTriggerInterface)->preempt(obj, placement->finishPreemptId);
         (*gObjectTriggerInterface)->runSequence(placement->finishSequenceId, obj, placement->finishSequenceParam);
         break;
     case DLL_115_STEP_IDLE:

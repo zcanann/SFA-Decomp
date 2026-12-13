@@ -1365,21 +1365,21 @@ enum GameBitId {
     GAMEBIT_ITEM_MapDR_Got = 0x7DD,                      /* table 2 */
     GAMEBIT_ITEM_MapWM_Got = 0x7E5,                      /* table 2 */
     GAMEBIT_ITEM_MapOFP_Got = 0x7E9,                     /* table 2 */
-    GAMEBIT_WC_TimedPuzzleATrigger = 0x7ED,              /* Walled City timed push-block puzzle A - entry trigger; wclevelcont polls it in the default mode and, while PUZZLE_A is unfinished, arms the puzzle by setting GAMEBIT_WC_TimedPuzzleAActive and a 70-unit event timer */
-    GAMEBIT_WC_TimedPuzzleBTrigger = 0x7EE,              /* Walled City timed push-block puzzle B - entry trigger; mirrors puzzle A, arming GAMEBIT_WC_TimedPuzzleBActive */
-    GAMEBIT_WC_TimedPuzzleAActive = 0x7EF,               /* Walled City timed push-block puzzle A - armed/running; set by wclevelcont when the trigger fires and cleared on timeout or abort */
-    GAMEBIT_WC_TimedPuzzleBActive = 0x7F0,               /* Walled City timed push-block puzzle B - armed/running; cleared on timeout or abort */
+    GAMEBIT_WC_TimedPuzzleATrigger = 0x7ED,              /* Starts the timed puzzle for Walled City beacon A. */
+    GAMEBIT_WC_TimedPuzzleBTrigger = 0x7EE,              /* Starts the timed puzzle for Walled City beacon B. */
+    GAMEBIT_WC_TimedPuzzleAActive = 0x7EF,               /* Arms WCBeacon 0x411B2 for Tricky's Flame command. Cleared on timeout or abort. */
+    GAMEBIT_WC_TimedPuzzleBActive = 0x7F0,               /* Arms WCBeacon 0x411B5 for Tricky's Flame command. Cleared on timeout or abort. */
     GAMEBIT_WC_IsNight = 0x7F1,                          /* Walled City is in its night state - wclevelcont writes it and GAMEBIT_WC_IsDay as a complementary pair off the sky interface's sun position every update */
     GAMEBIT_WC_TempleDooClosedLatch07F2 = 0x7F2,         /* Read out of the retail placement data: wallcity/WCTempleDoo closedLatchGameBit x2; 2 placements. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_WC_IsDay = 0x7F3,                            /* Walled City is in its day state; the complement of GAMEBIT_WC_IsNight */
     GAMEBIT_WC_TempleDooClosedLatch07F4 = 0x7F4,         /* Read out of the retail placement data: wallcity/WCTempleDoo closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
-    GAMEBIT_WC_TimedPuzzleAComplete = 0x7F7,             /* Walled City timed push-block puzzle A fully complete; wclevelcont_seqFn sets it once A's post-solve sequence timer runs out and saves a checkpoint at the player */
+    GAMEBIT_WC_TimedPuzzleAComplete = 0x7F7,             /* WCLevelCont saves a checkpoint when the beacon A sequence timer expires. */
     GAMEBIT_WC_LitBeacons = 0x7F8,                       /* table 2; hint 362; ref wallcity/HitAnimator target */
-    GAMEBIT_WC_TimedPuzzleASolved = 0x7F9,               /* Walled City timed push-block puzzle A solved; ends the 0x3C countdown, and if puzzle B is also solved wclevelcont plays the confirm sfx and runs sequence 0 instead of sequence 1 */
-    GAMEBIT_WC_TimedPuzzleBSolved = 0x7FA,               /* Walled City timed push-block puzzle B solved; ends the 0x50 countdown, and pairs with puzzle A to pick the confirm sfx and sequence 0 */
+    GAMEBIT_WC_TimedPuzzleASolved = 0x7F9,               /* Tricky lights WCBeacon 0x411B2, ending the 60-second countdown. */
+    GAMEBIT_WC_TimedPuzzleBSolved = 0x7FA,               /* Tricky lights WCBeacon 0x411B5, ending the 80-second countdown. */
     GAMEBIT_WC_EarthWalkerTalked = 0x7FB,                /* Raised the first time the player activates the Walled City EarthWalker; Rena has it as wallcity HitAnimator 0x4B707's target */
     GAMEBIT_WC_FoundKing = 0x7FC,                        /* table 2; hint 363 */
-    GAMEBIT_WC_TimedPuzzleBComplete = 0x802,             /* Walled City timed push-block puzzle B fully complete; the puzzle-B mirror of 0x7F7, also saving a checkpoint */
+    GAMEBIT_WC_TimedPuzzleBComplete = 0x802,             /* WCLevelCont saves a checkpoint when the beacon B sequence timer expires. */
     GAMEBIT_MMP_SeqBit1A0803 = 0x803,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit1A; table 0 */
     GAMEBIT_MMP_SeqBit180804 = 0x804,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit18; table 2 */
     GAMEBIT_WC_PushBlockAFade = 0x808,                   /* Push-block puzzle A's fade flag, aliased locally in dll_0290_wcpushblock.h as WCPUSHBLOCK_GAMEBIT_A_FADE. WCTile names the same bit its own tile-A fade */
@@ -1896,7 +1896,7 @@ enum GameBitId {
     GAMEBIT_CF_BrokenPilClosedLatch0BA3 = 0xBA3,         /* Read out of the retail placement data: fortress/CFBrokenPil closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_CF_HitAnimTarget0BA4 = 0xBA4,                /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/HitAnimator objId= param=target; fortress/CFBrokenPil objId= param=open; table 2 */
     GAMEBIT_ECSH_Entered = 0xBA5,                        /* table 1; hint 248; Krystal entered shrine */
-    GAMEBIT_WC_PushBlockTimerActive = 0xBA6,             /* Set while either Walled City push-block timed puzzle (A or B) is actively counting down/up; cleared on completion, timeout, or reset; gates the ambient-music latch in wclevelcont_syncProgressBits */
+    GAMEBIT_WC_BeaconTimerActive = 0xBA6,                /* Either beacon countdown is running. WCLevelCont uses this bit to select the timer music. */
     GAMEBIT_WM_SCsettelmeClosedLatch0BAC = 0xBAC,        /* Read out of the retail placement data: warlock/SC_settelme closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_CF_SeqBit180BAE = 0xBAE,                     /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/CFseqobject objId= param=bit18; fortress/TrigBits objId= param=activate; table 1 */
     GAMEBIT_TestCombatClawDeadB83 = 0xBB3,               /* Rena's U0 dataset; table 0 */
@@ -2285,7 +2285,7 @@ enum GameBitId {
     GAMEBIT_DIM2_AreaMusicActive = 0xDA5,                /* The DLL names this one itself: DIM2_GAMEBIT_AREA_MUSIC_ACTIVE in 478_DIM2LavaCon.h */
     GAMEBIT_CF_FogControlEnable0DA6 = 0xDA6,             /* Read out of the retail placement data: fortress/fogControl enableGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_DIM_HitAnimTarget0DA7 = 0xDA7,               /* Named from map data alone - nothing in the code or in any name list mentions it: snowmines/HitAnimator objId= param=target; table 2 */
-    GAMEBIT_WC_StopwatchEnabled = 0xDA9,                 /* Walled City countdown stopwatch enabled - Rena has it driving wallcity's CNTstopwatc 'enabled' param; wclevelcont treats it, or gameTimerIsRunning, as 'a countdown is up' while the push-block timer is off, and clears it when the final sequence completes */
+    GAMEBIT_WC_StopwatchEnabled = 0xDA9,                 /* Walled City countdown stopwatch enabled - Rena has it driving wallcity's CNTstopwatc 'enabled' param; wclevelcont treats it, or gameTimerIsRunning, as 'a countdown is up' while the beacon timer is off, and clears it when the final sequence completes */
     GAMEBIT_CF_SCShrinedClosedLatch0DAA = 0xDAA,         /* Read out of the retail placement data: fortress/SC_Shrine_d closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_DIMLightRelatedDAB = 0xDAB,                  /* Rena's U0 dataset; table 3 */
     GAMEBIT_CC_Currents2_Disable = 0xDB5,                /* Disables more water currents in Cape Claw when some switch is activated; Rena's U0 dataset; table 2 */
@@ -2511,8 +2511,8 @@ enum GameBitId {
     GAMEBIT_AreaFXEmitEnable0ED9 = 0xED9,                /* Read out of the retail placement data: finalboss/AreaFXEmit enableGameBit x1 */
     GAMEBIT_AreaFXEmitEnable0EDA = 0xEDA,                /* Read out of the retail placement data: finalboss/AreaFXEmit enableGameBit x1 */
     GAMEBIT_WC_TempleBridgeActive = 0xEDB,               /* Walled City temple bridge live - WCTempleBri raises it as the bridge solves and drops it when the bridge goes inactive or the player passes 1000 units away; KT_RexLevel_free also clears it so its arena leaves no stale global state */
-    GAMEBIT_WC_TimedPuzzleBTimerActive = 0xEDC,          /* Walled City timed push-block puzzle B - countdown displayed; raised with GAMEBIT_WC_PushBlockTimerActive while B runs and cleared on solve, timeout or abort */
-    GAMEBIT_WC_TimedPuzzleATimerActive = 0xEDD,          /* Walled City timed push-block puzzle A - countdown displayed; raised with GAMEBIT_WC_PushBlockTimerActive while A runs and cleared on solve, timeout or abort */
+    GAMEBIT_WC_TimedPuzzleBTimerActive = 0xEDC,          /* Beacon B countdown is running. */
+    GAMEBIT_WC_TimedPuzzleATimerActive = 0xEDD,          /* Beacon A countdown is running. */
     GAMEBIT_SH_Related0EDE = 0xEDE,                      /* table 2; Triggers a communication after pushing switch at bottom of well */
     GAMEBIT_DFP_RotatepRingActive = 0xEDF,               /* The DLL names this one itself: DFP_ROTATEP_GAMEBIT_RING_ACTIVE in 562_DFP_RotateP.h */
     GAMEBIT_OFB_MaybeEnabled0EE0 = 0xEE0,                /* Named from map data alone - nothing in the code or in any name list mentions it: kraztest/VFP_flamepo objId= param=maybeEnabled; table 2 */
@@ -2582,7 +2582,7 @@ enum GameBitId {
     GAMEBIT_OFB_DFPRoundDoClosedLatch0F2D = 0xF2D,       /* Read out of the retail placement data: kraztest/DFP_RoundDo closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_OFB_DFPRoundDoClosedLatch0F2E = 0xF2E,       /* Read out of the retail placement data: kraztest/DFP_RoundDo closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_OFB_DFPRoundDoClosedLatch0F2F = 0xF2F,       /* Read out of the retail placement data: kraztest/DFP_RoundDo closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
-    GAMEBIT_CountdownTimerRunning = 0xF31,               /* A countdown is running: NW_levcontr writes its own timer-active flag straight into it and latches its timer-end music off it, and WCLevelCont writes the same flag computed from the push-block timer, GAMEBIT_WC_StopwatchEnabled and gameTimerIsRunning */
+    GAMEBIT_CountdownTimerRunning = 0xF31,               /* A countdown is running: NW_levcontr writes its own timer-active flag straight into it and latches its timer-end music off it, and WCLevelCont writes the same flag computed from the beacon timer, GAMEBIT_WC_StopwatchEnabled and gameTimerIsRunning */
     GAMEBIT_VFP_Param200F32 = 0xF32,                     /* Named from map data alone - nothing in the code or in any name list mentions it: temple/VFP_seqpoin objId= param=_20; table 2 */
     GAMEBIT_MMP_LevelControlEnvironmentB = 0xF33,        /* The DLL names this one itself: MMP_LEVEL_CONTROL_GAMEBIT_ENVIRONMENT_B in MMP_levelco.c */
     GAMEBIT_ITEM_CheatToken0_Used = 0xF34,               /* table 2; Display Credits. Backs the collectable item C-menu entry the game labels "Drop Token" (its used bit) */

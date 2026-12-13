@@ -96,7 +96,7 @@ void DR_CageControl_update(GameObject* obj)
     if (state->flags.initiallyArmed != 0)
     {
         state->flags.sequenceStarted = 1;
-        (*gObjectTriggerInterface)->preempt((int)obj, 0x76c);
+        (*gObjectTriggerInterface)->preempt(obj, 0x76c);
         if (mainGetBit(GAMEBIT_DR_EnteredDrakorTower) != 0)
         {
             (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, 0x60);
