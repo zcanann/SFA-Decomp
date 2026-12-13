@@ -2217,7 +2217,7 @@ int objSeqExecCmd06(GameObject* obj, GameObject* sourceObj, ObjSeqState* seq, in
         if (cmdArg >= sourceAnim->modelInstance->modelCount) {
             break;
         }
-        if (sourceObj->anim.classId == 1) {
+        if (sourceObj->anim.classId == OBJECT_CLASS_PLAYER) {
             if (((s16*)(base + 0x3a98))[(s8)seq->slot] - 1 != 0x45) {
                 break;
             }
@@ -2230,12 +2230,12 @@ int objSeqExecCmd06(GameObject* obj, GameObject* sourceObj, ObjSeqState* seq, in
         }
         break;
     case 24:
-        if (sourceObj->anim.classId == 1) {
+        if (sourceObj->anim.classId == OBJECT_CLASS_PLAYER) {
             playerPullOutStaff(sourceObj, cmdArg);
         }
         break;
     case 25:
-        if (sourceObj->anim.classId == 1) {
+        if (sourceObj->anim.classId == OBJECT_CLASS_PLAYER) {
             playerPutAwayStaff(sourceObj, cmdArg);
         }
         break;
@@ -2349,7 +2349,7 @@ int objSeqExecCmd06(GameObject* obj, GameObject* sourceObj, ObjSeqState* seq, in
         if (flag != 0) {
             break;
         }
-        if (sourceObj->anim.classId == 1) {
+        if (sourceObj->anim.classId == OBJECT_CLASS_PLAYER) {
             break;
         }
         if (cmdArg >= sourceAnim->modelInstance->modelCount) {
@@ -3280,7 +3280,7 @@ int ObjSeq_ExecuteActionCommand(GameObject* obj, u8* action, u8** cmdPtr, s8 fla
             break;
         }
         ((ObjSeqState*)seq)->moveId = (s16)(cmd->param & 0xfff);
-        if (activeObj->anim.classId == 1 && ((ObjSeqState*)seq)->moveId < 4) {
+        if (activeObj->anim.classId == OBJECT_CLASS_PLAYER && ((ObjSeqState*)seq)->moveId < 4) {
             ((ObjSeqState*)seq)->moveId += 0x531;
         }
         ((ObjSeqState*)seq)->moveBlendParam = (cmd->param >> 8) & 0xf0;
@@ -3318,7 +3318,7 @@ int ObjSeq_ExecuteActionCommand(GameObject* obj, u8* action, u8** cmdPtr, s8 fla
                     ((ObjSeqState*)seq)->trackRunLength[10] & 0xfff, sub);
             }
         }
-        if (activeObj->anim.classId == 1) {
+        if (activeObj->anim.classId == OBJECT_CLASS_PLAYER) {
             act2 = ObjSeq_GetActiveModel(activeObj);
             animState = ((ObjAnimBank*)act2)->currentState;
             animState->lastBlendMoveIndex = -1;
@@ -3606,7 +3606,7 @@ void ObjSeq_SetupInitialPlaybackState(GameObject* obj, GameObject** seqObj, ObjS
 
     if (*seqObj != NULL) {
         objModelClearJointVectors(*seqObj);
-        if ((*seqObj)->anim.classId == 1) {
+        if ((*seqObj)->anim.classId == OBJECT_CLASS_PLAYER) {
             modelVec = objFindJointPoseVector(obj, 1);
             if (modelVec != NULL) {
                 modelVec[0] = 0;

@@ -156,7 +156,7 @@ void CameraModeCombat_update(CameraObject* camera) {
                       CAMCONTROL_QUEUE_SENTINEL);
     } else {
         focus = (GameObject*)camera->focusObject;
-        if (focus->anim.classId == 1 && playerCanUseCombatTargeting(focus) == 0) {
+        if (focus->anim.classId == OBJECT_CLASS_PLAYER && playerCanUseCombatTargeting(focus) == 0) {
             if (camera->overrideTarget != NULL) {
                 if (((GameObject*)camera->overrideTarget)->anim.resetHitboxFlags & 0x40) {
                     return;
@@ -396,7 +396,7 @@ void CameraModeCombat_init(CameraObject* camera, u32 unused, GameObject** target
     gCameraModeCombatState->hitVolumeBlendStartIndex = 1;
     gCameraModeCombatState->hitVolumeBlendTargetIndex = 1;
     gCameraModeCombatState->hitVolumeBlendWeight = dx;
-    if (focus->anim.classId != 1) {
+    if (focus->anim.classId != OBJECT_CLASS_PLAYER) {
         gCameraModeCombatState->invalidTarget = 1;
     } else {
         target = (GameObject*)camera->overrideTarget;

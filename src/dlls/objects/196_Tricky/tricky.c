@@ -2071,7 +2071,7 @@ void tricky_handlePlayerContact(GameObject* obj, TrickyState* state) {
         state->playerContactTimer = 0.0f;
     }
     if (ObjHits_GetPriorityHit(obj, &hit, 0, 0) != 0 && hit->ownerObj != NULL &&
-        ((GameObject*)hit->ownerObj)->anim.classId == 1) {
+        ((GameObject*)hit->ownerObj)->anim.classId == OBJECT_CLASS_PLAYER) {
         fv = state->playerContactTimer;
         if (fv <= 0.0f) {
             state->playerContactTimer += 180.0f;

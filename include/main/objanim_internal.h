@@ -1,6 +1,7 @@
 #ifndef MAIN_OBJANIM_INTERNAL_H_
 #define MAIN_OBJANIM_INTERNAL_H_
 
+#include "game/objects/object_class.h"
 #include "game/objects/object_interface.h"
 #include "global.h"
 #include "main/vec_types.h"
@@ -378,7 +379,7 @@ typedef struct ObjDef {
     u8 pad4C[0x4E - 0x4C];
     s16 hitboxFlags;
     s16 dllId;
-    s16 category;
+    s16 category; /* ObjectClassId */
     u8 pad54;
     s8 modelCount;
     s8 group8RegistrationCount;
@@ -541,7 +542,7 @@ typedef struct ObjAnimComponent {
     void* next;        /* 0x38: intrusive object-update list link, sorted by activeHitboxMode */
     f32 loadDistance;  /* 0x3C: wiki ObjInstance.loadDistance (same value as cullDistance2) */
     f32 cullDistance2; /* 0x40: wiki ObjInstance.cullDistance2 - camera-distance opacity term */
-    s16 classId;
+    s16 classId; /* ObjectClassId */
     s16 romDefNo;
     s16 defId;
     u8 pad4A[0x4C - 0x4A];

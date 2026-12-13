@@ -792,7 +792,7 @@ enum GameBitId {
     GAMEBIT_DIM2_IcicleActive = 0x25E,                   /* The DLL names this one itself: GAMEBIT_DIM2_ICICLE_ACTIVE in DIM_Boss.c */
     GAMEBIT_WC_TrexLever4Activated = 0x25F,              /* One of the four wallcity staff levers the T-rex challenge runs on - wclevelcont raises all four at init and again when a run times out, and clears all four as a run starts; Rena has it as wallcity HitAnimator 0x47FF0's target and StaffLeverO 0x4CB3F's activated param */
     GAMEBIT_ITEM_WCMoonStone_Got = 0x264,                /* table 2. Backs the collectable item C-menu entry the game labels "Use Moon Stone" (its owned bit) */
-    GAMEBIT_WC_FloorTileRelated0265 = 0x265,             /* Read by WCFloorTile as the last branch of its fall logic, purely to raise its own flag 4 */
+    GAMEBIT_WC_FloorTilesArmed = 0x265,                  /* Arms Walled City floor tiles to collapse on player contact. */
     GAMEBIT_DIM2_IciclePhase2Win = 0x266,                /* The DLL names this one itself: GAMEBIT_DIM2_ICICLE_PHASE2_WIN in DIM_Boss.c */
     GAMEBIT_DIM_BossTonsilRouteLow = 0x268,              /* The DLL names this one itself: DIMBOSSTONSIL_GAMEBIT_ROUTE_LOW in DIM_BossTon.c */
     GAMEBIT_DIM_BossFootstepShake = 0x26B,               /* Raised on every DarkIce Mines boss footstep, in the same breath as the dampened camera shake and the rumble - the boss counterpart to GAMEBIT_DR_KTrexFootfallShake. MAGICMaker reads the same bit as its spawn bit, so the boss's footfalls are what spawn its magic */

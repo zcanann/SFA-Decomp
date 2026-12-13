@@ -50,9 +50,6 @@
 #define PRESSURESWITCHFB_SEQ_ID_CC_PRESSURE 0x0545
 #define PRESSURESWITCHFB_SEQ_ID_GROUNDQUAKE 0x077B
 
-#define PRESSURESWITCHFB_TRACKED_CLASS_PLAYER 1
-#define PRESSURESWITCHFB_TRACKED_CLASS_TRICKY 2
-
 #define PRESSURESWITCHFB_TARGET_SEARCH_RADIUS 40.0f
 #define PRESSURESWITCHFB_PARTICLE_DISTANCE    200.0f
 #define PRESSURESWITCHFB_DEFAULT_VELOCITY     0.125f
@@ -205,8 +202,8 @@ void PressureSwitchFB_update(GameObject* obj) {
         if (obj->anim.hitboxTransformState->contactObjectCount > 0) {
             for (i = 0; i < obj->anim.hitboxTransformState->contactObjectCount; i++) {
                 nearbyObject = obj->anim.hitboxTransformState->contactObjects[i];
-                if ((nearbyObject->anim.classId == PRESSURESWITCHFB_TRACKED_CLASS_PLAYER) ||
-                    (nearbyObject->anim.classId == PRESSURESWITCHFB_TRACKED_CLASS_TRICKY) ||
+                if ((nearbyObject->anim.classId == OBJECT_CLASS_PLAYER) ||
+                    (nearbyObject->anim.classId == OBJECT_CLASS_TRICKY) ||
                     (nearbyObject->anim.romDefNo == PRESSURESWITCHFB_TRACKED_SEQ_ID_A) ||
                     (nearbyObject->anim.romDefNo == PRESSURESWITCHFB_TRACKED_SEQ_ID_B)) {
                     isTrackedType = 1;

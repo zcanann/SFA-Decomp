@@ -150,7 +150,7 @@ void CameraModeStaffAnim_updateTargetAction(CameraObject* camera, GameObject* ta
     buttons = getButtonsJustPressed(0);
     targetObj = (GameObject*)camera->currentTarget;
     if ((targetObj != NULL && (targetObj->anim.classId == 0x1c || targetObj->anim.classId == 0x2a) &&
-         target->anim.classId == 1 && playerIsStaffActionPending(target) != 0) ||
+         target->anim.classId == OBJECT_CLASS_PLAYER && playerIsStaffActionPending(target) != 0) ||
         (camera->targetFlags & CAMCONTROL_CAMERA_TARGET_FLAG_FORCE_COMBAT) != 0) {
         lockSlot = &camera->currentTarget;
         cam = *gCameraInterface;
@@ -162,7 +162,7 @@ void CameraModeStaffAnim_updateTargetAction(CameraObject* camera, GameObject* ta
         return;
     }
     targetClass = target->anim.classId;
-    if (targetClass != 1) {
+    if (targetClass != OBJECT_CLASS_PLAYER) {
         return;
     }
     canView = playerIsInNormalControl(target);

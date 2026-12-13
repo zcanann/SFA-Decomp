@@ -911,7 +911,7 @@ void sharpClawUpdateApproach(GameObject* obj, void* state) {
         mainSetBits(GAMEBIT_BaddieRelated1C8, 1);
     }
 
-    if (enemyState->trackedObj != NULL && enemyState->trackedObj->anim.classId == 1) {
+    if (enemyState->trackedObj != NULL && enemyState->trackedObj->anim.classId == OBJECT_CLASS_PLAYER) {
         requestKrazoaShrineMusic();
     }
 
@@ -1088,7 +1088,7 @@ void sharpClawUpdateAttack(GameObject* obj, u8* state) {
     if (tableIdx == 5 && (enemyState->controlFlags & 0x800000) != 0) {
         mainSetBits(GAMEBIT_BaddieRelated1C8, 1);
     }
-    if (enemyState->trackedObj != NULL && enemyState->trackedObj->anim.classId == 1) {
+    if (enemyState->trackedObj != NULL && enemyState->trackedObj->anim.classId == OBJECT_CLASS_PLAYER) {
         requestKrazoaShrineMusic();
     }
     wispBaddiePlayMoveEventSfx(obj, state);

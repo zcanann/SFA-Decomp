@@ -363,7 +363,7 @@ void baddie_updateWhileFrozen(GameObject* obj, u8* state, u8 fromHit) {
                 }
             } else {
                 if (hitEffects != 0) {
-                    if (attacker->anim.classId == 1 || attacker->anim.classId == 0x2d) {
+                    if (attacker->anim.classId == OBJECT_CLASS_PLAYER || attacker->anim.classId == 0x2d) {
                         if ((enemyState->flags2E4 & 0x200) != 0) {
                             if (fxC >= 0.1f && fxC <= 1.0f) {
                                 enemyState->drag = fxC;
@@ -522,7 +522,7 @@ void baddie_updateWhileFrozen(GameObject* obj, u8* state, u8 fromHit) {
                 objDoHitParticleFx(obj, 0.014f, &params, 4, enemyState->modelLight);
             }
             proj = enemyState->trackedObj;
-            if (proj != NULL && proj->anim.classId == 1) {
+            if (proj != NULL && proj->anim.classId == OBJECT_CLASS_PLAYER) {
                 playerSetHitReactionVariant(proj, result);
             }
         } else if ((enemyState->flags2E8 & 0x20) != 0) {

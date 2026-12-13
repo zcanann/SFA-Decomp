@@ -496,7 +496,7 @@
 #include "main/dll/WC/dll_0295_wcapertures.h"
 #include "dlls/objects/662_WCTempleDia.h"
 #include "dlls/objects/663_WCTempleBri.h"
-#include "main/dll/WC/dll_0298_wcfloortile.h"
+#include "dlls/objects/664_WCFloorTile.h"
 #include "main/dll/WC/WCbeacon.h"
 #include "main/dll/ARW/dll_029C_arwarwingbo.h"
 #include "main/dll/ARW/dll_029D_arwarwinggu.h"

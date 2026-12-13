@@ -218,7 +218,7 @@ void ObjCollision_ResolveSingleTrace(GameObject* obj, ObjCollisionState* collisi
         pointIndex++;
     }
 
-    if (obj->anim.classId == 1) {
+    if (obj->anim.classId == OBJECT_CLASS_PLAYER) {
         collision->traceStart[2][0] = collision->points[1][0];
         collision->traceStart[2][1] = collision->points[1][1];
         collision->traceStart[2][2] = collision->points[1][2];
@@ -675,7 +675,7 @@ void ObjCollision_PreparePointCollisionFrame(GameObject* obj, ObjCollisionState*
                 collision->traceStart[iv[1]][2] = collision->points[iv[1]][2];
             }
         }
-        if (obj->anim.classId == 1) {
+        if (obj->anim.classId == OBJECT_CLASS_PLAYER) {
             collision->traceStart[2][0] = collision->points[2][0] = obj->anim.worldPosX;
             collision->traceStart[2][1] = collision->points[2][1] =
                 OBJ_COLLISION_FALLBACK_TRACE_HEIGHT + obj->anim.worldPosY;

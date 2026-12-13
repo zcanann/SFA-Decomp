@@ -164,7 +164,7 @@ void objAudioDispatchAnimEvents(GameObject* obj, ObjAnimEventList* events, u8 ty
         v.y = vec[1];
         v.z = vec[2];
         if (flags & 1) {
-            if (obj->anim.classId == 1 || obj->anim.romDefNo == 0x416) {
+            if (obj->anim.classId == OBJECT_CLASS_PLAYER || obj->anim.romDefNo == 0x416) {
                 waterFxSpawnContactEffect((u8*)obj, (f32*)&v, i & 1, sfx);
             }
             ps.pos.x = vec[0];
@@ -470,7 +470,7 @@ void waterFxSpawnContactEffect(u8* obj, f32* pos, u8 flip, u8 type)
     f32 fscale;
 
     base = (WaterFxState*)gWaterFxState;
-    if (((GameObject*)obj)->anim.classId == 1)
+    if (((GameObject*)obj)->anim.classId == OBJECT_CLASS_PLAYER)
     {
         gWaterFxBank = ((GameObject*)obj)->anim.bankIndex;
     }

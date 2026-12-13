@@ -895,7 +895,7 @@ void crawler_updateB(GameObject* obj, u8* state) {
     int i;
     f32 dv[3];
 
-    if (enemyState->trackedObj != NULL && ((GameObject*)enemyState->trackedObj)->anim.classId == 1) {
+    if (enemyState->trackedObj != NULL && ((GameObject*)enemyState->trackedObj)->anim.classId == OBJECT_CLASS_PLAYER) {
         requestGalleonBattleMusic();
     }
 
@@ -1064,7 +1064,7 @@ void crawler_update(GameObject* obj, u8* state) {
     int j;
     int n;
 
-    if (enemyState->trackedObj != NULL && ((GameObject*)enemyState->trackedObj)->anim.classId == 1) {
+    if (enemyState->trackedObj != NULL && ((GameObject*)enemyState->trackedObj)->anim.classId == OBJECT_CLASS_PLAYER) {
         requestGalleonBattleMusic();
     }
 

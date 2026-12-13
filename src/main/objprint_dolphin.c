@@ -2641,7 +2641,7 @@ void objRenderFuzz(GameObject* obj) {
     if ((obj->objectFlags & OBJECT_OBJFLAG_PARENT_SLACK) || obj->anim.mapEventSlot == 0x3f ||
         obj->anim.romDefNo == OBJPRINT_SEQID_DIE_FOX || obj->anim.romDefNo == OBJPRINT_SEQID_DIE_KRYSTAL) {
         strong = 1;
-        if (obj->anim.classId == 1 || obj->anim.romDefNo == OBJPRINT_SEQID_FRONT_FOX ||
+        if (obj->anim.classId == OBJECT_CLASS_PLAYER || obj->anim.romDefNo == OBJPRINT_SEQID_FRONT_FOX ||
             obj->anim.romDefNo == OBJPRINT_SEQID_DIE_FOX || obj->anim.romDefNo == OBJPRINT_SEQID_DIE_KRYSTAL) {
             maxN = 0xf;
         } else {
@@ -2701,7 +2701,7 @@ void objRenderShadow(GameObject* obj) {
             modelDoRenderInstrs(obj, obj, m, 1);
         }
     }
-    if (obj->anim.classId == 1) {
+    if (obj->anim.classId == OBJECT_CLASS_PLAYER) {
         u8* iter;
         int i = 0;
         iter = (u8*)obj;

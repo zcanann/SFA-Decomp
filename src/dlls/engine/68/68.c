@@ -46,7 +46,7 @@ void firstPersonPlaceCamera(GameObject* focus, int resetClamp) {
     f32 prevPosX;
     f32 localOffset[3];
 
-    if (self->anim.classId == 1) {
+    if (self->anim.classId == OBJECT_CLASS_PLAYER) {
         cameraGetPrevPos2(self, &prevPosX, &prevPosY, &prevPosZ);
         if (((resetClamp != 0) || (gCameraModeViewfinderState->cameraPositionX != prevPosX)) ||
             (gCameraModeViewfinderState->cameraPositionZ != prevPosZ)) {
@@ -184,7 +184,7 @@ void firstPersonDoControls(CameraObject* camera) {
         camera->anim.rotY = -0x3c00;
     }
     focus->anim.rotX = 0x8000 - camera->anim.rotX;
-    if (focus->anim.classId == 1) {
+    if (focus->anim.classId == OBJECT_CLASS_PLAYER) {
         objSetXRot(focus, focus->anim.rotX);
     }
     if (gCameraModeViewfinderState->cameraPositionY < gCameraModeViewfinderState->clampedPositionY) {

@@ -175,7 +175,7 @@ void Obj_SetParent(GameObject* obj, GameObject* newParent, int updateLocalTransf
         Obj_BuildTransformMatrices(newParent);
     }
 
-    if (obj->anim.classId == 1) {
+    if (obj->anim.classId == OBJECT_CLASS_PLAYER) {
         playerReparentPreservingWorldTransform(obj, newParent);
         return;
     }
