@@ -749,7 +749,7 @@ enum GameBitId {
     GAMEBIT_WM_CrystalRiseStage6 = 0x222,                /* One step of the Warlock Mountain crystal's rise: WM_Crystal walks the whole chain every update and keeps the highest target any set bit asks for, this one raising it to 0x1900, and alone among them it triples the rise rate; once the crystal tops out on this stage it sets GAMEBIT_WM_FinaleQuakeActive */
     GAMEBIT_DIM_FoundBelinaTe = 0x223,                   /* table 2; hint 290 */
     GAMEBIT_MammothVariantZero0224 = 0x224,              /* Both DLLs that name it are mammoths - DIM2PrisonM calls it the variant-zero bit and NW_mammoth swaps its post-rescue gatekeeper onto an alternative trigger list while it is set - so the name drops either area's prefix; Rena has two snowmines2 HitAnimators targeting it */
-    GAMEBIT_WC_SeqBit180225 = 0x225,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCSeqObject objId= param=bit18; table 2 */
+    GAMEBIT_WC_SunApertureSequenceStarted = 0x225,       /* WCSeqObject 0x41475 sets this when the sun aperture triggers sequence 10. */
     GAMEBIT_WC_TrexLever1Activated = 0x226,              /* One of the four wallcity staff levers the T-rex challenge runs on - wclevelcont raises all four at init and again when a run times out, and clears all four as a run starts; Rena has it as wallcity HitAnimator 0x47FED's target and StaffLeverO 0x4CB3D's activated param */
     GAMEBIT_CC_LeverActivated228 = 0x228,                /* Rena's U0 dataset; table 2 */
     GAMEBIT_DIM3_ActNo = 0x229,                          /* table 1; size 4; snowmines3 (unused?) */
@@ -772,7 +772,7 @@ enum GameBitId {
     GAMEBIT_ITEM_SilverKey241_Got = 0x241,               /* table 0. Backs the collectable item C-menu entry the game labels "Use Silver Key" (its owned bit) */
     GAMEBIT_ITEM_SilverKey241_Used = 0x242,              /* table 2. Backs the collectable item C-menu entry the game labels "Use Silver Key" (its used bit) */
     GAMEBIT_ITEM_WCMoonStone_Used = 0x243,               /* table 2. the sun temple DLL checks it as its Walled City inventory bit D. Backs the collectable item C-menu entry the game labels "Use Moon Stone" (its used bit) */
-    GAMEBIT_WC_SeqBit180244 = 0x244,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCSeqObject objId= param=bit18; table 2 */
+    GAMEBIT_WC_MoonApertureSequenceStarted = 0x244,      /* WCSeqObject 0x41474 sets this when the moon aperture triggers sequence 11. */
     GAMEBIT_ITEM_TrickyFlame_Got = 0x245,                /* table 2 */
     GAMEBIT_WM_LaserTarToggle024C = 0x24C,               /* Read out of the retail placement data: warlock/WM_LaserTar toggleGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_WM_DoorToKrazTest1Opened = 0x24E,            /* table 2; ref warlock/HitAnimator target */
@@ -787,8 +787,8 @@ enum GameBitId {
     GAMEBIT_CF_PrisonDooClosedLatch0259 = 0x259,         /* Read out of the retail placement data: clouddungeon/CFPrisonDoo closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_ITEM_WCGoldTooth_Used = 0x25A,               /* table 2. the sun temple DLL checks it as its Walled City inventory bit A. Backs the collectable item C-menu entry the game labels "Use Gold Tooth" (its used bit) */
     GAMEBIT_ITEM_WCSilverTooth_Used = 0x25B,             /* table 2. the sun temple DLL checks it as its Walled City inventory bit B. Backs the collectable item C-menu entry the game labels "Use Silver Tooth" (its used bit) */
-    GAMEBIT_WC_SeqBit18025C = 0x25C,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCSeqObject objId= param=bit18; table 2 */
-    GAMEBIT_WC_SeqBit18025D = 0x25D,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCSeqObject objId= param=bit18; table 2 */
+    GAMEBIT_WC_SunApertureArmed = 0x25C,                 /* Solving push-block puzzle A triggers WCSeqObject 0x4145B, which arms the sun aperture. */
+    GAMEBIT_WC_MoonApertureArmed = 0x25D,                /* Solving push-block puzzle B triggers WCSeqObject 0x41458, which arms the moon aperture. */
     GAMEBIT_DIM2_IcicleActive = 0x25E,                   /* The DLL names this one itself: GAMEBIT_DIM2_ICICLE_ACTIVE in DIM_Boss.c */
     GAMEBIT_WC_TrexLever4Activated = 0x25F,              /* One of the four wallcity staff levers the T-rex challenge runs on - wclevelcont raises all four at init and again when a run times out, and clears all four as a run starts; Rena has it as wallcity HitAnimator 0x47FF0's target and StaffLeverO 0x4CB3F's activated param */
     GAMEBIT_ITEM_WCMoonStone_Got = 0x264,                /* table 2. Backs the collectable item C-menu entry the game labels "Use Moon Stone" (its owned bit) */
@@ -1402,8 +1402,8 @@ enum GameBitId {
     GAMEBIT_ITEM_WCSilverTooth_Got = 0x81D,              /* table 2; ref wallcity/TreasureChe item. Backs the collectable item C-menu entry the game labels "Use Silver Tooth" (its owned bit) */
     GAMEBIT_ITEM_WCGoldTooth_Got = 0x81E,                /* table 2; ref wallcity/TreasureChe item. Backs the collectable item C-menu entry the game labels "Use Gold Tooth" (its owned bit) */
     GAMEBIT_DR_SeqNeed0822 = 0x822,                      /* Named from map data alone - nothing in the code or in any name list mentions it: dragrock/CAMERAnewse objId= param=needBit; table 0 */
-    GAMEBIT_WC_SeqBit1A0828 = 0x828,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCSeqObject objId= param=bit1A; table 2 */
-    GAMEBIT_WC_SeqBit1A0829 = 0x829,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCSeqObject objId= param=bit1A; table 2 */
+    GAMEBIT_WC_SunApertureSolved = 0x828,                /* WCApertureS 0x41471 sets this when the viewfinder zooms in on the sun target. */
+    GAMEBIT_WC_MoonApertureSolved = 0x829,               /* WCApertureS 0x41463 sets this when the viewfinder zooms in on the moon target. */
     GAMEBIT_ITEM_MapWC_Got = 0x82E,                      /* table 2 */
     GAMEBIT_ITEM_MapCC_Got = 0x82F,                      /* table 2 */
     GAMEBIT_ITEM_MapMMP_Got = 0x835,                     /* table 2 */

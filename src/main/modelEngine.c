@@ -493,7 +493,7 @@
 #include "main/dll/dll_0294_wctemple.h"
 #include "main/dll/WC/dll_0292_wctrexstatu.h"
 #include "dlls/objects/655_WCPressureS.h"
-#include "main/dll/WC/dll_0295_wcapertures.h"
+#include "dlls/objects/661_WCApertureS.h"
 #include "dlls/objects/662_WCTempleDia.h"
 #include "dlls/objects/663_WCTempleBri.h"
 #include "dlls/objects/664_WCFloorTile.h"
