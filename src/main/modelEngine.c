@@ -492,7 +492,7 @@
 #include "main/dll/dll_0293_suntemple.h"
 #include "main/dll/dll_0294_wctemple.h"
 #include "main/dll/WC/dll_0292_wctrexstatu.h"
-#include "main/dll/WC/dll_028F_wcpressures.h"
+#include "dlls/objects/655_WCPressureS.h"
 #include "main/dll/WC/dll_0295_wcapertures.h"
 #include "dlls/objects/662_WCTempleDia.h"
 #include "dlls/objects/663_WCTempleBri.h"

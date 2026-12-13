@@ -1661,7 +1661,7 @@ GameObject* loadCharacter(ObjPlacement* data, int flags, int mapLayer, int objec
     i = 0;
     count = modelDef->modelCount;
     if (loadFlags & OBJLOAD_FLAG_INDEXED_MODEL) {
-        i = (loadFlags >> 0xb) & 0xf;
+        i = (loadFlags >> 11) & 0xf;
         if (i < count) {
             models[i] = ObjModel_Load(-modelDef->modelFileIds[i], loadFlags, &size);
             offsets[i] = cursor;
@@ -1684,7 +1684,7 @@ GameObject* loadCharacter(ObjPlacement* data, int flags, int mapLayer, int objec
     i = 0;
     obj->afterBonesCallback = NULL;
     if (loadFlags & OBJLOAD_FLAG_INDEXED_MODEL) {
-        idx = (loadFlags >> 0xb) & 0xf;
+        idx = (loadFlags >> 11) & 0xf;
         if (idx < count) {
             obj->anim.modelBanks[idx] = (ObjModel*)((u8*)obj + base + offsets[idx]);
             ObjModel_LoadAnimData(models[idx], loadFlags, obj->anim.modelBanks[idx]);
