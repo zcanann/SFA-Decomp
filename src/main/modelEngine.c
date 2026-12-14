@@ -491,6 +491,7 @@
 #include "dlls/objects/643_DR_BarrelGr.h"
 #include "main/dll/dll_0293_suntemple.h"
 #include "main/dll/dll_0294_wctemple.h"
+#include "dlls/objects/652_WCBouncyCra.h"
 #include "dlls/objects/655_WCPressureS.h"
 #include "dlls/objects/657_WCTile.h"
 #include "dlls/objects/658_WCTrexStatu.h"
@@ -602,8 +603,7 @@ extern ResourceDescriptor gTitleScreenObjDescriptor, gTrickyCurveObjDescriptor;
 extern ResourceDescriptor gVFPDragHeadObjDescriptor, gVFPLiftObjDescriptor, gVFP_Block1ObjDescriptor;
 extern ResourceDescriptor gVFP_LaddersObjDescriptor, gVFP_LevelControlObjDescriptor, gVFP_MiniFireObjDescriptor,
     gVFP_ObjCreatorObjDescriptor, gVFP_PlatformObjDescriptor, gVFP_flamepointObjDescriptor;
-extern ResourceDescriptor gVFP_lavapoolObjDescriptor, gVFP_lavastarObjDescriptor, gVFP_statueballObjDescriptor,
-    gWCBouncyCraObjDescriptor;
+extern ResourceDescriptor gVFP_lavapoolObjDescriptor, gVFP_lavastarObjDescriptor, gVFP_statueballObjDescriptor;
 extern ResourceDescriptor gWCLevelContObjDescriptor, gWCPushBlockObjDescriptor;
 extern ResourceDescriptor gWM_SpiritSetObjDescriptor, gWM_newcrystalObjDescriptor;
 extern ResourceDescriptor gWM_spiritplaceObjDescriptor, gWM_sunObjDescriptor;
@@ -1792,7 +1792,7 @@ ResourceDescriptor* gResourceDescriptors[] = {
     &gSPitembeamObjDescriptor,
     &gEarthWalkerObjDescriptor,
     &gDll28BObjDescriptor,
-    &gWCBouncyCraObjDescriptor,
+    (ResourceDescriptor*)&gWCBouncyCraObjDescriptor,
     &gWCLevelContObjDescriptor,
     (ResourceDescriptor*)&gWCBeaconObjDescriptor,
     (ResourceDescriptor*)&gWCPressureSObjDescriptor,

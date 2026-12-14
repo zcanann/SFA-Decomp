@@ -13,10 +13,10 @@ parameters, a conversion double, and the final `5.0f` literal complete that
 claimed its margin there, and left the push-block parameters unowned.
 
 Moving the helper restores both natural pool starts without padding or
-compiler changes. The helper uses the existing `WCLevelContInterface`;
-the duplicate partial interface and cross-unit helper declaration are removed.
-Named constants are defined in retail order and read through their addresses
-to avoid additional anonymous literal copies.
+compiler changes. The helper uses the existing `WCLevelContInterface`.
+WCPushBlock reads named constants through their addresses to avoid duplicate
+literals. WCBouncyCra's [launch-speed helper](sdata2_pool_order.md#bouncy-crate-constant-ownership)
+reproduces its pool with ordinary float literals.
 
 The push-block descriptor retains its proven early position. Its four tile
 tables complete the 84-byte `.data` section at EN `8032B004`; the following
