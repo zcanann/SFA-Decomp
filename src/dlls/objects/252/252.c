@@ -110,7 +110,7 @@ void dll_FC_update(GameObject* obj) {
             }
             obj->anim.resetHitboxFlags |= INTERACT_FLAG_DISABLED;
             state->rememberedGameBitValue = 1;
-            (*gObjectTriggerInterface)->runSequence(state->triggerId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(state->triggerId, obj, -1);
         } else {
             state->target->anim.resetHitboxFlags |= DLL_FC_TARGET_INTERACT_FLAG;
             obj->anim.resetHitboxFlags &= ~INTERACT_FLAG_DISABLED;

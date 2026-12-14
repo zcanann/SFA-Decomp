@@ -116,7 +116,7 @@ int hightop_stateHandler10(GameObject* obj, HighTopRuntime* stateArg) {
             while (gHighTopIdleSequenceWeights[i] < roll) {
                 roll -= gHighTopIdleSequenceWeights[i++];
             }
-            (*gObjectTriggerInterface)->runSequence(gHighTopIdleSequenceIds[i], (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(gHighTopIdleSequenceIds[i], obj, -1);
         }
     }
     return 0;
@@ -201,7 +201,7 @@ int hightop_stateHandler09(GameObject* obj, HighTopRuntime* stateArg) {
         ObjAnim_SetCurrentMove(obj, 0, 0.0f, 0);
         ObjHits_DisableObject(obj);
         Obj_SetActiveHitVolumeBounds(obj, 0, 0, 0, 0, 2);
-        (*gObjectTriggerInterface)->runSequence(1, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(1, obj, -1);
         return 0;
     }
     if (stateArg->baddie.moveDone != 0) {
@@ -214,7 +214,7 @@ int hightop_stateHandler09(GameObject* obj, HighTopRuntime* stateArg) {
     if (timerIsActive(&state->transitionTimer) != 0) {
         if (timerCountDown(&state->transitionTimer) != 0) {
             *(s8*)&state->substate = -1;
-            (*gObjectTriggerInterface)->runSequence(gHighTopIdleSequenceIds[state->idleSeqIndex], (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(gHighTopIdleSequenceIds[state->idleSeqIndex], obj, -1);
         }
     } else {
         if (Vec_distance(&Obj_GetPlayerObject()->anim.worldPosX, &obj->anim.worldPosX) > 700.0f) {
@@ -421,7 +421,7 @@ int hightop_stateHandler04(GameObject* obj, HighTopRuntime* stateArg) {
             f32 deltaY = player->anim.localPosY - obj->anim.localPosY;
             f32 ac = deltaY >= 0.0f ? deltaY : -deltaY;
             if (ac < 30.0f) {
-                (*gObjectTriggerInterface)->runSequence(9, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(9, obj, -1);
             }
         }
     } else {
@@ -979,7 +979,7 @@ void HighTop_update(GameObject* obj) {
         substate = (s8)runtime->substate;
         if (substate != -1) {
             if (substate < 0xa) {
-                (*gObjectTriggerInterface)->runSequence(substate, (void*)self, -1);
+                (*gObjectTriggerInterface)->runSequence(substate, self, -1);
             } else {
                 mainSetBits(((s16*)((char*)&lbl_803DC314 - 0x14))[substate], 1);
             }

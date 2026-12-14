@@ -1,4 +1,8 @@
-/* CloudRunner Fortress power-base controller. */
+/*
+ * CFPowerBase (DLL 330). Each of the three bases in the CloudRunner Fortress
+ * generator room accepts the matching Power Crystal from the timed challenges.
+ * A powered base replies to CFMainCryst with its position for the beam effect.
+ */
 
 #include "dlls/objects/330_CFPowerBase.h"
 
@@ -15,8 +19,8 @@
 
 #define CFPOWERBASE_OBJECT_TYPE_ID         1
 #define CFPOWERBASE_MESSAGE_QUEUE_CAPACITY 2
-#define CFPOWERBASE_PREEMPT_SEQUENCE_ID    0xFA
-#define CFPOWERBASE_RESTORE_SEQUENCE_FLAGS 3
+#define CFPOWERBASE_RESTORE_FRAME          250
+#define CFPOWERBASE_RESTORE_CAST_MASK      3
 #define CFPOWERBASE_ANIM_EVENT_ALL_POWERED 1
 #define CFPOWERBASE_GREEN_MODEL_INDEX      2
 #define CFPOWERBASE_BLUE_MODEL_INDEX       1
@@ -36,22 +40,22 @@ int cfPowerBase_sequenceCallback(GameObject* obj, int unused, ObjSeqState* animU
 
     while (ObjMsg_Pop(obj, &message, &messageSender, &unusedMessageArgument) != 0) {
         switch (message) {
-        case CFPOWERBASE_PYLON_MESSAGE_1:
+        case CFPOWERBASE_PYLON_MESSAGE_RED:
             if (state->poweredGameBit == GAMEBIT_CF_RedPowerBasePowered &&
                 animUpdate->curFrame > CFPOWERBASE_SEQUENCE_READY_FRAME) {
-                ObjMsg_SendToObject((GameObject*)messageSender, CFPOWERBASE_PYLON_MESSAGE_1, obj, 0);
+                ObjMsg_SendToObject((GameObject*)messageSender, CFPOWERBASE_PYLON_MESSAGE_RED, obj, 0);
             }
             break;
-        case CFPOWERBASE_PYLON_MESSAGE_2:
+        case CFPOWERBASE_PYLON_MESSAGE_GREEN:
             if (state->poweredGameBit == GAMEBIT_CF_GreenPowerBasePowered &&
                 animUpdate->curFrame > CFPOWERBASE_SEQUENCE_READY_FRAME) {
-                ObjMsg_SendToObject((GameObject*)messageSender, CFPOWERBASE_PYLON_MESSAGE_2, obj, 0);
+                ObjMsg_SendToObject((GameObject*)messageSender, CFPOWERBASE_PYLON_MESSAGE_GREEN, obj, 0);
             }
             break;
-        case CFPOWERBASE_PYLON_MESSAGE_3:
+        case CFPOWERBASE_PYLON_MESSAGE_BLUE:
             if (state->poweredGameBit == GAMEBIT_CF_BluePowerBasePowered &&
                 animUpdate->curFrame > CFPOWERBASE_SEQUENCE_READY_FRAME) {
-                ObjMsg_SendToObject((GameObject*)messageSender, CFPOWERBASE_PYLON_MESSAGE_3, obj, 0);
+                ObjMsg_SendToObject((GameObject*)messageSender, CFPOWERBASE_PYLON_MESSAGE_BLUE, obj, 0);
             }
             break;
         case CFPOWERBASE_MESSAGE_POWERED:
@@ -103,8 +107,8 @@ void cfPowerBase_update(GameObject* obj) {
         obj->anim.resetHitboxFlags |= INTERACT_FLAG_PROMPT_SUPPRESSED;
     }
     if (obj->userData1 != 0) {
-        (*gObjectTriggerInterface)->preempt(obj, CFPOWERBASE_PREEMPT_SEQUENCE_ID);
-        (*gObjectTriggerInterface)->runSequence(state->baseIndex, obj, CFPOWERBASE_RESTORE_SEQUENCE_FLAGS);
+        (*gObjectTriggerInterface)->preempt(obj, CFPOWERBASE_RESTORE_FRAME);
+        (*gObjectTriggerInterface)->runSequence(state->baseIndex, obj, CFPOWERBASE_RESTORE_CAST_MASK);
         obj->userData1 = 0;
     }
     if ((obj->anim.resetHitboxFlags & INTERACT_FLAG_ACTIVATED) != 0) {

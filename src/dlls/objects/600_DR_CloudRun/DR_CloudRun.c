@@ -959,7 +959,7 @@ void DR_CloudRunner_hitDetect(GameObject* obj) {
         inner->airTimeRemaining -= 1;
         if (inner->airTimeRemaining <= 0) {
             (*gGameUIInterface)->airMeterShutdown();
-            (*gObjectTriggerInterface)->runSequence(5, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(5, obj, -1);
             inner->airTimeRemaining = 1;
             (*gPlayerInterface)->setState(obj, &inner->baddie, 7);
         }
@@ -1056,7 +1056,7 @@ void DR_CloudRunner_update(GameObject* obj) {
                     vec[2] = 8864.0f;
                     (*gMapEventInterface)->restartPoint(vec, 0, 0, 0);
                 }
-                (*gObjectTriggerInterface)->runSequence(4, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(4, obj, -1);
                 inner->unkB04 = 0;
                 inner->flagsBB6 |= 4;
                 inner->moveLib.modeBits |= 1;
@@ -1066,7 +1066,7 @@ void DR_CloudRunner_update(GameObject* obj) {
                 {
                     s8 t = inner->sequenceIndex;
                     if (t != -1) {
-                        (*gObjectTriggerInterface)->runSequence(t, (void*)obj, -1);
+                        (*gObjectTriggerInterface)->runSequence(t, obj, -1);
                     }
                 }
             }

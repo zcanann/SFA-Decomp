@@ -51,11 +51,12 @@ typedef struct ObjectTriggerInterface {
     void (*setGlobal4)(int value);
     int (*func18Ret0)(void);
     void (*func19Nop)(void);
-    int (*runSequence)(int seqIndex, void* obj, int flags);
+    /* Each bit selects one entry in the sequence cast. Pass -1 for the full cast. */
+    int (*runSequence)(int seqIndex, struct GameObject* obj, int castMask);
     void (*endSequence)(int seqIndex);
     void (*setCamVars)(int camA, int camB, int camC, int camD);
     void (*preempt)(struct GameObject* obj, int startFrame);
-    void (*yield)(ObjSeqState* seq, int value);
+    void (*yield)(ObjSeqState* seq, int restartFrame);
     u8 (*getGlobal3)(void);
     void (*setGlobal3)(u8 value);
     s16 (*getGlobal1)(void);

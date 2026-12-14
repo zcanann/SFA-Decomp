@@ -280,13 +280,13 @@ void dll_200_updateMapAct1(GameObject* obj) {
             GameObject* player = Obj_GetPlayerObject();
             if (playerGetCurMagic(player) > 0) {
                 state->sequenceMode = 2;
-                (*gObjectTriggerInterface)->runSequence(2, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(2, obj, -1);
                 buttonDisable(0, PAD_BUTTON_A);
             } else if (mainGetBit(GAMEBIT_WM_NpcHintPrereq00B1) == 0 ||
                        mainGetBit(GAMEBIT_WM_NpcHintPrereq00B2) == 0 ||
                        mainGetBit(GAMEBIT_WM_NpcHintPrereq00B3) == 0) {
                 state->sequenceMode = 1;
-                (*gObjectTriggerInterface)->runSequence(1, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(1, obj, -1);
                 buttonDisable(0, PAD_BUTTON_A);
             }
         }

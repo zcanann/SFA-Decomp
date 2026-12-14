@@ -315,7 +315,7 @@ void earthwalker_update(GameObject* obj) {
             }
             if (newState != -1) {
                 buttonDisable(0, PAD_BUTTON_A);
-                (*gObjectTriggerInterface)->runSequence(newState, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(newState, obj, -1);
                 ewState->lastTriggeredState = newState;
             }
         }

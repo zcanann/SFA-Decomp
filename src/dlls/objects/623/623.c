@@ -123,7 +123,7 @@ void drgenerator_update(GameObject* obj)
         if (state->flags.b3 == 0 && mainGetBit(placement->watchGameBit) == 0)
         {
             if (obj->anim.romDefNo != DRGENERATOR_WALL_OBJ) {
-                (*gObjectTriggerInterface)->runSequence(4, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(4, obj, -1);
             }
             state->flags.b3 = 1;
             state->flags.b0 = 0;
@@ -133,7 +133,7 @@ void drgenerator_update(GameObject* obj)
         if (state->flags.b3 != 0 && mainGetBit(placement->watchGameBit) != 0)
         {
             if (obj->anim.romDefNo != DRGENERATOR_WALL_OBJ) {
-                (*gObjectTriggerInterface)->runSequence(3, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(3, obj, -1);
             }
             state->flags.b3 = 0;
             ObjHits_EnableObject(obj);

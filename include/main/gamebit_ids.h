@@ -1472,9 +1472,9 @@ enum GameBitId {
     GAMEBIT_SH_SfxPlayerBit08A8 = 0x8A8,                 /* Read out of the retail placement data: hollow/sfxPlayer gameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_VFP_Param2008B6 = 0x8B6,                     /* Named from map data alone - nothing in the code or in any name list mentions it: temple/VFP_seqpoin objId= param=_20; table 2 */
     GAMEBIT_VFP_Param2008B7 = 0x8B7,                     /* Named from map data alone - nothing in the code or in any name list mentions it: temple/VFP_seqpoin objId= param=_20; table 2 */
-    GAMEBIT_CF_Item8B8 = 0x8B8,                          /* Rena's U0 dataset; table 2 */
-    GAMEBIT_CF_Item8B9 = 0x8B9,                          /* Rena's U0 dataset; table 2 */
-    GAMEBIT_CF_Item8BA = 0x8BA,                          /* Rena's U0 dataset; table 2 */
+    GAMEBIT_CF_RedCrystalChestOpened = 0x8B8,            /* Table 2. TreasureChe and CFPowerCrys share this bit. TrigBits 0x47782 checks it to award the crystal. */
+    GAMEBIT_CF_GreenCrystalChestOpened = 0x8B9,          /* Table 2. TreasureChe and CFPowerCrys share this bit. TrigBits 0x47783 checks it to award the crystal. */
+    GAMEBIT_CF_BlueCrystalChestOpened = 0x8BA,           /* Table 2. TreasureChe and CFPowerCrys share this bit. TrigBits 0x47780 checks it to award the crystal. */
     GAMEBIT_CF_HitAnimTarget08BF = 0x8BF,                /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/HitAnimator objId= param=target; fortress/CFseqobject objId= param=bit1A; fortress/StaffLeverO objId= param=activated; table 2 */
     GAMEBIT_CF_FallLadderBase08C0 = 0x8C0,               /* Read out of the retail placement data: fortress/Fall_Ladder baseGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_TREX_LevelName8C5 = 0x8C5,                   /* Rena's U0 dataset; table 0 */
@@ -1746,9 +1746,12 @@ enum GameBitId {
     GAMEBIT_CF_StaffBoostACF = 0xACF,                    /* Rena's U0 dataset; table 2 */
     GAMEBIT_CF_LargeCrateBroken0AD0 = 0xAD0,             /* Read out of the retail placement data: fortress/LargeCrate brokenGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_Activate0AD1 = 0xAD1,                        /* Named from map data alone - nothing in the code or in any name list mentions it: arwingcloud/TrigBits objId= param=activate; fortress/CFLandingPa objId= param=bit1A; table 1 */
+    GAMEBIT_CF_RedCrystalGranted = 0xAD2,                /* Table 2. TrigBits 0x47782 sets this with the inventory bit to prevent a second award. */
     GAMEBIT_SHOP_Unk0AD3 = 0xAD3,                        /* table 2; set when entering shop */
     GAMEBIT_WM_SeqAD4 = 0xAD4,                           /* Rena's U0 dataset; table 2 */
     GAMEBIT_WM_Open0AD5 = 0xAD5,                         /* Named from map data alone - nothing in the code or in any name list mentions it: warlock/SC_settelme objId= param=open; warlock/CAMERAnewse objId= param=needBit; table 2 */
+    GAMEBIT_CF_GreenCrystalGranted = 0xAD8,              /* Table 2. TrigBits 0x47783 sets this with the inventory bit to prevent a second award. */
+    GAMEBIT_CF_BlueCrystalGranted = 0xAD9,               /* Table 2. TrigBits 0x47780 sets this with the inventory bit to prevent a second award. */
     GAMEBIT_ITEM_WMGoldKey_Used = 0xADA,                 /* table 2; ref warlock/WM_padlock 0x1C. Backs the collectable item C-menu entry the game labels "Use Gold Key" (its used bit) */
     GAMEBIT_SawBarrelGen = 0xADB,                        /* table 2. BarrelGener names it its triggered bit */
     GAMEBIT_IM_CannonGuy1Dead = 0xADC,                   /* table 2 */
@@ -1805,9 +1808,9 @@ enum GameBitId {
     GAMEBIT_DBSH_LeverActivated0B14 = 0xB14,             /* Named from map data alone - nothing in the code or in any name list mentions it: dbshrine/StaffLeverO objId= param=activated; table 0 */
     GAMEBIT_DBSH_HitAnimTarget0B19 = 0xB19,              /* Named from map data alone - nothing in the code or in any name list mentions it: dbshrine/ExplodeWall objId= param=exploded; dbshrine/HitAnimator objId= param=target; dbshrine/HitAnimator objId= param=target; table 0 */
     GAMEBIT_DBSH_OnExplode0B1A = 0xB1A,                  /* Named from map data alone - nothing in the code or in any name list mentions it: dbshrine/ExplodeWall objId= param=onExplode; table 0 */
-    GAMEBIT_CF_Open0B1B = 0xB1B,                         /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/SC_Shrine_d objId= param=open; fortress/CNTstopwatc objId= param=enabled; table 1 */
-    GAMEBIT_CF_Open0B1C = 0xB1C,                         /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/SC_Shrine_d objId= param=open; fortress/CNTstopwatc objId= param=enabled; table 1 */
-    GAMEBIT_CF_Open0B1D = 0xB1D,                         /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/SC_Shrine_d objId= param=open; fortress/CNTstopwatc objId= param=enabled; table 1 */
+    GAMEBIT_CF_GreenCrystalDoorAndTimer = 0xB1B,         /* Table 1. CFSunTemple sets this for SC_Shrine_d and the 31-second CNTstopwatc. */
+    GAMEBIT_CF_RedCrystalDoorAndTimer = 0xB1C,           /* Table 1. CFSunTemple sets this for SC_Shrine_d and the 45-second CNTstopwatc. */
+    GAMEBIT_CF_BlueCrystalDoorAndTimer = 0xB1D,          /* Table 1. CFSunTemple sets this for SC_Shrine_d and the 43-second CNTstopwatc. */
     GAMEBIT_CF_SeqBit1A0B1E = 0xB1E,                     /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/CFseqobject objId= param=bit1A; fortress/HitAnimator objId= param=target; fortress/CFExplosive objId= param=open; table 2 */
     GAMEBIT_CF_ExplosiveClosedLatch0B1F = 0xB1F,         /* Read out of the retail placement data: fortress/CFExplosive closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_CF_SeqBit180B23 = 0xB23,                     /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/CFseqobject objId= param=bit18; table 2 */
@@ -1858,6 +1861,9 @@ enum GameBitId {
     GAMEBIT_CF_FallLadderBase0B67 = 0xB67,               /* Read out of the retail placement data: fortress/Fall_Ladder baseGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_CF_PrisonGuaDisable0B68 = 0xB68,             /* Read out of the retail placement data: clouddungeon/CFPrisonGua disableGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_CFRelated0B6C = 0xB6C,                       /* table 1 */
+    GAMEBIT_CF_GreenCrystalSwitchSuppressed = 0xB6D,     /* Table 1. TrigBits sets this near the chest. CFSunTemple reads the inverted bit 0x8B6D to gate the prompt. */
+    GAMEBIT_CF_RedCrystalSwitchSuppressed = 0xB6E,       /* Table 1. TrigBits sets this near the chest. CFSunTemple reads the inverted bit 0x8B6E to gate the prompt. */
+    GAMEBIT_CF_BlueCrystalSwitchSuppressed = 0xB6F,      /* Table 1. TrigBits sets this near the chest. CFSunTemple reads the inverted bit 0x8B6F to gate the prompt. */
     GAMEBIT_DFSH_TestFailed = 0xB70,                     /* table 0; raised where the Test of Combat shrine reaches its post-finish state without success, on the way to reset */
     GAMEBIT_DFSH_Related0B71 = 0xB71,                    /* table 0; the Test of Combat shrine only ever clears it, as part of its reset block */
     GAMEBIT_AlienMusicActive0B72 = 0xB72,                /* Both DLLs that name it agree it is the alien music: LINK_levcon selects MUSICTRIG_mmpassalien off it for its area, and CClevcontro names it the same way, so the name drops either area's prefix */
@@ -2492,6 +2498,9 @@ enum GameBitId {
     GAMEBIT_SH_Related0EB3 = 0xEB3,                      /* table 2 */
     GAMEBIT_WM_SeqEB4 = 0xEB4,                           /* Rena's U0 dataset; table 2 */
     GAMEBIT_ITEM_Flute_Disabled = 0xEB5,                 /* table 2. Backs the collectable item C-menu entry the game labels "Blow Flute" (its active bit) */
+    GAMEBIT_CF_NearGreenCrystalChest = 0xEB6,            /* Table 2. TrigPnt 0x4CCC2 sets this on entry and clears it on exit. */
+    GAMEBIT_CF_NearRedCrystalChest = 0xEB7,              /* Table 2. TrigPnt 0x4CCC1 sets this on entry and clears it on exit. */
+    GAMEBIT_CF_NearBlueCrystalChest = 0xEB8,             /* Table 2. TrigPnt 0x4CCC3 sets this on entry and clears it on exit. */
     GAMEBIT_CF_KytesMumQuestStage1 = 0xEB9,              /* Written as a boolean of Kyte's mum's quest count being exactly 1, so it tracks her first quest stage; Rena has it as fortress HitAnimator 0x4CD31's target */
     GAMEBIT_OFB_DIMPushBlocBit0EBB = 0xEBB,              /* A DarkIce push-block's gamebit, from its placement's field at 0x18. That slot is corroborated rather than assumed: the Walled City push blocks are the same DLL and read the same offset, and the three ids they hold there are exactly GAMEBIT_WC_Switch1/2/3Activated, which were named from WCLevelCont's code. PushableObjectDef overruns the 0x24 record at its tail, but this field is inside it */
     GAMEBIT_OFB_DIMPushBlocBit0EBC = 0xEBC,              /* A DarkIce push-block's gamebit, from its placement's field at 0x18. That slot is corroborated rather than assumed: the Walled City push blocks are the same DLL and read the same offset, and the three ids they hold there are exactly GAMEBIT_WC_Switch1/2/3Activated, which were named from WCLevelCont's code. PushableObjectDef overruns the 0x24 record at its tail, but this field is inside it */

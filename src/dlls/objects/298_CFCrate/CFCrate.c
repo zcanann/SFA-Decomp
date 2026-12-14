@@ -239,12 +239,12 @@ void CFCrate_update(GameObject* obj) {
         }
         break;
     case CFCRATE_OBJ_EC_SHRINE_D:
-        (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(0, obj, -1);
         break;
     case CFCRATE_OBJ_VFP_LIFTGRA:
         if ((mainGetBit(state->gameBitB) != 0) && (state->gameBitBLatch == 0)) {
             state->gameBitBLatch = 1;
-            (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0, obj, -1);
         }
         break;
     case CFCRATE_OBJ_DFP_BLOCK_WA:

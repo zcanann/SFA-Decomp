@@ -83,7 +83,7 @@ void PortalSpellDoor_update(GameObject* obj) {
 
             obj->anim.resetHitboxFlags |= INTERACT_FLAG_DISABLED;
             (*gObjectTriggerInterface)
-                ->runSequence(PORTAL_SPELL_DOOR_OPEN_SEQUENCE, (void*)obj, PORTAL_SPELL_DOOR_SEQUENCE_ARG_NONE);
+                ->runSequence(PORTAL_SPELL_DOOR_OPEN_SEQUENCE, obj, PORTAL_SPELL_DOOR_SEQUENCE_ARG_NONE);
             tricky = getTrickyObject();
             if (tricky != NULL) {
                 trickyImpress(tricky);

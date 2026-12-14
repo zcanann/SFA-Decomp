@@ -596,11 +596,11 @@ void snowclaw_hitDetect(GameObject* obj)
                 }
                 if (obj->anim.romDefNo == SNOWCLAW_SEQID_IM_SNOWCLAW || obj->anim.romDefNo == SNOWCLAW_SEQID_IM_SNOWCLAW2)
                 {
-                    (*gObjectTriggerInterface)->runSequence(0, (void*)obj, 1);
+                    (*gObjectTriggerInterface)->runSequence(0, obj, 1);
                 }
                 else
                 {
-                    (*gObjectTriggerInterface)->runSequence(0, (void*)obj, 3);
+                    (*gObjectTriggerInterface)->runSequence(0, obj, 3);
                 }
                 s->flag6 = 1;
                 s->particleAlpha = 1.0f;

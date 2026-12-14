@@ -408,7 +408,7 @@ int DIMSnowHorn1_stateHandler06(GameObject* obj, DIMSnowHorn1State* state) {
                 inner->triggerMode = 4;
                 mainSetBits(GAMEBIT_ITEM_DIMAlpineRoot_16F, 1);
             }
-            (*gObjectTriggerInterface)->runSequence(inner->triggerMode, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(inner->triggerMode, obj, -1);
             mainSetBits(GAMEBIT_ITEM_DIMAlpineRoot_Count, mainGetBit(GAMEBIT_ITEM_DIMAlpineRoot_Count) - bit170);
             buttonDisable(0, PAD_BUTTON_A);
         } else {
@@ -418,7 +418,7 @@ int DIMSnowHorn1_stateHandler06(GameObject* obj, DIMSnowHorn1State* state) {
                 } else {
                     inner->triggerMode = 1;
                 }
-                (*gObjectTriggerInterface)->runSequence(inner->triggerMode, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(inner->triggerMode, obj, -1);
                 buttonDisable(0, PAD_BUTTON_A);
             }
         }
@@ -486,7 +486,7 @@ int DIMSnowHorn1_stateHandler05(GameObject* obj, DIMSnowHorn1State* state) {
             mainSetBits(GAMEBIT_DIM_SnowHornSeq4Triggered, 1);
             break;
         }
-        (*gObjectTriggerInterface)->runSequence(inner->triggerMode, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(inner->triggerMode, obj, -1);
         buttonDisable(0, PAD_BUTTON_A);
     } else {
         obj->anim.resetHitboxFlags |= INTERACT_FLAG_DISABLED;
@@ -551,7 +551,7 @@ int DIMSnowHorn1_stateHandler04(GameObject* obj, DIMSnowHorn1State* state) {
         return -2;
     }
     if (obj->anim.resetHitboxFlags & INTERACT_FLAG_ACTIVATED) {
-        (*gObjectTriggerInterface)->runSequence(randomGetRange(0, 2) + 6, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(randomGetRange(0, 2) + 6, obj, -1);
         buttonDisable(0, PAD_BUTTON_A);
     }
     return 0;
@@ -580,9 +580,9 @@ int DIMSnowHorn1_stateHandler03(GameObject* obj, DIMSnowHorn1State* state) {
     }
     if (obj->anim.resetHitboxFlags & INTERACT_FLAG_ACTIVATED) {
         if (inner->flags & SNOWHORN1_FLAG_SEQ_TRIGGERED) {
-            (*gObjectTriggerInterface)->runSequence(randomGetRange(0, 2) + 6, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(randomGetRange(0, 2) + 6, obj, -1);
         } else {
-            (*gObjectTriggerInterface)->runSequence(5, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(5, obj, -1);
         }
         buttonDisable(0, PAD_BUTTON_A);
     }
@@ -614,7 +614,7 @@ int DIMSnowHorn1_stateHandler02(GameObject* obj, DIMSnowHorn1State* state, f32 f
         return -4;
     }
     if (obj->anim.resetHitboxFlags & INTERACT_FLAG_ACTIVATED) {
-        (*gObjectTriggerInterface)->runSequence(randomGetRange(0, 2) + 6, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(randomGetRange(0, 2) + 6, obj, -1);
         buttonDisable(0, PAD_BUTTON_A);
     }
     return 0;
@@ -648,9 +648,9 @@ int DIMSnowHorn1_stateHandler01(GameObject* obj, DIMSnowHorn1State* state, f32 f
     }
     if (obj->anim.resetHitboxFlags & INTERACT_FLAG_ACTIVATED) {
         if (inner->flags & SNOWHORN1_FLAG_SEQ_TRIGGERED) {
-            (*gObjectTriggerInterface)->runSequence(randomGetRange(0, 2) + 6, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(randomGetRange(0, 2) + 6, obj, -1);
         } else {
-            (*gObjectTriggerInterface)->runSequence(5, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(5, obj, -1);
         }
         buttonDisable(0, PAD_BUTTON_A);
     }

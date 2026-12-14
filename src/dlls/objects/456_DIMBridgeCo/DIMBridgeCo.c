@@ -120,7 +120,7 @@ void dimbridgecogmai_update(GameObject* obj) {
                 slot = DIM_BRIDGE_COG_DEFAULT_SEQUENCE_SLOT;
                 break;
             }
-            (*gObjectTriggerInterface)->runSequence(slot, (int*)obj, sequenceId);
+            (*gObjectTriggerInterface)->runSequence(slot, obj, sequenceId);
         }
         if ((placement->flags & DIM_BRIDGE_COG_FLAG_WAIT_FOR_SEQUENCE) == 0) {
             mainSetBits(placement->doneGameBit, 1);

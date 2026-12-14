@@ -68,14 +68,14 @@ void VFP_Ladders_update(GameObject* obj)
         {
             if (mainGetBit(state->baseGameBit) == 0)
             {
-                (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(0, obj, -1);
             }
         }
         if (mainGetBit(state->triggerGameBit) == 0)
         {
             if (mainGetBit(state->baseGameBit) != 0)
             {
-                (*gObjectTriggerInterface)->runSequence(1, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(1, obj, -1);
             }
         }
     } else {

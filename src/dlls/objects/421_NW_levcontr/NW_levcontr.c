@@ -100,7 +100,7 @@ int nwLevelControl_advanceSequenceTable(NwLevelControlState* state) {
     data = &gNwLevelControlData;
     obj = ObjList_FindObjectById(data->targetObjectIds[state->tableIndex]);
     if (ObjTrigger_IsSetById(obj, NW_LEVEL_CONTROL_TRIGGER_ID) != 0) {
-        (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(0, obj, -1);
         state->mode = NW_LEVEL_CONTROL_MODE_WAIT_PARENT_SLACK;
         state->sequenceId = data->sequenceIds[state->tableIndex];
         state->nextMode = data->nextModes[state->tableIndex];
@@ -112,7 +112,7 @@ int nwLevelControl_advanceSequenceTable(NwLevelControlState* state) {
     if (state->tableIndex != 0) {
         obj = ObjList_FindObjectById(data->targetObjectIds[state->tableIndex - 1]);
         if (ObjTrigger_IsSetById(obj, NW_LEVEL_CONTROL_TRIGGER_ID) != 0) {
-            (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0, obj, -1);
             state->mode = NW_LEVEL_CONTROL_MODE_WAIT_PARENT_SLACK;
             state->sequenceId = data->sequenceIds[state->tableIndex - 1];
             state->timerSeconds = 0;

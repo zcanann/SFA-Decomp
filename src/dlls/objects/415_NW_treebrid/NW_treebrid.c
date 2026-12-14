@@ -156,11 +156,11 @@ void nwTreeBridge_update(GameObject* obj) {
         if (preemptSequenceId != 0) {
             (*gObjectTriggerInterface)->preempt(obj, preemptSequenceId);
             (*gObjectTriggerInterface)
-                ->runSequence((int)state->sequenceId, (void*)obj, NW_TREE_BRIDGE_PREEMPT_SEQUENCE_FLAGS);
+                ->runSequence((int)state->sequenceId, obj, NW_TREE_BRIDGE_PREEMPT_SEQUENCE_FLAGS);
             state->sequenceStarted = 1;
         } else if (mainGetBit((int)state->gameBit) != 0) {
             (*gObjectTriggerInterface)
-                ->runSequence((int)state->sequenceId, (void*)obj, NW_TREE_BRIDGE_GAMEBIT_SEQUENCE_FLAGS);
+                ->runSequence((int)state->sequenceId, obj, NW_TREE_BRIDGE_GAMEBIT_SEQUENCE_FLAGS);
             state->sequenceStarted = 1;
         }
     }

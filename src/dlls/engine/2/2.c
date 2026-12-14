@@ -409,8 +409,8 @@ u8 ObjSeq_getGlobal3(void) {
     return seqGlobal3;
 }
 
-void ObjSeq_yield(ObjSeqState* seq, int value) {
-    seq->savedFrame = value;
+void ObjSeq_yield(ObjSeqState* seq, int restartFrame) {
+    seq->savedFrame = restartFrame;
     seq->sequenceControlFlags |= OBJSEQ_CONTROL_RESTART_AT_SAVED_FRAME;
 }
 
@@ -926,7 +926,7 @@ static inline int objSeqTakeStartFrame(ObjSeqPreemptEntry** cursor, GameObject* 
     return 0;
 }
 
-int ObjSeq_start(int seqIdx, GameObject* obj, int flags) {
+int ObjSeq_start(int seqIdx, GameObject* obj, int castMask) {
     u8* base;
     SeqRunTables* st;
     ObjSeqCastEntry* walk2;
@@ -1061,7 +1061,7 @@ int ObjSeq_start(int seqIdx, GameObject* obj, int flags) {
     entries = (ObjSeqCastEntry*)buf;
     bit = 1;
     for (; i < count; i++) {
-        if ((flags & (bit << i)) && (entries[i].flags & 0x4000)) {
+        if ((castMask & (bit << i)) && (entries[i].flags & 0x4000)) {
             objIdU = entries[i].objId;
             if (objIdU == OBJSEQ_KRYSTAL_OBJ || objIdU == OBJSEQ_SABRE_OBJ) {
                 if (playerStatusIsPositive(Obj_GetPlayerObject()) == 0) {
@@ -1075,7 +1075,7 @@ int ObjSeq_start(int seqIdx, GameObject* obj, int flags) {
     walk2 = (ObjSeqCastEntry*)buf;
     packed = ((seqIdx & 0x7ff) << 4) | 0x8000;
     for (; idx < count; idx++) {
-        if (flags & (1 << idx)) {
+        if (castMask & (1 << idx)) {
             setup = (ObjSeqAnimPlacement*)Obj_AllocObjectSetup(0x28, OBJSEQ_OVERRIDE_OBJ);
             objId = walk2->objId;
             if (objId == OBJSEQ_KRYSTAL_OBJ || objId == OBJSEQ_SABRE_OBJ) {

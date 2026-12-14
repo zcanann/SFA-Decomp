@@ -223,7 +223,7 @@ void MoonSeedPlantingSpot_update(GameObject* obj)
             {
                 obj->anim.localPosY = setup->posY;
                 obj->anim.alpha = 0;
-                (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(0, obj, -1);
                 mainSetBits(GAMEBIT_MOONSEED_COUNT, cnt - 1);
                 obj->anim.resetHitboxFlags |= INTERACT_FLAG_DISABLED;
             }

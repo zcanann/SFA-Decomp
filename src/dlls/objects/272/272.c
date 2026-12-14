@@ -1,5 +1,9 @@
 /*
- * Door object family (DLL slot 272).
+ * Door object family (DLL 272).
+ *
+ * In CloudRunner Fortress, each Power Crystal challenge links an SC_Shrine_d
+ * door to a CFSunTemple switch and a CNTstopwatc timer through the same bit.
+ * The timer clears that bit on expiry.
  */
 #include "dlls/objects/272.h"
 
@@ -12,6 +16,11 @@
 #include "main/audio/sfx_play_api.h"
 #include "main/audio/sfx_stop_object_api.h"
 #include "main/objhits.h"
+
+enum DoorObject {
+    DOOR_SC_SHRINE = 0x44D,
+    DOOR_IM_PRISON_GATE = 0x166,
+};
 
 #define DOOR_PHASE_OPEN    0
 #define DOOR_PHASE_CLOSED  1
@@ -37,14 +46,12 @@
 #define DOOR_ROOT_MOTION_SCALE_DIVISOR 64.0f
 #define DOOR_DEFAULT_ROOT_MOTION_SCALE 1.0f
 #define DOOR_MODEL_SCALE               1.0f
-#define DOOR_SEQUENCE_1101             1101
-#define DOOR_SEQUENCE_358              358
-#define DOOR_MOVEMENT_SFX_1101_SPECIAL 832
-#define DOOR_ENDPOINT_SFX_1101_SPECIAL 833
-#define DOOR_MOVEMENT_SFX_1101_DEFAULT 1154
-#define DOOR_ENDPOINT_SFX_1101_DEFAULT 1155
-#define DOOR_MOVEMENT_SFX_358          275
-#define DOOR_ENDPOINT_SFX_358          504
+#define DOOR_MOVEMENT_SFX_SHRINE_SPECIAL  832
+#define DOOR_ENDPOINT_SFX_SHRINE_SPECIAL  833
+#define DOOR_MOVEMENT_SFX_SHRINE_DEFAULT  1154
+#define DOOR_ENDPOINT_SFX_SHRINE_DEFAULT  1155
+#define DOOR_MOVEMENT_SFX_PRISON_GATE     275
+#define DOOR_ENDPOINT_SFX_PRISON_GATE     504
 
 int Door_animEventCallback(GameObject* obj, int unused, ObjSeqState* animUpdate) {
     int eventIndex;
@@ -172,7 +179,7 @@ void Door_update(GameObject* obj) {
             triggerArg = DOOR_TRIGGER_ARG_NONE;
         }
         if (placement->runSequenceId != DOOR_SEQUENCE_ID_NONE) {
-            (*gObjectTriggerInterface)->runSequence(placement->runSequenceId, (void*)obj, triggerArg);
+            (*gObjectTriggerInterface)->runSequence(placement->runSequenceId, obj, triggerArg);
         }
         state->initPending = 0;
     }
@@ -203,7 +210,7 @@ void Door_init(GameObject* obj, DoorPlacement* placement) {
         state->closeFlags |= DOOR_CLOSE_FLAG_READY;
     }
     switch (obj->anim.romDefNo) {
-    case DOOR_SEQUENCE_1101: {
+    case DOOR_SC_SHRINE: {
         s32 subtype = obj->anim.mapEventSlot;
         switch (subtype) {
         case 31:
@@ -213,19 +220,19 @@ void Door_init(GameObject* obj, DoorPlacement* placement) {
         case 40:
         case 41:
         case 42:
-            state->movementSfx = DOOR_MOVEMENT_SFX_1101_SPECIAL;
-            state->endpointSfx = DOOR_ENDPOINT_SFX_1101_SPECIAL;
+            state->movementSfx = DOOR_MOVEMENT_SFX_SHRINE_SPECIAL;
+            state->endpointSfx = DOOR_ENDPOINT_SFX_SHRINE_SPECIAL;
             break;
         default:
-            state->movementSfx = DOOR_MOVEMENT_SFX_1101_DEFAULT;
-            state->endpointSfx = DOOR_ENDPOINT_SFX_1101_DEFAULT;
+            state->movementSfx = DOOR_MOVEMENT_SFX_SHRINE_DEFAULT;
+            state->endpointSfx = DOOR_ENDPOINT_SFX_SHRINE_DEFAULT;
             break;
         }
         break;
     }
-    case DOOR_SEQUENCE_358:
-        state->movementSfx = DOOR_MOVEMENT_SFX_358;
-        state->endpointSfx = DOOR_ENDPOINT_SFX_358;
+    case DOOR_IM_PRISON_GATE:
+        state->movementSfx = DOOR_MOVEMENT_SFX_PRISON_GATE;
+        state->endpointSfx = DOOR_ENDPOINT_SFX_PRISON_GATE;
         break;
     }
 }

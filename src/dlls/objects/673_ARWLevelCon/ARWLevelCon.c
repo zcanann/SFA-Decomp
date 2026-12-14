@@ -168,7 +168,7 @@ void arwlevelcon_update(GameObject* obj)
             }
             mode = 0;
         }
-        (*gObjectTriggerInterface)->runSequence(mode, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(mode, obj, -1);
         state->sequenceStarted = 1;
         mainSetBits(GAMEBIT_ArwingRelated09D6, 0);
         mainSetBits(GAMEBIT_ARWING_FLIGHT_RINGS_PASSED, 0);

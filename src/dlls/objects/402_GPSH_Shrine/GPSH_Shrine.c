@@ -331,7 +331,7 @@ void gpshShrine_update(GameObject* obj) {
                     mainSetBits(GAMEBIT_WM_EnteredKrazoaTest1_0129, 0);
                     mainSetBits(GAMEBIT_GPSH_ResetSymbolCreators, 0);
                     mainSetBits(GAMEBIT_GPSH_TestKnowledgeRunning, 1);
-                    (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+                    (*gObjectTriggerInterface)->runSequence(0, obj, -1);
                     Music_Trigger(MUSICTRIG_DIM_Snow, 1);
                 }
                 break;
@@ -404,7 +404,7 @@ void gpshShrine_update(GameObject* obj) {
                     state->phase = GPSH_SHRINE_PHASE_RESET;
                 } else {
                     audioStopByMask(3);
-                    (*gObjectTriggerInterface)->runSequence(1, (void*)obj, -1);
+                    (*gObjectTriggerInterface)->runSequence(1, obj, -1);
                     state->phase = GPSH_SHRINE_PHASE_RESET;
                     mainSetBits(GAMEBIT_WC_ObjGroups, 0);
                     (*gMapEventInterface)->setObjGroupStatus(0xd, 0, 1);

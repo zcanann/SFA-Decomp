@@ -279,7 +279,7 @@ void dfshShrine_update(GameObject* obj) {
             mainSetBits(GAMEBIT_DFSH_ShrineIdle, 0);
             state->mode = DFSH_SHRINE_MODE_BEGIN_TRANS;
             Music_Trigger(MUSICTRIG_DIM_Snow, 1);
-            (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0, obj, -1);
             mainSetBits(GAMEBIT_WM_EnteredKrazoaTest1_0129, 0);
         }
         break;
@@ -352,7 +352,7 @@ void dfshShrine_update(GameObject* obj) {
         } else {
             state->mode = DFSH_SHRINE_MODE_RESET;
             audioStopByMask(3);
-            (*gObjectTriggerInterface)->runSequence(1, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(1, obj, -1);
         }
         mainSetBits(GAMEBIT_WM_EnteredKrazoaTest1_0129, 1);
         mainSetBits(GAMEBIT_DFSH_RewardAnimTarget0B76, 0);

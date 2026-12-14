@@ -21,9 +21,9 @@ typedef struct CfPowerBaseState {
 } CfPowerBaseState;
 
 typedef enum CfPowerBasePylonMessage {
-    CFPOWERBASE_PYLON_MESSAGE_1 = 0x110001,
-    CFPOWERBASE_PYLON_MESSAGE_2 = 0x110002,
-    CFPOWERBASE_PYLON_MESSAGE_3 = 0x110003,
+    CFPOWERBASE_PYLON_MESSAGE_RED = 0x110001,
+    CFPOWERBASE_PYLON_MESSAGE_GREEN = 0x110002,
+    CFPOWERBASE_PYLON_MESSAGE_BLUE = 0x110003,
 } CfPowerBasePylonMessage;
 
 typedef enum CfPowerBaseObjectId {

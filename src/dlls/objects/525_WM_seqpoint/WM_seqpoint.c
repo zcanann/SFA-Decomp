@@ -214,7 +214,7 @@ void wmseqpoint_update(GameObject* obj) {
     switch (state->triggerMode) {
     case WMSEQPOINT_TRIGGER_PROXIMITY:
         if (Vec_distance((void*)&obj->anim.worldPosX, &player->anim.worldPosX) < state->triggerRadius) {
-            (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
             state->doneLatch = 1;
         }
         break;
@@ -232,7 +232,7 @@ void wmseqpoint_update(GameObject* obj) {
             } else if (state->sequenceId == WMSEQPOINT_SEQ_SKY_TOGGLE) {
                 state->skyEnabledLatch = skyGetSlotFlag80(0);
             }
-            (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
             state->doneLatch = 1;
         }
         break;
@@ -247,28 +247,28 @@ void wmseqpoint_update(GameObject* obj) {
                     (*gObjectTriggerInterface)->endSequence(target->seqIndex);
                 }
             }
-            (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
             state->doneLatch = 1;
         }
         break;
     case WMSEQPOINT_TRIGGER_PROXIMITY_BIT_CLEAR:
         if (Vec_distance((void*)&obj->anim.worldPosX, &player->anim.worldPosX) < state->triggerRadius &&
             state->conditionGameBit != -1 && mainGetBit(state->conditionGameBit) == 0) {
-            (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
             mainSetBits(state->conditionGameBit, 1);
             state->doneLatch = 1;
         }
         break;
     case WMSEQPOINT_TRIGGER_BIT_CLEAR:
         if (state->conditionGameBit != -1 && mainGetBit(state->conditionGameBit) == 0) {
-            (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
             mainSetBits(state->conditionGameBit, 1);
             state->doneLatch = 1;
         }
         break;
     case WMSEQPOINT_TRIGGER_BIT_SET_REPEAT:
         if (state->conditionGameBit != -1 && mainGetBit(state->conditionGameBit) != 0) {
-            (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
         }
         break;
     default:

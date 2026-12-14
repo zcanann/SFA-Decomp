@@ -189,7 +189,7 @@ void PaymentKiosk_update(GameObject* obj) {
         break;
     case PAYMENT_KIOSK_STATE_ACTIVE:
         if ((obj->anim.resetHitboxFlags & INTERACT_FLAG_ACTIVATED) != 0) {
-            (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0, obj, -1);
         }
         obj->anim.resetHitboxFlags &= ~INTERACT_FLAG_DISABLED;
         break;

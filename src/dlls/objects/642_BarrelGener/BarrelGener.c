@@ -86,7 +86,7 @@ void barrelgener_update(GameObject* obj)
     {
         if (Vec_distance(&obj->anim.worldPosX, &player->anim.worldPosX) < 5e+01f)
         {
-            (*gObjectTriggerInterface)->runSequence(1, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(1, obj, -1);
             mainSetBits(GAMEBIT_BARRELGENER_TRIGGERED, 1);
         }
     }

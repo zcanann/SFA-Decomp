@@ -8447,7 +8447,7 @@ int playerState08(GameObject* obj, struct PlayerState* state, f32 fv) {
             }
             gPlayerChildObject = att;
             ObjLink_AttachChild(obj, (GameObject*)att, 1);
-            (*gObjectTriggerInterface)->runSequence(0xd, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0xd, obj, -1);
         }
     }
     if (inner->curAnimId != 0x44 && (*gGameUIInterface)->isAnyItemBeingUsed() != 0 &&
@@ -9534,7 +9534,7 @@ int playerStateIdle(GameObject* obj, struct PlayerState* state, f32 fv) {
 int playerState00(GameObject* obj, PlayerState* state) {
     if (mainGetBit(GAMEBIT_CF_DoStandUpAnim)) {
         mainSetBits(GAMEBIT_CF_DoStandUpAnim, 0);
-        (*gObjectTriggerInterface)->runSequence(0x10, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(0x10, obj, -1);
     }
     state->baddie.nextStateExitFn = playerStagedRestoreDefaultControl;
     return 2;
@@ -14127,7 +14127,7 @@ void playerProcessMessages(GameObject* obj, PlayerState* inner, PlayerState* sta
                     }
                     mainSetBits(*inner->triggerGameBitPtr, 1);
                     (*gObjectTriggerInterface)->setObjects(*(s16*)((char*)p + 0x46), NULL, 0);
-                    (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+                    (*gObjectTriggerInterface)->runSequence(0, obj, -1);
                 }
             } else {
                 f32 k;
@@ -14140,7 +14140,7 @@ void playerProcessMessages(GameObject* obj, PlayerState* inner, PlayerState* sta
                     r = *(f32*)((char*)p + 8) / *(f32*)(*(int*)((char*)p + 0x50) + 4);
                 }
                 (*gObjectTriggerInterface)->setObjects(p->anim.romDefNo, NULL, 0);
-                (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(0, obj, -1);
             }
             inner->interactObject = p;
             inner->unk688 = inner->triggerGameBitPtr[1];

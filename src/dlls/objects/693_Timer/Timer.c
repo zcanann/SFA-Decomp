@@ -1,9 +1,13 @@
 /*
  * Timer (DLL 693) counts nominal frames from a placement duration in seconds.
- * Mode 1 controls the shared HUD countdown; mode 2 animates a point-light glow.
- * Clearing the start bit cancels an unforced run. Both cancellation and natural
- * expiry latch ended, but only natural expiry writes the completion game bit.
- * Starting again does not clear that latch. Free always stops the global timer.
+ * Mode 1 controls the shared HUD countdown. Mode 2 animates a point-light glow.
+ * The CloudRunner Fortress Power Crystal switches use mode 0 local timers
+ * lasting 31 seconds for green, 45 for red and 43 for blue.
+ * Expiry clears the shared door and timer bit.
+ *
+ * Clearing the start bit cancels an unforced run. Cancellation and expiry
+ * both latch ended, but cancellation alone leaves the expiry bit untouched.
+ * Starting again leaves ended set. Free stops the global timer.
  */
 #include "dlls/objects/693_Timer.h"
 #include "game/objects/object.h"

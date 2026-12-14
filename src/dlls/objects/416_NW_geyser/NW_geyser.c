@@ -70,7 +70,7 @@ void nwGeyser_update(GameObject* obj) {
     } else {
         Sfx_AddLoopedObjectSound(obj, NW_GEYSER_LOOP_SFX_A);
         Sfx_AddLoopedObjectSound(obj, NW_GEYSER_LOOP_SFX_B);
-        (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(0, obj, -1);
         ObjHits_EnableObject(obj);
     }
 }

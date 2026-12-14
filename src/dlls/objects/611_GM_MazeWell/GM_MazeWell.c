@@ -192,7 +192,7 @@ void GM_MazeWell_update(GameObject* obj) {
     if ((objId->anim.resetHitboxFlags & INTERACT_FLAG_ACTIVATED) != 0) {
         int found = mazeWellActivate(obj, questBits);
         if (found != 0) {
-            (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0, obj, -1);
             buttonDisable(0, PAD_BUTTON_A);
         }
     }

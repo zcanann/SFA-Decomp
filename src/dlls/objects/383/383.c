@@ -93,7 +93,7 @@ void moonSeedBush_update(GameObject* obj) {
         s32 sequenceIndex = (s8)sequence;
 
         if (sequenceIndex != -1) {
-            (*gObjectTriggerInterface)->runSequence(sequenceIndex, (void*)obj, sequenceFlags);
+            (*gObjectTriggerInterface)->runSequence(sequenceIndex, obj, sequenceFlags);
         }
     }
 
