@@ -8,6 +8,14 @@
 
 #define PLAYER_STATE_FLAG_CAN_PLACE_CARRYABLE 0x4000
 
+/* Direction the object moves, opposite the surface normal at contact. */
+enum PlayerPushDirection {
+    PLAYER_PUSH_POS_X = 0,
+    PLAYER_PUSH_NEG_X = 1,
+    PLAYER_PUSH_POS_Z = 2,
+    PLAYER_PUSH_NEG_Z = 3,
+};
+
 int playerIsInNormalControlUndisguisedOnLand(GameObject* player);
 int playerIsInNormalControl(GameObject* obj);
 void playerSetStateValue(GameObject* player, int selector, f32 value);

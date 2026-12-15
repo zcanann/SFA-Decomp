@@ -110,6 +110,8 @@ STATIC_ASSERT(offsetof(GameObject, objectFlags) == 0xB0);
  * *_OBJFLAG_* defines that name the identical bit across dozens of
  * consumers (SET-condition + READ-behavior agree on the meaning):
  *  - 0x40 FREED: object freed/pending-free marker.
+ *  - 0x100 INTERSECTION_LINES_DISABLED makes trackSweepCircleAgainstLines
+ *    skip this model's lines, including those on locked Walled City blocks.
  *  - 0x400 SHADOW_DISABLED: suppresses the object's projected shadow; set by
  *    DeathSeq and cleared when NW_mammoth enables its model shadow.
  *  - 0x800 RENDERED: set by the render path, cleared each frame
@@ -125,6 +127,7 @@ STATIC_ASSERT(offsetof(GameObject, objectFlags) == 0xB0);
  * Field is u16, so a bare int constant folds identically for |= / & / &~.
  */
 #define OBJECT_OBJFLAG_FREED              0x40
+#define OBJECT_OBJFLAG_INTERSECTION_LINES_DISABLED 0x100
 #define OBJECT_OBJFLAG_SHADOW_DISABLED    0x400
 #define OBJECT_OBJFLAG_RENDERED           0x800
 #define OBJECT_OBJFLAG_PARENT_SLACK       0x1000

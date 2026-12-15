@@ -1,5 +1,5 @@
 /*
- * WCFloorTile (DLL 664). Player contact makes an armed tile shake, then fall.
+ * WCFloorTile (DLL 664). The Moon Temple's 24 tiles shake and fall on contact once armed.
  * The tile's hitbox ignores the shake. A separate set of intersection lines
  * becomes active when the tile drops.
  */
@@ -70,7 +70,7 @@ void wcfloortile_update(GameObject* obj) {
     int i;
     WcFloorTileSetup* setup = (WcFloorTileSetup*)obj->anim.placementData;
 
-    if (mainGetBit(GAMEBIT_WC_FloorTilesReset) != 0) {
+    if (mainGetBit(GAMEBIT_WC_MoonFloorTilesReset) != 0) {
         obj->anim.localPosY = setup->base.posY;
         state->phase = WCFLOORTILE_PHASE_RESTORE;
     }
@@ -92,7 +92,7 @@ void wcfloortile_update(GameObject* obj) {
                     obj->anim.velocityY = 0.0f;
                 }
             }
-        } else if (mainGetBit(GAMEBIT_WC_FloorTilesArmed) != 0) {
+        } else if (mainGetBit(GAMEBIT_WC_MoonFloorTilesArmed) != 0) {
             state->flags |= WCFLOORTILE_ARMED;
         }
         break;

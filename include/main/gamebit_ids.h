@@ -723,9 +723,9 @@ enum GameBitId {
     GAMEBIT_ITEM_WCSunStone_Got = 0x201,                 /* table 2. Backs the collectable item C-menu entry the game labels "Use Sun Stone" (its owned bit) */
     GAMEBIT_ITEM_WCSunStone_Used = 0x202,                /* table 2. Used bit for "Use Sun Stone". WCInvUseObj checks it in act 2. */
     GAMEBIT_WC_MoonDialLeftSwitch = 0x203,               /* ProjectileS 0x4165C. First hit sets the target speed to -128. */
-    GAMEBIT_WC_TrexRunStart = 0x204,                     /* The last condition before the T-rex challenge starts: with the run requested, wclevelcont waits on this to clear the four lever bits and enter its TREX_INIT mode */
-    GAMEBIT_WC_AllSwitchesActivated = 0x205,             /* Walled City - set by wclevelcont_updateAct2State once all three floor switches (0xC58/0xC59/0xC5A) read set; latches WCLEVELCTL_FLAG_SWITCHES and plays the confirm sfx */
-    GAMEBIT_WC_TrexLever3Activated = 0x206,              /* One of the four wallcity staff levers the T-rex challenge runs on - wclevelcont raises all four at init and again when a run times out, and clears all four as a run starts; Rena records only a HitAnimator target (0x47FEF) for this one and no StaffLeverO, though the code writes it in lockstep with the other three everywhere */
+    GAMEBIT_WC_SunRunStart = 0x204,                      /* WCSeqObject 0x41523 starts sequence 12 for the 80-second Sun Temple run. */
+    GAMEBIT_WC_SunThreeBlocksSolved = 0x205,             /* All three DLL 239 blocks are locked. Drives WCSunInside 0x4CB4A. */
+    GAMEBIT_WC_SunRunProjectileSwitch = 0x206,           /* ProjectileS 0x414C7 drives HitAnimator 0x47FEF alongside the three staff levers. */
     GAMEBIT_ITEM_DIM2CellKey_Used = 0x207,               /* table 2; ref snowmines2/DIM2CellKey open */
     GAMEBIT_ITEM_DIMSilverKey_Used = 0x208,              /* table 2; ref snowmines2/DIM2CellKey open */
     GAMEBIT_CF_MainDoorAClosedLatch0209 = 0x209,         /* Read out of the retail placement data: fortress/CFMainDoorA closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
@@ -750,7 +750,7 @@ enum GameBitId {
     GAMEBIT_DIM_FoundBelinaTe = 0x223,                   /* table 2; hint 290 */
     GAMEBIT_MammothVariantZero0224 = 0x224,              /* Both DLLs that name it are mammoths - DIM2PrisonM calls it the variant-zero bit and NW_mammoth swaps its post-rescue gatekeeper onto an alternative trigger list while it is set - so the name drops either area's prefix; Rena has two snowmines2 HitAnimators targeting it */
     GAMEBIT_WC_SunApertureSequenceStarted = 0x225,       /* WCSeqObject 0x41475 sets this when the sun aperture triggers sequence 10. */
-    GAMEBIT_WC_TrexLever1Activated = 0x226,              /* One of the four wallcity staff levers the T-rex challenge runs on - wclevelcont raises all four at init and again when a run times out, and clears all four as a run starts; Rena has it as wallcity HitAnimator 0x47FED's target and StaffLeverO 0x4CB3D's activated param */
+    GAMEBIT_WC_SunRunLever1Activated = 0x226,            /* StaffLeverO 0x4CB3D drives HitAnimator 0x47FED. */
     GAMEBIT_CC_LeverActivated228 = 0x228,                /* Rena's U0 dataset; table 2 */
     GAMEBIT_DIM3_ActNo = 0x229,                          /* table 1; size 4; snowmines3 (unused?) */
     GAMEBIT_CC_LevelControlCameraReady = 0x22A,          /* The DLL names this one itself: CC_LEVEL_CONTROL_CAMERA_READY_GAMEBIT in CClevcontro.c */
@@ -787,12 +787,12 @@ enum GameBitId {
     GAMEBIT_CF_PrisonDooClosedLatch0259 = 0x259,         /* Read out of the retail placement data: clouddungeon/CFPrisonDoo closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_ITEM_WCGoldTooth_Used = 0x25A,               /* table 2. Used bit for "Use Gold Tooth". WCTrexStatu model 0 checks it at init. */
     GAMEBIT_ITEM_WCSilverTooth_Used = 0x25B,             /* table 2. Used bit for "Use Silver Tooth". WCTrexStatu model 1 checks it at init. */
-    GAMEBIT_WC_SunApertureArmed = 0x25C,                 /* Solving push-block puzzle A triggers WCSeqObject 0x4145B, which arms the sun aperture. */
-    GAMEBIT_WC_MoonApertureArmed = 0x25D,                /* Solving push-block puzzle B triggers WCSeqObject 0x41458, which arms the moon aperture. */
+    GAMEBIT_WC_SunApertureArmed = 0x25C,                 /* WCSeqObject 0x4145B arms the Sun aperture when the Sun grid is solved. */
+    GAMEBIT_WC_MoonApertureArmed = 0x25D,                /* WCSeqObject 0x41458 arms the Moon aperture when the Moon grid is solved. */
     GAMEBIT_DIM2_IcicleActive = 0x25E,                   /* The DLL names this one itself: GAMEBIT_DIM2_ICICLE_ACTIVE in DIM_Boss.c */
-    GAMEBIT_WC_TrexLever4Activated = 0x25F,              /* One of the four wallcity staff levers the T-rex challenge runs on - wclevelcont raises all four at init and again when a run times out, and clears all four as a run starts; Rena has it as wallcity HitAnimator 0x47FF0's target and StaffLeverO 0x4CB3F's activated param */
+    GAMEBIT_WC_SunRunLever3Activated = 0x25F,            /* StaffLeverO 0x4CB3F drives HitAnimator 0x47FF0. */
     GAMEBIT_ITEM_WCMoonStone_Got = 0x264,                /* table 2. Backs the collectable item C-menu entry the game labels "Use Moon Stone" (its owned bit) */
-    GAMEBIT_WC_FloorTilesArmed = 0x265,                  /* Arms Walled City floor tiles to collapse on player contact. */
+    GAMEBIT_WC_MoonFloorTilesArmed = 0x265,              /* StaffLeverO 0x4CAD9 arms the 24 collapsing tiles and drives WCMoonInsid 0x4CB25. */
     GAMEBIT_DIM2_IciclePhase2Win = 0x266,                /* The DLL names this one itself: GAMEBIT_DIM2_ICICLE_PHASE2_WIN in DIM_Boss.c */
     GAMEBIT_DIM_BossTonsilRouteLow = 0x268,              /* The DLL names this one itself: DIMBOSSTONSIL_GAMEBIT_ROUTE_LOW in DIM_BossTon.c */
     GAMEBIT_DIM_BossFootstepShake = 0x26B,               /* Raised on every DarkIce Mines boss footstep, in the same breath as the dampened camera shake and the rumble - the boss counterpart to GAMEBIT_DR_KTrexFootfallShake. MAGICMaker reads the same bit as its spawn bit, so the boss's footfalls are what spawn its magic */
@@ -802,7 +802,7 @@ enum GameBitId {
     GAMEBIT_DIM2_IcePlatClosedLatch026F = 0x26F,         /* Read out of the retail placement data: snowmines2/DIM2IcePlat closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_DIM2_IcePlatClosedLatch0270 = 0x270,         /* Read out of the retail placement data: snowmines2/DIM2IcePlat closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_PushableRelated0272 = 0x272,                 /* table 2; ref snowmines2/HitAnimator target */
-    GAMEBIT_WC_TrexAnimTarget0274 = 0x274,               /* Wallcity HitAnimator 0x4CB89's target - wclevelcont raises it both as a T-rex run starts and when one is beaten, and drops it when a run times out */
+    GAMEBIT_WC_SunRunExitEnabled = 0x274,                /* Drives WCSunInside 0x41492. A timeout clears it and finishing keeps it set. */
     GAMEBIT_ITEM_Spirit1_Used = 0x277,                   /* table 1 */
     GAMEBIT_DIM2_SeqBit1A0278 = 0x278,                   /* Named from map data alone - nothing in the code or in any name list mentions it: snowmines2/DIM2SeqObje objId= param=bit1A; snowmines2/StaffLeverO objId= param=activated; table 2 */
     GAMEBIT_DIM2_SeqBit180279 = 0x279,                   /* Named from map data alone - nothing in the code or in any name list mentions it: snowmines2/DIM2SeqObje objId= param=bit18; snowmines2/DIM2IceGrat objId= param=open; table 2 */
@@ -814,10 +814,10 @@ enum GameBitId {
     GAMEBIT_SH_SeqNeed0299 = 0x299,                      /* Named from map data alone - nothing in the code or in any name list mentions it: hollow/SH_newseqob objId= param=needBit; hollow/TrigBits objId= param=activate; table 2 */
     GAMEBIT_ITEM_Spirit2_Used = 0x29A,                   /* table 2; hint 316 */
     GAMEBIT_WM_SpiritPlace2Ready = 0x29B,                /* table 2; gates spirit-place 2 and its return pad */
-    GAMEBIT_WC_TrexChallengeComplete = 0x2A5,            /* The Walled City T-rex challenge has been beaten - polled through the timed run to end it with a checkpoint save, and the bit wclevelcont_init reads back into WCLEVELCTL_FLAG_TREX */
-    GAMEBIT_WC_TrexLever2Activated = 0x2A6,              /* One of the four wallcity staff levers the T-rex challenge runs on - wclevelcont raises all four at init and again when a run times out, and clears all four as a run starts; Rena has it as wallcity HitAnimator 0x47FEE's target and StaffLeverO 0x4CB3E's activated param, the same lever GAMEBIT_WC_TrexLever2Enabled switches on */
-    GAMEBIT_WC_HitAnimTarget02B0 = 0x2B0,                /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/HitAnimator objId= param=target; table 2 */
-    GAMEBIT_WC_TrexRunRequested = 0x2B1,                 /* A T-rex run has been asked for: while it is up and the challenge is unbeaten, wclevelcont arms the run, and a timeout clears it */
+    GAMEBIT_WC_SunRunComplete = 0x2A5,                   /* TrigPln 0x4CB44 at the Sun exit ends the run and triggers a checkpoint. */
+    GAMEBIT_WC_SunRunLever2Activated = 0x2A6,            /* StaffLeverO 0x4CB3E drives HitAnimator 0x47FEE. */
+    GAMEBIT_WC_SunPortalDoorOpened = 0x2B0,              /* PortalSpell 0x41494 sets this when the Sun Temple door opens. HitAnimator 0x4CB45 follows it. */
+    GAMEBIT_WC_SunRunPadPressed = 0x2B1,                 /* GroundQuake 0x4CB50 triggers WCSeqObject 0x41523. */
     GAMEBIT_SH_OpenedGateToCape = 0x2B2,                 /* table 2; ref hollow/StaffLeverO activated */
     GAMEBIT_TimeListPromptAccepted = 0x2B3,              /* The best-times prompt was answered with its first option; GAMEBIT_TimeListPromptDeclined covers every other answer */
     GAMEBIT_SH_SeqUsed02B4 = 0x2B4,                      /* Named from map data alone - nothing in the code or in any name list mentions it: hollow/SH_newseqob objId= param=usedBit; hollow/MagicCaveTo objId= param=Visible; table 2 */
@@ -859,8 +859,8 @@ enum GameBitId {
     GAMEBIT_WC_MoonDialSequenceStarted = 0x2EB,          /* WCSeqObject 0x41670 sets this when it starts sequence 13 at the Moon Temple dial. */
     GAMEBIT_WC_MoonDialTopSwitch = 0x2EC,                /* ProjectileS 0x4165B. Second hit sets the target speed to -256. */
     GAMEBIT_WC_MoonDialRightSwitch = 0x2EF,              /* ProjectileS 0x4165D. Final hit completes the Moon Temple dial. */
-    GAMEBIT_WC_FinalStopwatchTarget = 0x2F0,             /* Wallcity CNTstopwatc 0x49129's target, raised as the Walled City final puzzle completes */
-    GAMEBIT_WC_HitAnimTarget02F1 = 0x2F1,                /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/HitAnimator objId= param=target; table 1 */
+    GAMEBIT_WC_MoonRunExitEnabled = 0x2F0,               /* Drives WCMoonInsid 0x4165A. Timer 0x49129 clears this on expiry. */
+    GAMEBIT_WC_MoonRunExitLatch = 0x2F1,                 /* WCMoonInsid 0x4165A writes this for HitAnimator 0x4CB56. */
     GAMEBIT_WC_SunDialLeftSwitch = 0x2F8,                /* ProjectileS 0x41562. First hit sets the target speed to 128. */
     GAMEBIT_WM_NpcIdleSuppressed02FB = 0x2FB,            /* table 0; while clear, DLL 0x200's NPC runs its idle animation - raising it stops the idle outright. Spelled 763 in retail */
     GAMEBIT_CFRelated02FC = 0x2FC,                       /* table 1 */
@@ -881,10 +881,10 @@ enum GameBitId {
     GAMEBIT_WM_NpcSecondItemUsed = 0x314,                /* Raised from the DLL 0x200 NPC's anim event 1 once its interaction count reaches 2, so the second item has landed */
     GAMEBIT_WC_XYZAnimatorTrigger0335 = 0x335,           /* Read out of the retail placement data: wallcity/XYZAnimator triggerGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_ITEM_Key336_Got = 0x336,                     /* table 1; XXX where is this key from?. Backs the collectable item C-menu entry the game labels "Use Key" (its owned bit) */
-    GAMEBIT_WC_FloorTilesReset = 0x338,                  /* Puts a Walled City floor tile back: on sight of it the tile snaps to its placement Y and enters its restore phase. Spelled 824 in retail */
+    GAMEBIT_WC_MoonFloorTilesReset = 0x338,              /* TrigPln 0x41766 resets the falling tiles and their three portcullis timers. */
     GAMEBIT_CF_SeqBit1A033D = 0x33D,                     /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/CFseqobject objId= param=bit1A; table 1 */
     GAMEBIT_FinalBoss_ActNo = 0x349,                     /* table 1; size 4 */
-    GAMEBIT_WC_TrexRetryBlocked034D = 0x34D,             /* Blocks the retry: when a T-rex run times out, wclevelcont only re-arms the four levers if this is clear */
+    GAMEBIT_WC_SunRunExitLatch = 0x34D,                  /* WCSunInside 0x41492 must clear this before a timed-out run can restart. */
     GAMEBIT_CF_SeqBit180359 = 0x359,                     /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/CFseqobject objId= param=bit18; table 2 */
     GAMEBIT_DIM_Bike_HitboxEnabled = 0x35F,              /* Rena's U0 dataset; table 2 */
     GAMEBIT_WC_ObjGroups = 0x36A,                        /* table 3; size 32 */
@@ -915,7 +915,7 @@ enum GameBitId {
     GAMEBIT_LINKB_Stage4Reached = 0x387,                 /* One of the five stages LINKB_levco's Tricky sequence resumes from - on load it walks them from 5 down to 1 and restarts at the highest one reached; raised off GAMEBIT_LINKB_TrickyStateA or the alternate path */
     GAMEBIT_MMP_LevelControlMusicLatchA = 0x389,         /* The DLL names this one itself: MMP_LEVEL_CONTROL_GAMEBIT_MUSIC_LATCH_A in MMP_levelco.c */
     GAMEBIT_MMP_SeqBit1A038A = 0x38A,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit1A; moonpass/MMP_seqobje objId= param=bit18; table 2 */
-    GAMEBIT_WC_HitAnimTarget038C = 0x38C,                /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/HitAnimator objId= param=target; table 2 */
+    GAMEBIT_WC_MoonPortalDoorOpened = 0x38C,             /* PortalSpell 0x41642 sets this when the Moon Temple door opens. HitAnimator 0x4CB26 follows it. */
     GAMEBIT_WM_FinaleQuakeActive = 0x38D,                /* Krazoa Palace finale: set by WM_Crystal (dll_020E) once fully risen after the 6th spirit is returned, gating the WM_sun bank-0 quake/envfx countdown until it clears and 0x38F fires */
     GAMEBIT_WM_FinaleQuakeDone = 0x38F,                  /* The Warlock Mountain finale quake has run its course - WM_sun raises it as the quake timer expires and clears GAMEBIT_WM_FinaleQuakeActive, and WM_Crystal frees itself on sight of it */
     GAMEBIT_KrazTest1Related0390 = 0x390,                /* table 3; set when entering Krazoa test 1, cleared when talking to WarpStone */
@@ -949,7 +949,7 @@ enum GameBitId {
     GAMEBIT_SB_ObjGroups = 0x3E0,                        /* table 3; size 32; frontend, galleonship, Ship Battle */
     GAMEBIT_DIM_TriggerLostInBlizzard = 0x3E2,           /* table 0; Trigger scene where Fox walks off into blizzard and comes back */
     GAMEBIT_NW_SnowHorn03E3 = 0x3E3,                     /* table 0; related to riding SnowHorn */
-    GAMEBIT_DIM_PushBlocBit03E5 = 0x3E5,                 /* A DarkIce push-block's gamebit, from its placement's field at 0x18. That slot is corroborated rather than assumed: the Walled City push blocks are the same DLL and read the same offset, and the three ids they hold there are exactly GAMEBIT_WC_Switch1/2/3Activated, which were named from WCLevelCont's code. PushableObjectDef overruns the 0x24 record at its tail, but this field is inside it */
+    GAMEBIT_DIM_PushBlocBit03E5 = 0x3E5,                 /* A DarkIce push-block's gamebit, from its placement's field at 0x18. That slot is corroborated rather than assumed: the Walled City push blocks are the same DLL and read the same offset, and the three ids they hold there are exactly GAMEBIT_WC_SunBlock1Locked through GAMEBIT_WC_SunBlock3Locked, which were named from WCLevelCont's code. PushableObjectDef overruns the 0x24 record at its tail, but this field is inside it */
     GAMEBIT_DIM_LostInBlizzard = 0x3E8,                  /* table 0; Triggered by 0x3E2, actually starts the scene */
     GAMEBIT_ITEM_NWFood_Got = 0x3E9,                     /* table 0; Alpine Root while riding SnowHorn through blizzard; collecting one sets this to 1, then 0 */
     GAMEBIT_SH_Open03EB = 0x3EB,                         /* Named from map data alone - nothing in the code or in any name list mentions it: hollow/SH_Portcull objId= param=open; hollow/StaffLeverO objId= param=activated; table 2 */
@@ -1365,36 +1365,36 @@ enum GameBitId {
     GAMEBIT_ITEM_MapDR_Got = 0x7DD,                      /* table 2 */
     GAMEBIT_ITEM_MapWM_Got = 0x7E5,                      /* table 2 */
     GAMEBIT_ITEM_MapOFP_Got = 0x7E9,                     /* table 2 */
-    GAMEBIT_WC_TimedPuzzleATrigger = 0x7ED,              /* Starts the timed puzzle for Walled City beacon A. */
-    GAMEBIT_WC_TimedPuzzleBTrigger = 0x7EE,              /* Starts the timed puzzle for Walled City beacon B. */
-    GAMEBIT_WC_TimedPuzzleAActive = 0x7EF,               /* Arms WCBeacon 0x411B2 for Tricky's Flame command. Cleared on timeout or abort. */
-    GAMEBIT_WC_TimedPuzzleBActive = 0x7F0,               /* Arms WCBeacon 0x411B5 for Tricky's Flame command. Cleared on timeout or abort. */
+    GAMEBIT_WC_SunBeaconPadPressed = 0x7ED,              /* GroundQuake 0x487D1 starts the Sun beacon challenge. */
+    GAMEBIT_WC_MoonBeaconPadPressed = 0x7EE,             /* GroundQuake 0x48024 starts the Moon beacon challenge. */
+    GAMEBIT_WC_SunBeaconActive = 0x7EF,                  /* Raises WCBeacon 0x411B2 for Tricky's Flame command. Cleared on timeout or abort. */
+    GAMEBIT_WC_MoonBeaconActive = 0x7F0,                 /* Raises WCBeacon 0x411B5 for Tricky's Flame command. Cleared on timeout or abort. */
     GAMEBIT_WC_IsNight = 0x7F1,                          /* Walled City is in its night state - wclevelcont writes it and GAMEBIT_WC_IsDay as a complementary pair off the sky interface's sun position every update */
-    GAMEBIT_WC_TempleDooClosedLatch07F2 = 0x7F2,         /* Read out of the retail placement data: wallcity/WCTempleDoo closedLatchGameBit x2; 2 placements. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
+    GAMEBIT_WC_NightDoorLatch = 0x7F2,                   /* Both night-controlled WCTempleDoo placements (0x48A4C and 0x48F21) share this latch. */
     GAMEBIT_WC_IsDay = 0x7F3,                            /* Walled City is in its day state; the complement of GAMEBIT_WC_IsNight */
-    GAMEBIT_WC_TempleDooClosedLatch07F4 = 0x7F4,         /* Read out of the retail placement data: wallcity/WCTempleDoo closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
-    GAMEBIT_WC_TimedPuzzleAComplete = 0x7F7,             /* WCLevelCont saves a checkpoint when the beacon A sequence timer expires. */
-    GAMEBIT_WC_LitBeacons = 0x7F8,                       /* table 2; hint 362; ref wallcity/HitAnimator target */
-    GAMEBIT_WC_TimedPuzzleASolved = 0x7F9,               /* Tricky lights WCBeacon 0x411B2, ending the 60-second countdown. */
-    GAMEBIT_WC_TimedPuzzleBSolved = 0x7FA,               /* Tricky lights WCBeacon 0x411B5, ending the 80-second countdown. */
+    GAMEBIT_WC_DayDoorLatch = 0x7F4,                     /* Day-controlled WCTempleDoo 0x48F1F writes this at the end of its animation. */
+    GAMEBIT_WC_SunBeaconCheckpoint = 0x7F7,              /* WCLevelCont sets this when saving after the Sun beacon sequence. WCSlabDoor checks both checkpoints. */
+    GAMEBIT_WC_LitBeacons = 0x7F8,                       /* WCSlabDoor 0x411B7 latches this once both beacon checkpoints are set. Hint 362. */
+    GAMEBIT_WC_SunBeaconLit = 0x7F9,                     /* Tricky's Flame ends the 60-second Sun challenge before the ignition animation finishes. */
+    GAMEBIT_WC_MoonBeaconLit = 0x7FA,                    /* Tricky's Flame ends the 80-second Moon challenge before the ignition animation finishes. */
     GAMEBIT_WC_EarthWalkerTalked = 0x7FB,                /* Raised the first time the player activates the Walled City EarthWalker; Rena has it as wallcity HitAnimator 0x4B707's target */
     GAMEBIT_WC_FoundKing = 0x7FC,                        /* table 2; hint 363 */
-    GAMEBIT_WC_TimedPuzzleBComplete = 0x802,             /* WCLevelCont saves a checkpoint when the beacon B sequence timer expires. */
+    GAMEBIT_WC_MoonBeaconCheckpoint = 0x802,             /* WCLevelCont sets this when saving after the Moon beacon sequence. WCSlabDoor checks both checkpoints. */
     GAMEBIT_MMP_SeqBit1A0803 = 0x803,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit1A; table 0 */
     GAMEBIT_MMP_SeqBit180804 = 0x804,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit18; table 2 */
-    GAMEBIT_WC_PushBlockAFade = 0x808,                   /* Grid A is resetting. WCPushBlock and WCTile fade out together before returning to their starting cells. */
-    GAMEBIT_WC_PushBlockBFade = 0x809,                   /* Grid B is resetting. WCPushBlock and WCTile fade out together before returning to their starting cells. */
+    GAMEBIT_WC_SunPushBlockFade = 0x808,                 /* Resets the Sun grid and fades out its blocks and markers. */
+    GAMEBIT_WC_MoonPushBlockFade = 0x809,                /* Resets the Moon grid and fades out its blocks and markers. */
     GAMEBIT_MMP_SeqBit1A080B = 0x80B,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit1A; table 0 */
     GAMEBIT_MMP_SeqBit18080C = 0x80C,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit18; table 2 */
     GAMEBIT_OFB_Open080F = 0x80F,                        /* Named from map data alone - nothing in the code or in any name list mentions it: kraztest/DFP_RoundDo objId= param=open; table 2 */
-    GAMEBIT_WC_PushBlockACount = 0x810,                  /* How many of push-block puzzle A's four blocks are placed - a counter, not a flag: wclevelcont marks the puzzle solved when it reads 4, and clears it on reset and at init beside restoring gWcTileGridA */
-    GAMEBIT_WC_PushBlockBCount = 0x811,                  /* Push-block puzzle B's placed-block count, the counterpart to GAMEBIT_WC_PushBlockACount */
-    GAMEBIT_WC_PushBlockASolved = 0x812,                 /* All four blocks on grid A are locked. Hides the targets and triggers the sun aperture sequence. */
-    GAMEBIT_WC_PushBlockBSolved = 0x813,                 /* All four blocks on grid B are locked. Hides the targets and triggers the moon aperture sequence. */
-    GAMEBIT_WC_Open0814 = 0x814,                         /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCGeneralDo objId= param=open; table 2 */
-    GAMEBIT_WC_Open0815 = 0x815,                         /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCGeneralDo objId= param=open; table 2 */
-    GAMEBIT_WC_HitAnimTarget0816 = 0x816,                /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/HitAnimator objId= param=target; table 2 */
-    GAMEBIT_WC_OpenedSunMoonAreas = 0x817,               /* table 2; hint 410; ref wallcity/HitAnimator target */
+    GAMEBIT_WC_SunPushBlockCount = 0x810,                /* Blocks locked on Sun targets. Cleared on grid reset. */
+    GAMEBIT_WC_MoonPushBlockCount = 0x811,               /* Blocks locked on Moon targets. Cleared on grid reset. */
+    GAMEBIT_WC_SunPushBlockSolved = 0x812,               /* All four Sun blocks are locked. WCSeqObject 0x4145B starts sequence 8. */
+    GAMEBIT_WC_MoonPushBlockSolved = 0x813,              /* All four Moon blocks are locked. WCSeqObject 0x41458 starts sequence 9. */
+    GAMEBIT_WC_SunAreaDoorRequested = 0x814,             /* Drives WCGeneralDo 0x413AC on the path to the Sun Temple. */
+    GAMEBIT_WC_MoonAreaDoorRequested = 0x815,            /* Drives WCGeneralDo 0x413AA on the path to the Moon Temple. */
+    GAMEBIT_WC_SunAreaDoorLatch = 0x816,                 /* WCGeneralDo 0x413AC writes this for HitAnimator 0x4A0A6. */
+    GAMEBIT_WC_MoonAreaDoorLatch = 0x817,                /* WCGeneralDo 0x413AA writes this for HitAnimator 0x49B4B. Hint 410 covers both temple areas. */
     GAMEBIT_WC_FlewTo = 0x818,                           /* table 2; hint 360; ref wallcity/Landed_Arwi Visible */
     GAMEBIT_WC_OpenedBossDoor = 0x819,                   /* table 2; hint 365; ref wallcity/HitAnimator target */
     GAMEBIT_WC_WarpEnabled81B = 0x81B,                   /* Rena's U0 dataset; table 2 */
@@ -1923,15 +1923,18 @@ enum GameBitId {
     GAMEBIT_SeqBit180BC5 = 0xBC5,                        /* Named from map data alone - nothing in the code or in any name list mentions it: cloudrace/CFRaceSeqob objId= param=bit18; fortress/CFseqobject objId= param=bit1A; linki/LINKIseqobj objId= param=bit18; table 1 */
     GAMEBIT_CF_SeqBit180BC6 = 0xBC6,                     /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/CFseqobject objId= param=bit18; table 1 */
     GAMEBIT_LINKI_ActNo = 0xBC7,                         /* table 0; This seems wrong... */
-    GAMEBIT_WC_FinalStopwatchEnabled = 0xBC8,            /* Wallcity CNTstopwatc 0x49129's enabled param, cleared as the final puzzle completes */
-    GAMEBIT_WC_Enabled0BC9 = 0xBC9,                      /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/CNTstopwatc objId= param=enabled; wallcity/CNTstopwatc objId= param=target; table 2 */
-    GAMEBIT_WC_Open0BCA = 0xBCA,                         /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/SH_Portcull objId= param=open; wallcity/CNTstopwatc objId= param=target; wallcity/CNTstopwatc objId= param=enabled; table 2 */
-    GAMEBIT_WC_Enabled0BCB = 0xBCB,                      /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/CNTstopwatc objId= param=enabled; wallcity/CNTstopwatc objId= param=target; table 2 */
-    GAMEBIT_WC_Enabled0BCC = 0xBCC,                      /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/CNTstopwatc objId= param=enabled; wallcity/CNTstopwatc objId= param=target; table 2 */
-    GAMEBIT_WC_Open0BCD = 0xBCD,                         /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/SH_Portcull objId= param=open; wallcity/CNTstopwatc objId= param=target; wallcity/CNTstopwatc objId= param=enabled; table 2 */
-    GAMEBIT_WC_Open0BCE = 0xBCE,                         /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/SH_Portcull objId= param=open; wallcity/CNTstopwatc objId= param=target; wallcity/CNTstopwatc objId= param=enabled; table 2 */
-    GAMEBIT_WC_FinalPuzzleComplete = 0xBCF,              /* The Walled City final puzzle is done - wclevelcont tears down the stopwatch and its animator, saves a checkpoint and raises WCLEVELCTL_FLAG_FINAL, which init reads back from this bit */
-    GAMEBIT_WC_FinalAnimTarget0BD0 = 0xBD0,              /* Wallcity HitAnimator 0x4917B's target, cleared as the final puzzle completes */
+    GAMEBIT_WC_MoonRunTimerEnabled = 0xBC8,              /* Starts the 35-second countdown on CNTstopwatc 0x49129. */
+    GAMEBIT_WC_MoonGate1DelayActive = 0xBC9,             /* Starts the one-second timer for portcullis 0x4C6FF nearest the floor lever. */
+    GAMEBIT_WC_MoonGate2TimerActive = 0xBCA,             /* Portcullis 0x4C707 reads the inverse. Timer 0x4913F clears this after four seconds. */
+    GAMEBIT_WC_MoonGate2DelayActive = 0xBCB,             /* Starts the one-second timer for the middle portcullis 0x4C707. */
+    GAMEBIT_WC_MoonGate3DelayActive = 0xBCC,             /* Starts the one-second timer for portcullis 0x4C708 farthest from the floor lever. */
+    GAMEBIT_WC_MoonGate3TimerActive = 0xBCD,             /* Portcullis 0x4C708 reads the inverse. Timer 0x49141 clears this after eight seconds. */
+    GAMEBIT_WC_MoonGate1TimerActive = 0xBCE,             /* Portcullis 0x4C6FF reads the inverse. Timer 0x49135 clears this after six seconds. */
+    GAMEBIT_WC_MoonRunComplete = 0xBCF,                  /* TrigPln 0x49167 at the Moon exit stops the countdown and triggers a checkpoint. */
+    GAMEBIT_WC_MoonRunAnimatorActive = 0xBD0,            /* TrigBits 0x4CB1B starts HitAnimator 0x4917B when the run begins. */
+    GAMEBIT_WC_MoonGate1Latch = 0xBD3,                   /* Portcullis 0x4C6FF reads and writes this latch with inverted polarity. */
+    GAMEBIT_WC_MoonGate2Latch = 0xBD4,                   /* Portcullis 0x4C707 reads and writes this latch with inverted polarity. */
+    GAMEBIT_WC_MoonGate3Latch = 0xBD5,                   /* Portcullis 0x4C708 reads and writes this latch with inverted polarity. */
     GAMEBIT_DRBOT_SeqBit180BDA = 0xBDA,                  /* Named from map data alone - nothing in the code or in any name list mentions it: dragbot/DR_SeqobjBo objId= param=bit18; table 0 */
     GAMEBIT_SC_SteppingClosedLatch0BDB = 0xBDB,          /* Read out of the retail placement data: swapcircle/SC_stepping closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_SC_LVBlock3Related0BDC = 0xBDC,              /* One of the three bits sc_levelcontrol raises the moment GAMEBIT_ITEM_LVBlock3_Used is set */
@@ -2032,9 +2035,9 @@ enum GameBitId {
     GAMEBIT_LV_ChallengeGate2Complete = 0xC53,           /* One-shot reward latch for LightFoot Village challenge-gate NPC 2 (ident 0x46A55): fires once bits 0xc3b/0xc3c/0xc3d (the three baby-lightfoot-delivered flags) are all set, permanently disabling that NPC's interaction and unlocking swapcircle map objgroup 0xa */
     GAMEBIT_SC_ChallengeGate3Complete = 0xC54,           /* One-shot latch: Lightfoot Village's third target-hit challenge gate (encounterType 0x49928) has been completed and its reward sequence (7) already played */
     GAMEBIT_ITEM_SuperQuake_Got = 0xC55,                 /* table 2; hint 364; ref wallcity/MagicCaveTo Collected. Backs the staff ability C-menu entry the game labels "Ground Quake" (its used bit); and the staff ability C-menu entry the game labels "Super Quake" (its owned bit) */
-    GAMEBIT_WC_Switch1Activated = 0xC58,                 /* Walled City floor switch 1 activated; wclevelcont_updateAct2State chimes once on the rising edge (dialogueFlags.b40) and needs all of 0xC58/0xC59/0xC5A for GAMEBIT_WC_AllSwitchesActivated */
-    GAMEBIT_WC_Switch2Activated = 0xC59,                 /* Walled City floor switch 2 activated; chimes once via dialogueFlags.b20, counts toward GAMEBIT_WC_AllSwitchesActivated */
-    GAMEBIT_WC_Switch3Activated = 0xC5A,                 /* Walled City floor switch 3 activated; chimes once via dialogueFlags.b18, counts toward GAMEBIT_WC_AllSwitchesActivated */
+    GAMEBIT_WC_SunBlock1Locked = 0xC58,                  /* DLL 239 locks block 0x49B2C in the Sun Temple's three-block room. */
+    GAMEBIT_WC_SunBlock2Locked = 0xC59,                  /* DLL 239 locks block 0x49B5D in the Sun Temple's three-block room. */
+    GAMEBIT_WC_SunBlock3Locked = 0xC5A,                  /* DLL 239 locks block 0x49B5E in the Sun Temple's three-block room. */
     GAMEBIT_LINKF_TexScrollC5B = 0xC5B,                  /* Rena's U0 dataset; table 2 */
     GAMEBIT_LINKF_TexScrollC5C = 0xC5C,                  /* Rena's U0 dataset; table 0 */
     GAMEBIT_LINKF_Open0C5D = 0xC5D,                      /* Named from map data alone - nothing in the code or in any name list mentions it: linkf/LINK_Portcu objId= param=open; table 0 */
@@ -2095,7 +2098,7 @@ enum GameBitId {
     GAMEBIT_ITEM_CCGoldBar2_NotReturned = 0xCA4,         /* table 2 */
     GAMEBIT_ITEM_CCGoldBar3_NotReturned = 0xCA5,         /* table 2 */
     GAMEBIT_ITEM_CCGoldBar4_NotReturned = 0xCA6,         /* table 2 */
-    GAMEBIT_WC_FinalSequenceComplete = 0xCAC,            /* Walled City final sequence finished; wclevelcont polls it in MODE_SEQUENCE to clear the stopwatch bit, set GAMEBIT_WC_FinalSequenceReward, save a checkpoint and move to MODE_DONE, and separately latches WCLEVELCTL_FLAG_EXTRA */
+    GAMEBIT_WC_FinalSequenceComplete = 0xCAC,            /* Walled City final sequence finished; wclevelcont polls it in MODE_SEQUENCE to clear the stopwatch bit, set GAMEBIT_WC_FinalSequenceReward, save a checkpoint and move to MODE_DONE, and separately latches WCLEVELCTL_FLAG_FINAL_SEQUENCE */
     GAMEBIT_OFB_LeverEnabledCB1 = 0xCB1,                 /* Rena's U0 dataset; table 2 */
     GAMEBIT_IM_BombPlanted = 0xCB2,                      /* table 2; in front of cheat well cave */
     GAMEBIT_IM_OpenedCheatWell = 0xCB3,                  /* table 2; ref newicemount/HitAnimator target */
@@ -2442,14 +2445,14 @@ enum GameBitId {
     GAMEBIT_IM_DestroyedBox13 = 0xE69,                   /* table 2 */
     GAMEBIT_IM_BikeRelated0E6A = 0xE6A,                  /* table 2; set when gaining control of bike */
     GAMEBIT_IM_BikeRelated0E6B = 0xE6B,                  /* table 2; set when gaining control of bike */
-    GAMEBIT_WC_SeqUsed0E6C = 0xE6C,                      /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/CAMERAnewse objId= param=usedBit; table 2 */
-    GAMEBIT_WC_TrexLever2Enabled = 0xE6D,                /* Switches on the second T-rex lever - wallcity StaffLeverO 0x4CB3E's enabled param, the same object GAMEBIT_WC_TrexLever2Activated reports the pull of; wclevelcont clears it while arming a run */
+    GAMEBIT_WC_SunBlockCameraUsed = 0xE6C,               /* CAMERAnewse 0x4C6BE watches the three-block completion bit. */
+    GAMEBIT_WC_SunRunLever2Enabled = 0xE6D,              /* Enables StaffLeverO 0x4CB3E. WCLevelCont clears this when arming the run. */
     GAMEBIT_ProjectileSwitchParent0E6E = 0xE6E,          /* The gamebit a projectile switch inherits when its parent's placement ident is 0x31CE0, the second row of gProjectileSwitchParentGameBitMap; the first row hands out GAMEBIT_VFP_DragHeadSpawnBlocked */
     GAMEBIT_SH_ReturnedToWarpStone = 0xE6F,              /* table 0; hint 313; Fox returned with first spirit */
     GAMEBIT_MMP_EnteredKrazoaShrine = 0xE70,             /* table 0; hint 311 */
-    GAMEBIT_WC_Enabled0E71 = 0xE71,                      /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/StaffLeverO objId= param=enabled; wallcity/HitAnimator objId= param=target; table 1 */
-    GAMEBIT_WC_SeqUsed0E72 = 0xE72,                      /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/CAMERAnewse objId= param=usedBit; table 2 */
-    GAMEBIT_WC_SeqUsed0E73 = 0xE73,                      /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/CAMERAnewse objId= param=usedBit; table 1 */
+    GAMEBIT_WC_SunRunLever3Enabled = 0xE71,              /* BurnableVin 0x4C6D4 sets the enable bit for StaffLeverO 0x4CB3F. */
+    GAMEBIT_WC_MoonFloorCameraUsed = 0xE72,              /* CAMERAnewse 0x4C709 watches the floor lever. */
+    GAMEBIT_WC_MoonRunExitCameraUsed = 0xE73,            /* CAMERAnewse 0x4C70D watches the Moon exit. */
     GAMEBIT_ArwingRelated0E74 = 0xE74,                   /* table 0 */
     GAMEBIT_WM_Param200E78 = 0xE78,                      /* Named from map data alone - nothing in the code or in any name list mentions it: warlock/WM_seqpoint objId= param=_20; table 2 */
     GAMEBIT_WM_VortexRelatedE79 = 0xE79,                 /* Rena's U0 dataset; table 2 */
@@ -2502,8 +2505,8 @@ enum GameBitId {
     GAMEBIT_CF_NearRedCrystalChest = 0xEB7,              /* Table 2. TrigPnt 0x4CCC1 sets this on entry and clears it on exit. */
     GAMEBIT_CF_NearBlueCrystalChest = 0xEB8,             /* Table 2. TrigPnt 0x4CCC3 sets this on entry and clears it on exit. */
     GAMEBIT_CF_KytesMumQuestStage1 = 0xEB9,              /* Written as a boolean of Kyte's mum's quest count being exactly 1, so it tracks her first quest stage; Rena has it as fortress HitAnimator 0x4CD31's target */
-    GAMEBIT_OFB_DIMPushBlocBit0EBB = 0xEBB,              /* A DarkIce push-block's gamebit, from its placement's field at 0x18. That slot is corroborated rather than assumed: the Walled City push blocks are the same DLL and read the same offset, and the three ids they hold there are exactly GAMEBIT_WC_Switch1/2/3Activated, which were named from WCLevelCont's code. PushableObjectDef overruns the 0x24 record at its tail, but this field is inside it */
-    GAMEBIT_OFB_DIMPushBlocBit0EBC = 0xEBC,              /* A DarkIce push-block's gamebit, from its placement's field at 0x18. That slot is corroborated rather than assumed: the Walled City push blocks are the same DLL and read the same offset, and the three ids they hold there are exactly GAMEBIT_WC_Switch1/2/3Activated, which were named from WCLevelCont's code. PushableObjectDef overruns the 0x24 record at its tail, but this field is inside it */
+    GAMEBIT_OFB_DIMPushBlocBit0EBB = 0xEBB,              /* A DarkIce push-block's gamebit, from its placement's field at 0x18. That slot is corroborated rather than assumed: the Walled City push blocks are the same DLL and read the same offset, and the three ids they hold there are exactly GAMEBIT_WC_SunBlock1Locked through GAMEBIT_WC_SunBlock3Locked, which were named from WCLevelCont's code. PushableObjectDef overruns the 0x24 record at its tail, but this field is inside it */
+    GAMEBIT_OFB_DIMPushBlocBit0EBC = 0xEBC,              /* A DarkIce push-block's gamebit, from its placement's field at 0x18. That slot is corroborated rather than assumed: the Walled City push blocks are the same DLL and read the same offset, and the three ids they hold there are exactly GAMEBIT_WC_SunBlock1Locked through GAMEBIT_WC_SunBlock3Locked, which were named from WCLevelCont's code. PushableObjectDef overruns the 0x24 record at its tail, but this field is inside it */
     GAMEBIT_ECSH_CameraLookingAtDoor = 0xECA,            /* table 2; focuses camera on door */
     GAMEBIT_NW_EscapedFromSnowClearing = 0xECC,          /* table 0; hint 265 */
     GAMEBIT_NW_WalkSequenceRunning = 0xECD,              /* table 0; raised as NW_levcontr starts its walk-table sequence off GAMEBIT_SnowHornArtifact19D, and cleared again by its cleanup mode */
@@ -2520,8 +2523,8 @@ enum GameBitId {
     GAMEBIT_AreaFXEmitEnable0ED9 = 0xED9,                /* Read out of the retail placement data: finalboss/AreaFXEmit enableGameBit x1 */
     GAMEBIT_AreaFXEmitEnable0EDA = 0xEDA,                /* Read out of the retail placement data: finalboss/AreaFXEmit enableGameBit x1 */
     GAMEBIT_WC_TempleBridgeActive = 0xEDB,               /* Walled City temple bridge live - WCTempleBri raises it as the bridge solves and drops it when the bridge goes inactive or the player passes 1000 units away; KT_RexLevel_free also clears it so its arena leaves no stale global state */
-    GAMEBIT_WC_TimedPuzzleBTimerActive = 0xEDC,          /* Beacon B countdown is running. */
-    GAMEBIT_WC_TimedPuzzleATimerActive = 0xEDD,          /* Beacon A countdown is running. */
+    GAMEBIT_WC_MoonBeaconTimerActive = 0xEDC,            /* The Moon countdown disables the Sun pad through its inverted enable bit. */
+    GAMEBIT_WC_SunBeaconTimerActive = 0xEDD,             /* The Sun countdown disables the Moon pad through its inverted enable bit. */
     GAMEBIT_SH_Related0EDE = 0xEDE,                      /* table 2; Triggers a communication after pushing switch at bottom of well */
     GAMEBIT_DFP_RotatepRingActive = 0xEDF,               /* The DLL names this one itself: DFP_ROTATEP_GAMEBIT_RING_ACTIVE in 562_DFP_RotateP.h */
     GAMEBIT_OFB_MaybeEnabled0EE0 = 0xEE0,                /* Named from map data alone - nothing in the code or in any name list mentions it: kraztest/VFP_flamepo objId= param=maybeEnabled; table 2 */
@@ -2531,14 +2534,14 @@ enum GameBitId {
     GAMEBIT_DR_SeqBit180EE4 = 0xEE4,                     /* Named from map data alone - nothing in the code or in any name list mentions it: dragrock/DR_Seqobj objId= param=bit18; table 2 */
     GAMEBIT_ITEM_SnowHornArtifactEE5 = 0xEE5,            /* table 2; set when using artifact */
     GAMEBIT_ITEM_SnowHornArtifactEE6 = 0xEE6,            /* table 2; set when using artifact */
-    GAMEBIT_WC_GroundQuakePressed0EE8 = 0xEE8,           /* Read out of the retail placement data: wallcity/GroundQuake pressedGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
-    GAMEBIT_WC_FinalPuzzleRelated0EEC = 0xEEC,           /* Cleared alongside the stopwatch and animator bits as the Walled City final puzzle completes; nothing in the code sets it or reads it, and Rena records no objref */
-    GAMEBIT_WC_HitAnimTarget0EED = 0xEED,                /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/HitAnimator objId= param=target; table 1 */
-    GAMEBIT_WC_HitAnimTarget0EEE = 0xEEE,                /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/HitAnimator objId= param=target; table 2 */
+    GAMEBIT_WC_MoonRunPadPressed = 0xEE8,                /* GroundQuake 0x47FDF triggers the Moon Temple run through TrigBits 0x4CB1B. */
+    GAMEBIT_WC_MoonRunEntranceBlocked = 0xEEC,           /* WCMoonInsid 0x4CB22 reads the inverse. Timeout or completion clears it. */
+    GAMEBIT_WC_MoonRunEntranceLatch = 0xEED,             /* WCMoonInsid 0x4CB22 writes this for HitAnimator 0x4CB55. */
+    GAMEBIT_WC_MoonFloorDoorLatch = 0xEEE,               /* WCMoonInsid 0x4CB25 responds to the floor lever. */
     GAMEBIT_WM_Param200EEF = 0xEEF,                      /* Named from map data alone - nothing in the code or in any name list mentions it: warlock/WM_seqpoint objId= param=_20; table 2 */
-    GAMEBIT_WC_SunInsideClosedLatch0EF0 = 0xEF0,         /* Read out of the retail placement data: wallcity/WCSunInside closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
-    GAMEBIT_WC_TrexAnimTarget0EF1 = 0xEF1,               /* Wallcity HitAnimator 0x4CB88's target - raised while a T-rex run is being armed and cleared on both of the run's endings */
-    GAMEBIT_WC_SunInsideClosedLatch0EF2 = 0xEF2,         /* Read out of the retail placement data: wallcity/WCSunInside closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
+    GAMEBIT_WC_SunRunEntranceLatch = 0xEF0,              /* WCSunInside 0x4CB49 writes this at the end of its animation. */
+    GAMEBIT_WC_SunRunEntranceBlocked = 0xEF1,            /* WCSunInside 0x4CB49 reads the inverse while the Sun run is in progress. */
+    GAMEBIT_WC_SunBlockDoorLatch = 0xEF2,                /* WCSunInside 0x4CB4A responds to the three-block puzzle. */
     GAMEBIT_OFB_DFPBridgeClosedLatch0EF4 = 0xEF4,        /* Read out of the retail placement data: kraztest/DFP_Bridge closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_OFB_DFPBridgeClosedLatch0EF5 = 0xEF5,        /* Read out of the retail placement data: kraztest/DFP_Bridge closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_VFP_EnvironmentRelated0EF6 = 0xEF6,           /* table 2; transporter-controlled VFP environment state */

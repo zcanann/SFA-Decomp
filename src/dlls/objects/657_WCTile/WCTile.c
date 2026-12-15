@@ -1,5 +1,5 @@
 /*
- * WCTile (DLL 657). Each push-block grid starts with four target markers
+ * WCTile (DLL 657). The Sun and Moon grids each start with four target markers
  * (IDs 5 through 8). A marker disappears when a block replaces its ID in the grid.
  */
 #include "dlls/objects/657_WCTile.h"
@@ -32,7 +32,7 @@ int wctile_getObjectTypeId(GameObject* obj) {
     int modelIndex = setup->modelIndex;
 
     if (modelIndex >= obj->anim.modelInstance->modelCount) {
-        modelIndex = WC_GRID_MODEL_B;
+        modelIndex = WC_GRID_MODEL_MOON;
     }
 
     return (modelIndex << 11) | 0x0400;
@@ -52,16 +52,16 @@ void wctile_render(GameObject* obj, int p2, int p3, int p4, int p5, s8 visible) 
 void wctile_hitDetect(void) {
 }
 
-static inline void wctile_placeMarkerA(GameObject* obj, WCTileState* state) {
-    WC_LEVEL_CONT_INTERFACE(state->controller)->getInitialTileXYA(state->markerId, &state->cellX, &state->cellZ);
+static inline void wctile_placeSunMarker(GameObject* obj, WCTileState* state) {
+    WC_LEVEL_CONT_INTERFACE(state->controller)->getInitialSunTileXY(state->markerId, &state->cellX, &state->cellZ);
     WC_LEVEL_CONT_INTERFACE(state->controller)
-        ->tileAToWorldPos(obj, state->cellX, state->cellZ, &obj->anim.localPosX, &obj->anim.localPosZ);
+        ->sunTileToWorldPos(obj, state->cellX, state->cellZ, &obj->anim.localPosX, &obj->anim.localPosZ);
 }
 
-static inline void wctile_placeMarkerB(GameObject* obj, WCTileState* state) {
-    WC_LEVEL_CONT_INTERFACE(state->controller)->getInitialTileXYB(state->markerId, &state->cellX, &state->cellZ);
+static inline void wctile_placeMoonMarker(GameObject* obj, WCTileState* state) {
+    WC_LEVEL_CONT_INTERFACE(state->controller)->getInitialMoonTileXY(state->markerId, &state->cellX, &state->cellZ);
     WC_LEVEL_CONT_INTERFACE(state->controller)
-        ->tileBToWorldPos(obj, state->cellX, state->cellZ, &obj->anim.localPosX, &obj->anim.localPosZ);
+        ->moonTileToWorldPos(obj, state->cellX, state->cellZ, &obj->anim.localPosX, &obj->anim.localPosZ);
 }
 
 static inline void wctile_fadeIn(GameObject* obj) {
@@ -81,16 +81,16 @@ void wctile_update(GameObject* obj) {
 
     obj->anim.rotX += (s16)(180.0f * timeDelta);
     if (state->mode != WCTILE_MODE_SOLVED) {
-        if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
-            if (mainGetBit(GAMEBIT_WC_PushBlockASolved) != 0) {
+        if (obj->anim.bankIndex == WC_GRID_MODEL_SUN) {
+            if (mainGetBit(GAMEBIT_WC_SunPushBlockSolved) != 0) {
                 state->mode = WCTILE_MODE_SOLVED;
-            } else if (mainGetBit(GAMEBIT_WC_PushBlockAFade) != 0) {
+            } else if (mainGetBit(GAMEBIT_WC_SunPushBlockFade) != 0) {
                 state->mode = WCTILE_MODE_FADE_OUT;
             }
         } else {
-            if (mainGetBit(GAMEBIT_WC_PushBlockBSolved) != 0) {
+            if (mainGetBit(GAMEBIT_WC_MoonPushBlockSolved) != 0) {
                 state->mode = WCTILE_MODE_SOLVED;
-            } else if (mainGetBit(GAMEBIT_WC_PushBlockBFade) != 0) {
+            } else if (mainGetBit(GAMEBIT_WC_MoonPushBlockFade) != 0) {
                 state->mode = WCTILE_MODE_FADE_OUT;
             }
         }
@@ -98,10 +98,10 @@ void wctile_update(GameObject* obj) {
 
     switch (state->mode) {
     case WCTILE_MODE_PLACE:
-        if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
-            wctile_placeMarkerA(obj, state);
+        if (obj->anim.bankIndex == WC_GRID_MODEL_SUN) {
+            wctile_placeSunMarker(obj, state);
         } else {
-            wctile_placeMarkerB(obj, state);
+            wctile_placeMoonMarker(obj, state);
         }
         obj->anim.alpha = 255;
         state->mode = WCTILE_MODE_VISIBLE;
@@ -116,11 +116,11 @@ void wctile_update(GameObject* obj) {
         int alpha = obj->anim.alpha - (framesThisStep << 3);
         obj->anim.alpha = alpha < 0 ? 0 : alpha;
         if (obj->anim.alpha == 0) {
-            if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
-                wctile_placeMarkerA(obj, state);
+            if (obj->anim.bankIndex == WC_GRID_MODEL_SUN) {
+                wctile_placeSunMarker(obj, state);
                 state->mode = WCTILE_MODE_FADE_IN;
             } else {
-                wctile_placeMarkerB(obj, state);
+                wctile_placeMoonMarker(obj, state);
                 state->mode = WCTILE_MODE_FADE_IN;
             }
         }
@@ -135,12 +135,13 @@ void wctile_update(GameObject* obj) {
     case WCTILE_MODE_VISIBLE:
     default:
         wctile_fadeIn(obj);
-        if (obj->anim.bankIndex == WC_GRID_MODEL_A) {
-            if (state->markerId != WC_LEVEL_CONT_INTERFACE(state->controller)->getTileA(state->cellX, state->cellZ)) {
+        if (obj->anim.bankIndex == WC_GRID_MODEL_SUN) {
+            if (state->markerId != WC_LEVEL_CONT_INTERFACE(state->controller)->getSunTile(state->cellX, state->cellZ)) {
                 state->mode = WCTILE_MODE_COVERED;
             }
         } else {
-            if (state->markerId != WC_LEVEL_CONT_INTERFACE(state->controller)->getTileB(state->cellX, state->cellZ)) {
+            if (state->markerId !=
+                WC_LEVEL_CONT_INTERFACE(state->controller)->getMoonTile(state->cellX, state->cellZ)) {
                 state->mode = WCTILE_MODE_COVERED;
             }
         }
@@ -154,7 +155,7 @@ void wctile_init(GameObject* obj, WCTileSetup* setup) {
     obj->anim.localPosY = 25.0f + setup->base.posY;
     obj->anim.bankIndex = setup->modelIndex;
     if (obj->anim.bankIndex >= obj->anim.modelInstance->modelCount) {
-        obj->anim.bankIndex = WC_GRID_MODEL_B;
+        obj->anim.bankIndex = WC_GRID_MODEL_MOON;
     }
     state->markerId = setup->markerId;
     ObjModel_SetPostRenderCallback(Obj_GetActiveModel(obj), postRenderSetAlphaBlendState);

@@ -292,7 +292,7 @@ typedef struct PlayerState {
         contactObject; /* collision hit object the player is anchored to; local-space contact point stored at 0x664/0x668/0x66C, 0 when in free space */
     u8 pad680[0x681 - 0x680];
     s8 stickEdgeLatch; /* 0x681: latched flag set to 1 when the stick/collision edge-probe vtable returns result 5 (the case with no latchedStickDir code), reset to 0 when a valid collision surface is captured (with hitObj) and on state resets; read to allow the stick-driven move to proceed even when the 0x100 button is not held */
-    u8 surfaceDir; /* dominant surface-normal axis+sign (0=+X,1=-X,2=+Z,3=-Z); picks the wall slide/climb anim variant */
+    u8 pushDirection; /* PlayerPushDirection returned by playerIsPushingObject */
     u8 pad683[0x684 - 0x683];
     GameObject*
         interactObject; /* object the player is interacting with; ObjMsg_SendToObject recipient, cleared after */

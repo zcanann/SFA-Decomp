@@ -1,6 +1,7 @@
 /*
- * WCBeacon (DLL 654). Tricky's Flame command sets the puzzle's solved bit
- * before the beacon finishes igniting.
+ * WCBeacon (DLL 654). The Sun pad gives Fox 60 seconds to reach its
+ * beacon and the Moon pad gives him 80. Tricky's Flame command stops
+ * the countdown before the beacon finishes igniting.
  */
 #include "dlls/objects/654_WCBeacon.h"
 
