@@ -489,12 +489,12 @@
 #include "main/dll/dll_0273_firepipe.h"
 #include "main/dll/dll_0282_barrelgener.h"
 #include "dlls/objects/643_DR_BarrelGr.h"
-#include "main/dll/dll_0294_wctemple.h"
 #include "dlls/objects/652_WCBouncyCra.h"
 #include "dlls/objects/655_WCPressureS.h"
 #include "dlls/objects/657_WCTile.h"
 #include "dlls/objects/658_WCTrexStatu.h"
 #include "dlls/objects/659.h"
+#include "dlls/objects/660.h"
 #include "dlls/objects/661_WCApertureS.h"
 #include "dlls/objects/662_WCTempleDia.h"
 #include "dlls/objects/663_WCTempleBri.h"
@@ -1800,7 +1800,7 @@ ResourceDescriptor* gResourceDescriptors[] = {
     (ResourceDescriptor*)&gWCTileObjDescriptor,
     (ResourceDescriptor*)&gWCTrexStatuObjDescriptor,
     (ResourceDescriptor*)&gSunTempleObjDescriptor,
-    (ResourceDescriptor*)&gWCTempleObjDescriptor,
+    (ResourceDescriptor*)&gWCTempleLiftObjDescriptor,
     (ResourceDescriptor*)&gWCApertureSObjDescriptor,
     (ResourceDescriptor*)&gWCTempleDiaObjDescriptor,
     (ResourceDescriptor*)&gWCTempleBriObjDescriptor,

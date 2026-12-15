@@ -1,6 +1,7 @@
 /*
- * WCApertureS (DLL 661). The Sun and Moon Temple targets glow in viewfinder
- * mode while the player stands on surface 0x21. Zooming in solves the puzzle.
+ * WCApertureS (DLL 661) controls the distant Sun and Moon Temple targets.
+ * From the viewing spot just ahead of the upper lift landing, the player
+ * looks through the aperture and zooms in on the glowing target to solve it.
  */
 #include "dlls/objects/661_WCApertureS.h"
 
@@ -30,6 +31,11 @@ enum WCApertureModel {
 
 enum WCApertureFlags {
     WCAPERTURES_FLAG_VISIBLE = 1,
+};
+
+/* A 47-by-47 patch of floor in each temple. */
+enum WCApertureSurface {
+    WCAPERTURES_SURFACE_VIEWING_SPOT = 0x21,
 };
 
 static void wcapertures_spawnParticles(GameObject* obj, f32 velocityX, f32 velocityY) {
@@ -134,7 +140,7 @@ void wcapertures_update(GameObject* obj) {
         break;
     case WCAPERTURES_MODE_ARMED:
         if ((*gCameraInterface)->getMode() == CAMERA_MODE_VIEWFINDER_RESOURCE_ID &&
-            playerGetSurfaceType(player) == 0x21) {
+            playerGetSurfaceType(player) == WCAPERTURES_SURFACE_VIEWING_SPOT) {
             state->targetAlpha = 255;
             if (Camera_GetFovY() <= 6.0f && (obj->objectFlags & OBJECT_OBJFLAG_RENDERED)) {
                 mainSetBits(setup->solvedBit, 1);

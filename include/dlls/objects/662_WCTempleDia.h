@@ -19,30 +19,30 @@ typedef struct WCTempleDiaSetup {
 typedef struct WCTempleDiaState {
     f32 currentSpeed;
     f32 targetSpeed;
-    u8 stageMask;
+    u8 acceptedSwitchMask;
     u8 flags;
     u8 pad0A[2];
     f32* targetTable;
-    s16* gamebits;
+    s16* switchBits;
 } WCTempleDiaState;
 
 STATIC_ASSERT(sizeof(WCTempleDiaState) == 0x14);
 STATIC_ASSERT(sizeof(WCTempleDiaSetup) == 0x24);
 STATIC_ASSERT(offsetof(WCTempleDiaState, currentSpeed) == 0x00);
 STATIC_ASSERT(offsetof(WCTempleDiaState, targetSpeed) == 0x04);
-STATIC_ASSERT(offsetof(WCTempleDiaState, stageMask) == 0x08);
+STATIC_ASSERT(offsetof(WCTempleDiaState, acceptedSwitchMask) == 0x08);
 STATIC_ASSERT(offsetof(WCTempleDiaState, flags) == 0x09);
 STATIC_ASSERT(offsetof(WCTempleDiaState, targetTable) == 0x0C);
-STATIC_ASSERT(offsetof(WCTempleDiaState, gamebits) == 0x10);
+STATIC_ASSERT(offsetof(WCTempleDiaState, switchBits) == 0x10);
 STATIC_ASSERT(offsetof(WCTempleDiaSetup, type) == 0x18);
 STATIC_ASSERT(offsetof(WCTempleDiaSetup, modelIndex) == 0x19);
 STATIC_ASSERT(offsetof(WCTempleDiaSetup, solvedBit) == 0x1E);
 
 extern ObjectDescriptor gWCTempleDiaObjDescriptor;
-extern s16 gWcTempleDiaGameBitsA[4];
-extern s16 gWcTempleDiaGameBitsB[4];
-extern f32 gWcTempleDiaTargetSpeedTableA[3];
-extern f32 gWcTempleDiaTargetSpeedTableB[3];
+extern s16 gWcSunTempleDialStageBits[4];
+extern s16 gWcMoonTempleDialStageBits[4];
+extern f32 gWcSunTempleDialTargetSpeeds[3];
+extern f32 gWcMoonTempleDialTargetSpeeds[3];
 
 void wctempledia_syncPartVisibility(GameObject* obj, u8 mask);
 int wctempledia_getExtraSize(void);

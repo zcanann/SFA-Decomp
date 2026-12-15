@@ -722,7 +722,7 @@ enum GameBitId {
     GAMEBIT_LINKB_SeqBit180200 = 0x200,                  /* Named from map data alone - nothing in the code or in any name list mentions it: linkb/linkB_Stone objId= param=bit18; table 2 */
     GAMEBIT_ITEM_WCSunStone_Got = 0x201,                 /* table 2. Backs the collectable item C-menu entry the game labels "Use Sun Stone" (its owned bit) */
     GAMEBIT_ITEM_WCSunStone_Used = 0x202,                /* table 2. Used bit for "Use Sun Stone". WCInvUseObj checks it in act 2. */
-    GAMEBIT_WC_TempleDiaBStage0 = 0x203,                 /* Walled City temple rotating-dial (bank B) - stage 0 complete, gWcTempleDiaGameBitsB[0]; bank chosen by ObjAnim.bankIndex != 0, otherwise as bank A */
+    GAMEBIT_WC_MoonDialLeftSwitch = 0x203,               /* ProjectileS 0x4165C. First hit sets the target speed to -128. */
     GAMEBIT_WC_TrexRunStart = 0x204,                     /* The last condition before the T-rex challenge starts: with the run requested, wclevelcont waits on this to clear the four lever bits and enter its TREX_INIT mode */
     GAMEBIT_WC_AllSwitchesActivated = 0x205,             /* Walled City - set by wclevelcont_updateAct2State once all three floor switches (0xC58/0xC59/0xC5A) read set; latches WCLEVELCTL_FLAG_SWITCHES and plays the confirm sfx */
     GAMEBIT_WC_TrexLever3Activated = 0x206,              /* One of the four wallcity staff levers the T-rex challenge runs on - wclevelcont raises all four at init and again when a run times out, and clears all four as a run starts; Rena records only a HitAnimator target (0x47FEF) for this one and no StaffLeverO, though the code writes it in lockstep with the other three everywhere */
@@ -842,10 +842,10 @@ enum GameBitId {
     GAMEBIT_SC_SteppingClosedLatch02CD = 0x2CD,          /* Read out of the retail placement data: swapcircle/SC_stepping closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_SC_LVBlock3Related02CE = 0x2CE,              /* One of the three bits sc_levelcontrol raises the moment GAMEBIT_ITEM_LVBlock3_Used is set */
     GAMEBIT_LV_EscapedFromPole = 0x2D0,                  /* table 2; hint 347 */
-    GAMEBIT_WC_TempleDiaAStage1 = 0x2D1,                 /* Walled City temple rotating-dial (bank A) - stage 1 complete, gWcTempleDiaGameBitsA[1]; ORed into WCTempleDiaState.stageMask, which picks the dial speed from gWcTempleDiaTargetSpeedTableA and drives part visibility */
-    GAMEBIT_WC_TempleDiaAStage2 = 0x2D2,                 /* Walled City temple rotating-dial (bank A) - stage 2 complete, gWcTempleDiaGameBitsA[2]; ORed into WCTempleDiaState.stageMask, which picks the dial speed from gWcTempleDiaTargetSpeedTableA and drives part visibility */
-    GAMEBIT_WC_HitAnimTarget02D4 = 0x2D4,                /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/HitAnimator objId= param=target; wallcity/HitAnimator objId= param=target; table 2 */
-    GAMEBIT_WC_HitAnimTarget02D5 = 0x2D5,                /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/HitAnimator objId= param=target; wallcity/HitAnimator objId= param=target; table 2 */
+    GAMEBIT_WC_SunDialTopSwitch = 0x2D1,                 /* ProjectileS 0x41563. Second hit sets the target speed to 256. */
+    GAMEBIT_WC_SunDialRightSwitch = 0x2D2,               /* ProjectileS 0x41561. Final hit completes the Sun Temple dial. */
+    GAMEBIT_WC_SunBridgeSolved = 0x2D4,                  /* WCTempleBri sets this when the Sun Temple bridge materializes. Both nearby HitAnimators use it. */
+    GAMEBIT_WC_MoonBridgeSolved = 0x2D5,                 /* WCTempleBri sets this when the Moon Temple bridge materializes. Both nearby HitAnimators use it. */
     GAMEBIT_ITEM_FireGem_Got = 0x2D6,                    /* table 1. Backs the collectable item C-menu entry the game labels "Place Fire Gem" (its owned bit) */
     GAMEBIT_LV_TestStrengthBestTime2 = 0x2D7,            /* table 2; size 16 */
     GAMEBIT_LV_TestStrengthBestTime3 = 0x2D8,            /* table 2; size 16 */
@@ -856,12 +856,12 @@ enum GameBitId {
     GAMEBIT_SC_ShrinedClosedLatch02E6 = 0x2E6,           /* Read out of the retail placement data: swapcircle/SC_Shrine_d closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_LV_ChiefStartedTest = 0x2E7,                 /* table 2; hint 348 */
     GAMEBIT_ITEM_WaterSpellStone1_Got = 0x2E8,           /* table 2; hint 336; ref dfptop/VFP_PodiumP key. CAUTION: CRCloudRace names the same bit its abort trigger, which is not obviously the same thing as holding the stone. Backs the collectable item C-menu entry the game labels "Use SpellStone" (its owned bit) */
-    GAMEBIT_WC_SeqBit1802EB = 0x2EB,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCSeqObject objId= param=bit18; table 2 */
-    GAMEBIT_WC_TempleDiaBStage1 = 0x2EC,                 /* Walled City temple rotating-dial (bank B) - stage 1 complete, gWcTempleDiaGameBitsB[1]; bank chosen by ObjAnim.bankIndex != 0, otherwise as bank A */
-    GAMEBIT_WC_TempleDiaBStage2 = 0x2EF,                 /* Walled City temple rotating-dial (bank B) - stage 2 complete, gWcTempleDiaGameBitsB[2]; bank chosen by ObjAnim.bankIndex != 0, otherwise as bank A */
+    GAMEBIT_WC_MoonDialSequenceStarted = 0x2EB,          /* WCSeqObject 0x41670 sets this when it starts sequence 13 at the Moon Temple dial. */
+    GAMEBIT_WC_MoonDialTopSwitch = 0x2EC,                /* ProjectileS 0x4165B. Second hit sets the target speed to -256. */
+    GAMEBIT_WC_MoonDialRightSwitch = 0x2EF,              /* ProjectileS 0x4165D. Final hit completes the Moon Temple dial. */
     GAMEBIT_WC_FinalStopwatchTarget = 0x2F0,             /* Wallcity CNTstopwatc 0x49129's target, raised as the Walled City final puzzle completes */
     GAMEBIT_WC_HitAnimTarget02F1 = 0x2F1,                /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/HitAnimator objId= param=target; table 1 */
-    GAMEBIT_WC_TempleDiaAStage0 = 0x2F8,                 /* Walled City temple rotating-dial (bank A) - stage 0 complete, gWcTempleDiaGameBitsA[0]; ORed into WCTempleDiaState.stageMask, which picks the dial speed from gWcTempleDiaTargetSpeedTableA and drives part visibility */
+    GAMEBIT_WC_SunDialLeftSwitch = 0x2F8,                /* ProjectileS 0x41562. First hit sets the target speed to 128. */
     GAMEBIT_WM_NpcIdleSuppressed02FB = 0x2FB,            /* table 0; while clear, DLL 0x200's NPC runs its idle animation - raising it stops the idle outright. Spelled 763 in retail */
     GAMEBIT_CFRelated02FC = 0x2FC,                       /* table 1 */
     GAMEBIT_CFRelated02FD = 0x2FD,                       /* table 1 */
@@ -870,7 +870,7 @@ enum GameBitId {
     GAMEBIT_OFB_DFPObjCreaGameBitA0300 = 0x300,          /* Read out of the retail placement data: kraztest/DFP_ObjCrea gameBitA x2 */
     GAMEBIT_CF_Open0302 = 0x302,                         /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/SC_Shrine_d objId= param=open; fortress/SC_Shrine_d objId= param=open; table 1 */
     GAMEBIT_CF_Open0303 = 0x303,                         /* Named from map data alone - nothing in the code or in any name list mentions it: fortress/SC_Shrine_d objId= param=open; table 2 */
-    GAMEBIT_WC_SeqBit1A0304 = 0x304,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCSeqObject objId= param=bit1A; table 2 */
+    GAMEBIT_WC_MoonDialSolved = 0x304,                   /* Completing all three stages of the Moon Temple dial triggers WCSeqObject 0x41670. */
     GAMEBIT_CF_SCShrinedClosedLatch0305 = 0x305,         /* Read out of the retail placement data: fortress/SC_Shrine_d closedLatchGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_KytesMumQuestB = 0x30A,                      /* Kyte's Mum second quest stage gate, gKytesMumQuestBits[1] (trigger id 2); the first stage is gated on GAMEBIT_CF_SavedQueen = 0x43 */
     GAMEBIT_CF_WindLiftActivation030D = 0x30D,           /* Read out of the retail placement data: fortress/CFWindLift activationGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
@@ -890,7 +890,7 @@ enum GameBitId {
     GAMEBIT_WC_ObjGroups = 0x36A,                        /* table 3; size 32 */
     GAMEBIT_LINKB_TrickyStateLatch = 0x36E,              /* The GameBitLatch condition LINKB_levco hangs its Tricky-state music on */
     GAMEBIT_WM_CrystalRumbleActive = 0x370,              /* table 0; raised while the rising crystal is randomly shaking the camera, and dropped the moment the finale quake proper takes over */
-    GAMEBIT_WC_SeqBit180371 = 0x371,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCSeqObject objId= param=bit18; table 2 */
+    GAMEBIT_WC_SunDialSequenceStarted = 0x371,           /* WCSeqObject 0x41597 sets this when it starts sequence 13 at the Sun Temple dial. */
     GAMEBIT_KrazTest1Related0372 = 0x372,                /* table 3; set when entering Krazoa test 1, cave beside WarpStone */
     GAMEBIT_DIM2_ObjGroups = 0x373,                      /* table 3; size 32 */
     GAMEBIT_IM_BikeRelated0374 = 0x374,                  /* Cleared by IMIceMounta's bike teardown, in the run of bits that also drops GAMEBIT_IM_OnBike and closes objgroup 2 */
@@ -919,7 +919,7 @@ enum GameBitId {
     GAMEBIT_WM_FinaleQuakeActive = 0x38D,                /* Krazoa Palace finale: set by WM_Crystal (dll_020E) once fully risen after the 6th spirit is returned, gating the WM_sun bank-0 quake/envfx countdown until it clears and 0x38F fires */
     GAMEBIT_WM_FinaleQuakeDone = 0x38F,                  /* The Warlock Mountain finale quake has run its course - WM_sun raises it as the quake timer expires and clears GAMEBIT_WM_FinaleQuakeActive, and WM_Crystal frees itself on sight of it */
     GAMEBIT_KrazTest1Related0390 = 0x390,                /* table 3; set when entering Krazoa test 1, cleared when talking to WarpStone */
-    GAMEBIT_WC_SeqBit1A0392 = 0x392,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCSeqObject objId= param=bit1A; table 2 */
+    GAMEBIT_WC_SunDialSolved = 0x392,                    /* Completing all three stages of the Sun Temple dial triggers WCSeqObject 0x41597. */
     GAMEBIT_WarpActive0393 = 0x393,                      /* A warp is in progress - NW_levcontr and SH_LevelCon both make it the GameBitLatch condition their level controllers attach to MUSICTRIG_Teleport (0x36, track 85 SNGTeleport) */
     GAMEBIT_DBAY_ObjGroups = 0x397,                      /* table 3; size 32 */
     GAMEBIT_NW_GeyserComplete = 0x398,                   /* SnowHorn Wastes geyser completion; set by NW_geyser after its disable bit hides it, consumed by NW_levcontr to re-enable the geyser object group */

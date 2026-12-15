@@ -1,88 +1,82 @@
 /*
- * DLL 660 - a temple door/aperture object in the CloudRunner
- * Fortress (WC) area. Each instance counts down a timer and toggles between
- * two trigger sequences (closed→open, open→closed) when the player activates
- * the hitbox interaction flag. The 'type' field from placement sets the
- * object's X rotation.
+ * DLL 660 controls the lifts in Walled City's Sun and Moon Temples.
+ * Each lift carries the player up to the aperture puzzle (DLL 661).
+ * The next activation returns the lift to the temple entrance.
  */
-#include "main/dll/dll_0294_wctemple.h"
+#include "dlls/objects/660.h"
+
+#include "game/objects/object.h"
 #include "main/frame_timing.h"
-#include "main/objseq.h"
 #include "main/object_render.h"
+#include "main/objseq.h"
 
-#define WCTEMPLE_EXTRA_SIZE           8
-#define WCTEMPLE_SEQUENCE_SLOT_CLOSED 0
-#define WCTEMPLE_SEQUENCE_SLOT_OPEN   1
+enum WCTempleLiftSequence {
+    WCTEMPLELIFT_ASCEND = 0,
+    WCTEMPLELIFT_DESCEND = 1,
+};
 
-int wctemple_getExtraSize(void) {
-    return WCTEMPLE_EXTRA_SIZE;
+int wctemplelift_getExtraSize(void) {
+    return sizeof(WCTempleLiftState);
 }
 
-int wctemple_getObjectTypeId(void) {
+int wctemplelift_getObjectTypeId(void) {
     return 0;
 }
 
-void wctemple_free(void) {
+void wctemplelift_free(void) {
 }
 
-void wctemple_render(GameObject* obj, int p2, int p3, int p4, int p5, s8 visible) {
-    if (visible == 0) {
-        return;
+void wctemplelift_render(GameObject* obj, int p2, int p3, int p4, int p5, s8 visible) {
+    if (visible != 0) {
+        objRenderModelAndHitVolumes(obj, p2, p3, p4, p5, 1.0f);
     }
-
-    objRenderModelAndHitVolumes(obj, p2, p3, p4, p5, 1.0f);
 }
 
-void wctemple_hitDetect(void) {
+void wctemplelift_hitDetect(void) {
 }
 
-void wctemple_update(GameObject* obj) {
-    WCTempleState* state = obj->extra;
+void wctemplelift_update(GameObject* obj) {
+    WCTempleLiftState* state = obj->extra;
 
     state->timer -= timeDelta;
     if (state->timer < 0.0f) {
         state->timer = 0.0f;
     }
 
-    if (state->triggerSlot == WCTEMPLE_SEQUENCE_SLOT_CLOSED) {
+    if (state->nextSequence == WCTEMPLELIFT_ASCEND) {
         if ((obj->anim.resetHitboxFlags & INTERACT_FLAG_ACTIVATED) != 0) {
-            (*gObjectTriggerInterface)
-                ->runSequence(WCTEMPLE_SEQUENCE_SLOT_CLOSED, obj, -1);
-            state->triggerSlot = WCTEMPLE_SEQUENCE_SLOT_OPEN;
+            (*gObjectTriggerInterface)->runSequence(WCTEMPLELIFT_ASCEND, obj, -1);
+            state->nextSequence = WCTEMPLELIFT_DESCEND;
         }
-    } else {
-        if ((obj->anim.resetHitboxFlags & INTERACT_FLAG_ACTIVATED) != 0) {
-            (*gObjectTriggerInterface)
-                ->runSequence(WCTEMPLE_SEQUENCE_SLOT_OPEN, obj, -1);
-            state->triggerSlot = WCTEMPLE_SEQUENCE_SLOT_CLOSED;
-        }
+    } else if ((obj->anim.resetHitboxFlags & INTERACT_FLAG_ACTIVATED) != 0) {
+        (*gObjectTriggerInterface)->runSequence(WCTEMPLELIFT_DESCEND, obj, -1);
+        state->nextSequence = WCTEMPLELIFT_ASCEND;
     }
 }
 
-void wctemple_init(GameObject* obj, WCTempleSetup* setup) {
-    int angle = setup->type;
-    obj->anim.rotX = angle << 8;
+void wctemplelift_init(GameObject* obj, WCTempleLiftSetup* setup) {
+    obj->anim.rotX = setup->rotXByte << 8;
 }
 
-void wctemple_release(void) {
+void wctemplelift_release(void) {
 }
 
-void wctemple_initialise(void) {
+void wctemplelift_initialise(void) {
 }
 
-ObjectDescriptor gWCTempleObjDescriptor = {
+ObjectDescriptor gWCTempleLiftObjDescriptor = {
     0,
     0,
     0,
     OBJECT_DESCRIPTOR_FLAGS_10_SLOTS,
-    (ObjectDescriptorCallback)wctemple_initialise,
-    (ObjectDescriptorCallback)wctemple_release,
+    wctemplelift_initialise,
+    wctemplelift_release,
     0,
-    (ObjectDescriptorCallback)wctemple_init,
-    (ObjectDescriptorCallback)wctemple_update,
-    (ObjectDescriptorCallback)wctemple_hitDetect,
-    (ObjectDescriptorCallback)wctemple_render,
-    (ObjectDescriptorCallback)wctemple_free,
-    (ObjectDescriptorCallback)wctemple_getObjectTypeId,
-    wctemple_getExtraSize,
+    (ObjectDescriptorCallback)wctemplelift_init,
+    (ObjectDescriptorCallback)wctemplelift_update,
+    wctemplelift_hitDetect,
+    (ObjectDescriptorCallback)wctemplelift_render,
+    wctemplelift_free,
+    (ObjectDescriptorCallback)wctemplelift_getObjectTypeId,
+    wctemplelift_getExtraSize,
 };

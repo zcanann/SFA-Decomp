@@ -126,7 +126,7 @@ typedef enum MapId
     MAP_ID_BOSSDRAKORFLATR = 0x6E, /* ObjType WCPushBlock */
     MAP_ID_WCBOUNCYCRATE   = 0x6F, /* ObjType WCBouncyCra */
     MAP_ID_WCPUSHBLOCK     = 0x70, /* ObjType WCPushBlock */
-    MAP_ID_WCTEMPLELIFT    = 0x71, /* ObjType WCMoonTempl */
+    MAP_ID_WCTEMPLELIFT    = 0x71, /* WCMoonTempl and WCSunTemple */
     MAP_ID_KAMCOLUMN       = 0x72,
     MAP_ID_DBSTEPSTONE     = 0x73,
     MAP_ID_VFPPUSHBLOCK    = 0x74, /* ObjType VFP_Bobbing */
