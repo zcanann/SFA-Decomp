@@ -4,8 +4,8 @@
  */
 #include "dlls/objects/657_WCTile.h"
 
+#include "dlls/objects/653_WCLevelCont.h"
 #include "game/objects/object.h"
-#include "main/dll/WC/dll_028D_wclevelcont.h"
 #include "main/frame_timing.h"
 #include "main/gamebit_ids.h"
 #include "main/gamebits.h"

@@ -85,3 +85,15 @@ The optional all-extracted PAL links hit the 30-second linker timeout; the
 normal PAL matching links above both pass. Regional projection reproduces both
 complete split blocks and the boot-buffer symbol alignment in all four
 secondary versions.
+
+## Walled City and the DVD drive buffer
+
+[WCLevelCont](../src/dlls/objects/653_WCLevelCont/WCLevelCont.c) copies
+64 bytes from each initial grid and searches eight cells along each axis.
+Its live Moon and Sun grids occupy 64 bytes each. In EN they start at
+`803AD298` and `803AD2D8`, so the Sun grid ends just before `803AD318`.
+
+The next object is [DriveInfo](../src/dolphin/os/OS.c#L15), which the SDK
+aligns to 32 bytes. Marking the OS split with `align:32` lets the linker
+supply the eight bytes before `803AD320`. All five versions have the same
+eight-byte gap and preserve their original grid and buffer addresses.

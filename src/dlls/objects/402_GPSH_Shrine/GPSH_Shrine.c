@@ -413,7 +413,7 @@ void gpshShrine_update(GameObject* obj) {
                     (*gMapEventInterface)->setObjGroupStatus(0xd, 10, 1);
                     (*gMapEventInterface)->setObjGroupStatus(0xd, GPSH_SHRINE_OBJ_GROUP, 1);
                     mainSetBits(GAMEBIT_GPSH_TestKnowledgeCompleted, 1);
-                    mainSetBits(GAMEBIT_WC_MagicCaveRelated0E05, 0);
+                    mainSetBits(GAMEBIT_WC_EnvironmentInitialized, 0);
                 }
                 break;
             case GPSH_SHRINE_PHASE_RESET:

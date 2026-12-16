@@ -1008,7 +1008,7 @@ int arwarwing_SeqFn(GameObject* obj, int unused, ObjSeqState* animUpdate) {
                 (*gMapEventInterface)->setObjGroupStatus(0xd, 5, 1);
                 (*gMapEventInterface)->setObjGroupStatus(0xd, 0xa, 1);
                 (*gMapEventInterface)->setObjGroupStatus(0xd, 0xb, 1);
-                mainSetBits(GAMEBIT_WC_MagicCaveRelated0E05, 0);
+                mainSetBits(GAMEBIT_WC_EnvironmentInitialized, 0);
                 break;
             case 0x3c:
                 mainSetBits(GAMEBIT_CF_ObjGroups, 0);

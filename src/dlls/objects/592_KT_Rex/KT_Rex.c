@@ -568,7 +568,7 @@ int ktrex_stateHandlerA01(GameObject* obj, GroundBaddieState* runtime) {
             (*gMapEventInterface)->setObjGroupStatus(13, 5, 1);
             (*gMapEventInterface)->setObjGroupStatus(13, 10, 1);
             (*gMapEventInterface)->setObjGroupStatus(13, 11, 1);
-            mainSetBits(GAMEBIT_WC_MagicCaveRelated0E05, 0);
+            mainSetBits(GAMEBIT_WC_EnvironmentInitialized, 0);
             unlockLevel(53, 1, 0);
             mainSetBits(GAMEBIT_ITEM_FireSpellStone2_Got, 1);
             (*gMapEventInterface)->setMapAct(4, 2);

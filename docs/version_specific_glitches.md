@@ -488,9 +488,9 @@ v1.0, **E1** = EN rev1, **P1** = PAL rev1.
 
 <a id="code-g27"></a>
 
-**G27.** The controller initializes `messageTimer` to 300 nominal frames and displays text 1401 while positive. That text reads Walled City; the constant's TILE_MESSAGE spelling is misleading.
+**G27.** The controller initializes `areaTitleTimer` to 300 nominal frames and displays text 1401 (“Walled City”) while the timer is positive.
 
-[WCLevelCont.c:739](../src/dlls/objects/653_WCLevelCont/WCLevelCont.c#L739), [WCLevelCont.c:695](../src/dlls/objects/653_WCLevelCont/WCLevelCont.c#L695).
+[WCLevelCont.c:704](../src/dlls/objects/653_WCLevelCont/WCLevelCont.c#L704), [WCLevelCont.c:658](../src/dlls/objects/653_WCLevelCont/WCLevelCont.c#L658).
 
 <a id="code-g28"></a>
 
@@ -692,7 +692,7 @@ or differences still missing from the unfinished ports.
 | [include/dlls/objects/358.h](../include/dlls/objects/358.h) | 2 | N07 |
 | [include/main/dll/dll_0015_save_settings.h](../include/main/dll/dll_0015_save_settings.h) | 1 | N03 declarations |
 | [include/main/dll/savegame.h](../include/main/dll/savegame.h) | 1 | N03 declarations |
-| [include/main/dll/WC/dll_028D_wclevelcont.h](../include/main/dll/WC/dll_028D_wclevelcont.h) | 2 | G27 state layout |
+| [include/dlls/objects/653_WCLevelCont.h](../include/dlls/objects/653_WCLevelCont.h) | 2 | G27 state layout |
 | [include/main/fileio.h](../include/main/fileio.h) | 1 | N02 declaration |
 | [include/main/gameloop_internal.h](../include/main/gameloop_internal.h) | 3 | N01 declarations |
 | [include/main/gametext_api.h](../include/main/gametext_api.h) | 1 | N03 declaration |

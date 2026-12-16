@@ -321,7 +321,7 @@ int Transporter_sequenceCallback(GameObject* obj, int unused, ObjSeqState* animU
                 (*gMapEventInterface)->setObjGroupStatus(0xD, 5, 1);
                 (*gMapEventInterface)->setObjGroupStatus(0xD, 10, 1);
                 (*gMapEventInterface)->setObjGroupStatus(0xD, 0xB, 1);
-                mainSetBits(GAMEBIT_WC_MagicCaveRelated0E05, 0);
+                mainSetBits(GAMEBIT_WC_EnvironmentInitialized, 0);
                 break;
             case 0x45DD6:
                 unlockLevel(0, 0, 1);

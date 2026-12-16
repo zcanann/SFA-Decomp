@@ -36,7 +36,6 @@
 #define NW_LEVEL_CONTROL_HINT_DURATION      300.0f
 #define NW_LEVEL_CONTROL_ENVIRONMENT_EFFECT 0x23C
 #define NW_LEVEL_CONTROL_DAY_NIGHT_MUSIC_ID 0x1A
-#define NW_LEVEL_CONTROL_TIMER_END_MUSIC_ID 0xAF
 #define NW_LEVEL_CONTROL_TRIGGER_ID         0x1EE
 #define NW_LEVEL_CONTROL_FRAMES_PER_SECOND 60.0f
 
@@ -200,7 +199,7 @@ void nwLevelControl_update(GameObject* obj) {
     }
     mainSetBits(GAMEBIT_CountdownTimerRunning, timerActive);
     GameBitLatch_Update((GameBitLatchState*)&state->flags, 0x80, -1, -1, GAMEBIT_CountdownTimerRunning,
-                        NW_LEVEL_CONTROL_TIMER_END_MUSIC_ID);
+                        MUSICTRIG_CRF_Treasure);
     gameBit = mainGetBit(GAMEBIT_NW_GeyserComplete);
     if ((gameBit != 0) &&
         (status = (*gMapEventInterface)->getObjGroupStatus((int)obj->anim.mapEventSlot, NW_GEYSER_OBJECT_GROUP),
@@ -265,7 +264,7 @@ void nwLevelControl_update(GameObject* obj) {
                     state->flags = stateFlags & ~NW_LEVEL_CONTROL_FLAG_TIMER_RUNNING;
                     state->flags = state->flags & ~NW_LEVEL_CONTROL_FLAG_TIMER_COMPLETE;
                     gameTimerStop();
-                    Music_Trigger(NW_LEVEL_CONTROL_TIMER_END_MUSIC_ID, 0);
+                    Music_Trigger(MUSICTRIG_CRF_Treasure, 0);
                     mainSetBits(GAMEBIT_SnowHornArtifact19F, 1);
                 } else {
                     int extra = (int)(gameTimerGetValue() / NW_LEVEL_CONTROL_FRAMES_PER_SECOND);

@@ -3962,7 +3962,7 @@ dlls/objects/656_WCPushBlock/WCPushBlock.c:
 dlls/objects/653_WCLevelCont/WCLevelCont.c:
 	.text       start:0x80225A4C end:0x80227BB8
 	.data       start:0x8032C9A0 end:0x8032CB10
-	.bss        start:0x803AEBF8 end:0x803AEC80
+	.bss        start:0x803AEBF8 end:0x803AEC78
 	.sdata2     start:0x803E87A0 end:0x803E87D8
 
 dlls/objects/654_WCBeacon/WCBeacon.c:
@@ -4232,7 +4232,7 @@ dolphin/base/PPCArch.c:
 dolphin/os/OS.c:
 	.text       start:0x80240D18 end:0x80241674
 	.data       start:0x8032DCF8 end:0x8032DEB3
-	.bss        start:0x803AEC80 end:0x803AECD0
+	.bss        start:0x803AEC80 end:0x803AECD0 align:32
 	.sbss       start:0x803DF790 end:0x803DF7C0
 
 dolphin/os/OSAlarm.c:

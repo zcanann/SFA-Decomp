@@ -34,6 +34,7 @@
 #define MUSICTRIG_wcity_day          0xa6  /* track 94: SNGwcity_day */
 #define MUSICTRIG_drako_3            0xa8  /* track 35: SNGdrako_3 */
 #define MUSICTRIG_trex_boss_1        0xac  /* track 39: SNGtrex_boss_1 */
+#define MUSICTRIG_CRF_Treasure       0xaf  /* track 60: SNGCRF_Treasure */
 #define MUSICTRIG_PU3_Adventure_b2   0xb2  /* track 78: SNGPU3_Adventure */
 #define MUSICTRIG_DIM_Cavern         0xbd  /* track 74: SNGDIM_Cavern */
 #define MUSICTRIG_cldrnr_tune1_be    0xbe  /* track 22: SNGcldrnr_tune1 */
@@ -46,6 +47,8 @@
 #define MUSICTRIG_wind_ambi          0xcc  /* track 19: SNGwind_ambi */
 #define MUSICTRIG_CRF_Swim           0xce  /* track 58: SNGCRF_Swim */
 #define MUSICTRIG_galleon_battle     0xd0  /* track 48: SNGgalleon_battle */
+#define MUSICTRIG_cave_trade         0xd2  /* track 49: SNGcave_trade */
+#define MUSICTRIG_new_ice_race       0xd4  /* track 51: SNGnew_ice_race */
 #define MUSICTRIG_WLC_Puzzle         0xd5  /* track 65: SNGWLC_Puzzle */
 #define MUSICTRIG_dark_ice_boss_1    0xd6  /* track 38: SNGdark_ice_boss_1 */
 #define MUSICTRIG_WLC_Chambers       0xd7  /* track 66: SNGWLC_Chambers */

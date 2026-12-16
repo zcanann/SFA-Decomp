@@ -2364,7 +2364,7 @@ enum GameBitId {
     GAMEBIT_OFB_SeqBit180E02 = 0xE02,                    /* Named from map data alone - nothing in the code or in any name list mentions it: kraztest/CAMERAseqob objId= param=bit18; table 2 */
     GAMEBIT_OFB_Open0E03 = 0xE03,                        /* Named from map data alone - nothing in the code or in any name list mentions it: kraztest/OFPclawOnly objId= param=open; kraztest/CAMERAseqob objId= param=bit1A; table 2 */
     GAMEBIT_OFB_SeqBit180E04 = 0xE04,                    /* Named from map data alone - nothing in the code or in any name list mentions it: kraztest/CAMERAseqob objId= param=bit18; table 2 */
-    GAMEBIT_WC_MagicCaveRelated0E05 = 0xE05,             /* table 2; cleared when Arwing flies to Walled City */
+    GAMEBIT_WC_EnvironmentInitialized = 0xE05,           /* table 2, WCLevelCont has applied the sky and cloud settings */
     GAMEBIT_MMP_WallExplodedE08 = 0xE08,                 /* Rena's U0 dataset; table 2 */
     GAMEBIT_MMP_WallExplodingE09 = 0xE09,                /* Rena's U0 dataset; table 2 */
     GAMEBIT_MMP_BombPlantedE0A = 0xE0A,                  /* Rena's U0 dataset; table 2 */
