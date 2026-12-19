@@ -8,7 +8,6 @@
 #include "main/dll/rom_curve_interface.h"
 #include "main/dll/dll_0015_curves.h"
 #include "main/dll/dll_002E_moveLib.h"
-#include "main/dll/FRONT/POST.h"
 #include "main/obj_path.h"
 #include "main/obj_query.h"
 #include "main/obj_list.h"
@@ -23,7 +22,7 @@
 
 #define MOVELIB_CURVE_WALK_DONE 0x10
 
-extern u8 gMoveLibDefaultMoveData[];
+extern s16 gMoveLibDefaultMoveData[];
 
 typedef struct ProjNearSearch
 {
@@ -43,15 +42,16 @@ void dll_2E_setLookAtMaxDistance(MoveLibState* state, f32 value)
     state->lookAtMaxDistance = value;
 }
 
-void dll_2E_setMoveTables(MoveLibState* s, const void* src1, const void* src2, int count)
-{
+void dll_2E_setMoveTables(MoveLibState* s, const void* yawLimits, const void* pitchLimits, int count) {
     (void)count;
-    if (src1 == NULL)
-        src1 = gMoveLibDefaultMoveData;
-    if (src2 == NULL)
-        src2 = gMoveLibDefaultMoveData;
-    memcpy(s->turnTable, src1, (u32)s->pointCount * 2);
-    memcpy(s->eventTable, src2, (u32)s->pointCount * 2);
+    if (yawLimits == NULL) {
+        yawLimits = gMoveLibDefaultMoveData;
+    }
+    if (pitchLimits == NULL) {
+        pitchLimits = gMoveLibDefaultMoveData;
+    }
+    memcpy(s->aimLimits.yaw, yawLimits, s->pointCount * sizeof(s16));
+    memcpy(s->aimLimits.pitch, pitchLimits, s->pointCount * sizeof(s16));
 }
 
 f32 dll_2E_getDistanceToCurveAction(GameObject* obj, int arg)
@@ -373,15 +373,15 @@ void moveLibSeqFreeCallback(GameObject* obj)
     objJointTracksSetAngles(state->animChannels, state->pointCount, 0, 0);
 }
 
-int dll_2E_updateSequenceTurn(GameObject* obj, ObjSeqState* seq, MoveLibState* s, s16 a, s16 b)
-{
-    s16 pair[2];
+int dll_2E_updateSequenceTurn(GameObject* obj, ObjSeqState* seq, MoveLibState* s, s16 negativeYawMove,
+                              s16 positiveYawMove) {
+    s16 turnMoves[2];
     int mode;
     GameObject* player;
 
     player = Obj_GetPlayerObject();
-    pair[0] = a;
-    pair[1] = b;
+    turnMoves[0] = negativeYawMove;
+    turnMoves[1] = positiveYawMove;
     ((ObjHitsPriorityState*)obj->anim.hitReactState)->flags |= OBJHITS_PRIORITY_STATE_ENABLED;
     mode = (s8)seq->movementState;
     if (mode == 4)
@@ -391,8 +391,7 @@ int dll_2E_updateSequenceTurn(GameObject* obj, ObjSeqState* seq, MoveLibState* s
         seq->flags &= ~2;
         s->phase = MOVELIB_PHASE_SETUP;
         seq->movementState = 5;
-        if ((s->modeBits & 2) == 0)
-        {
+        if ((s->modeBits & MOVELIB_STOP_WHEN_ALIGNED) == 0) {
             seq->flags &= ~4;
         }
         seq->freeCallback = (ObjAnimSequenceFreeCallback)moveLibSeqFreeCallback;
@@ -402,7 +401,7 @@ int dll_2E_updateSequenceTurn(GameObject* obj, ObjSeqState* seq, MoveLibState* s
     {
         if (s->phase >= MOVELIB_PHASE_RUN && s->phase <= MOVELIB_PHASE_FINISH)
         {
-            void* types = objGetLookAtJointKeys();
+            int* types = objGetLookAtJointKeys();
             switch (s->phase)
             {
             case MOVELIB_PHASE_SETUP:
@@ -410,9 +409,7 @@ int dll_2E_updateSequenceTurn(GameObject* obj, ObjSeqState* seq, MoveLibState* s
                 s->setupFlag = 0;
                 s->phase = MOVELIB_PHASE_RUN;
             case MOVELIB_PHASE_RUN:
-                if (moveLibTurnToFaceTarget(obj, player, &s->turnState, (PostControl*)s,
-                                       (float*)s, pair, &s->targetX) == 0)
-                {
+                if (moveLibTurnToFaceTarget(obj, player, &s->turnState, s, &s->animPhase, turnMoves, &s->targetX) == 0) {
                     s->phase = MOVELIB_PHASE_DONE;
                 }
                 break;
@@ -483,12 +480,11 @@ void dll_2E_setTargetFromPathPoint(GameObject* obj, MoveLibState* s, int point)
     s->targetZ = v.z0;
 }
 
-void dll_2E_initState(GameObject* obj, MoveLibState* s, s16 a, s16 b, int count)
-{
+void dll_2E_initState(GameObject* obj, MoveLibState* s, s16 basePitch, s16 yawLimit, int count) {
     f32 zero;
 
-    s->yawLimitA = a;
-    s->yawLimitB = b;
+    s->basePitch = basePitch;
+    s->yawLimit = yawLimit;
     s->pointCount = count;
     s->turnState = 0;
     zero = 0.0f;
@@ -524,7 +520,7 @@ void dll_2E_setLockTarget(MoveLibState* state, GameObject* target)
 void dll_2E_updateLookAt(GameObject* obj, MoveLibState* s)
 {
     register s16 yawDelta;
-    register int seqHandle;
+    int* jointKeys;
     register u32 target;
     GameObject* targetObj;
     int bit1;
@@ -532,13 +528,13 @@ void dll_2E_updateLookAt(GameObject* obj, MoveLibState* s)
     float dist;
     float blendA;
     float blendB;
-    float targetYaw;
+    f32 targetHeight;
     ProjNearSearch sv;
 
     sv.range = 1000.0f;
-    targetYaw = 30.0f;
+    targetHeight = 30.0f;
     yawDelta = 0;
-    seqHandle = (int)objGetLookAtJointKeys();
+    jointKeys = objGetLookAtJointKeys();
     (void)Obj_GetPlayerObject();
     if (s->needsReinit == 0)
     {
@@ -548,9 +544,9 @@ void dll_2E_updateLookAt(GameObject* obj, MoveLibState* s)
             s->phase = MOVELIB_PHASE_HELD;
             if ((s->modeBits & 8) == 0)
             {
-                objJointTracksCaptureCurrentAngles(obj, (int*)seqHandle, (u32)s->pointCount, s->animChannels);
+                objJointTracksCaptureCurrentAngles(obj, jointKeys, s->pointCount, s->animChannels);
                 s->setupFlag = 0x50;
-                objJointTracksSetAngles(s->animChannels, (u32)s->pointCount, 0, 0);
+                objJointTracksSetAngles(s->animChannels, s->pointCount, 0, 0);
             }
             else
             {
@@ -562,7 +558,7 @@ void dll_2E_updateLookAt(GameObject* obj, MoveLibState* s)
             s->phase = MOVELIB_PHASE_IDLE;
             if ((s->modeBits & 8) == 0)
             {
-                objJointTracksCaptureCurrentAngles(obj, (int*)seqHandle, (u32)s->pointCount, s->animChannels);
+                objJointTracksCaptureCurrentAngles(obj, jointKeys, s->pointCount, s->animChannels);
                 s->setupFlag = 0x50;
             }
         }
@@ -570,7 +566,7 @@ void dll_2E_updateLookAt(GameObject* obj, MoveLibState* s)
         {
             if (s->setupFlag != 0 && (s->modeBits & 8) == 0)
             {
-                s->setupFlag = !characterTrackJointList(obj, (int*)seqHandle, s->pointCount, s->animChannels);
+                s->setupFlag = !characterTrackJointList(obj, jointKeys, s->pointCount, s->animChannels);
             }
             else
             {
@@ -609,15 +605,15 @@ void dll_2E_updateLookAt(GameObject* obj, MoveLibState* s)
                     s->reattackTimer = ival;
                     if ((ival <= 0) && ((int)(s->reattackTimer + framesThisStep) > 0))
                     {
-                        objJointTracksCaptureCurrentAngles(obj, (int*)seqHandle, (u32)s->pointCount, s->animChannels);
+                        objJointTracksCaptureCurrentAngles(obj, jointKeys, s->pointCount, s->animChannels);
                         s->setupFlag = 0x50;
-                        objJointTracksSetAngles(s->animChannels, (u32)s->pointCount, 0, 0);
+                        objJointTracksSetAngles(s->animChannels, s->pointCount, 0, 0);
                         s->phase = MOVELIB_PHASE_IDLE;
                         return;
                     }
                     if (s->setupFlag != 0)
                     {
-                        s->setupFlag = !characterTrackJointList(obj, (int*)seqHandle, s->pointCount, s->animChannels);
+                        s->setupFlag = !characterTrackJointList(obj, jointKeys, s->pointCount, s->animChannels);
                     }
                     if (s->reattackTimer < -s->reattackDelayMin)
                     {
@@ -638,20 +634,20 @@ void dll_2E_updateLookAt(GameObject* obj, MoveLibState* s)
                             (ObjHitsPriorityState*)((GameObject*)target)->anim.hitReactState;
                         if ((hitShape->shapeFlags & 2) != 0)
                         {
-                            targetYaw = 4.0f * (float)(int)hitShape->primaryCapsuleOffsetB;
+                            targetHeight = 4.0f * (float)(int)hitShape->primaryCapsuleOffsetB;
                         }
                         else if ((hitShape->shapeFlags & 1) != 0)
                         {
-                            targetYaw = (float)(int)hitShape->primaryRadius;
+                            targetHeight = (float)(int)hitShape->primaryRadius;
                         }
                         else
                         {
-                            targetYaw = 30.0f;
+                            targetHeight = 30.0f;
                         }
                     }
                     else
                     {
-                        targetYaw = 30.0f;
+                        targetHeight = 30.0f;
                     }
                 }
                 if (target != 0)
@@ -670,9 +666,9 @@ void dll_2E_updateLookAt(GameObject* obj, MoveLibState* s)
                 {
                     if ((s->phase != MOVELIB_PHASE_IDLE) || ((target == 0 && ((u32)s->lastTarget != 0))))
                     {
-                        objJointTracksCaptureCurrentAngles(obj, (int*)seqHandle, (u32)s->pointCount, s->animChannels);
+                        objJointTracksCaptureCurrentAngles(obj, jointKeys, s->pointCount, s->animChannels);
                         s->setupFlag = 10;
-                        objJointTracksSetAngles(s->animChannels, (u32)s->pointCount, 0, 0);
+                        objJointTracksSetAngles(s->animChannels, s->pointCount, 0, 0);
                         s->phase = MOVELIB_PHASE_IDLE;
                     }
                 }
@@ -680,7 +676,7 @@ void dll_2E_updateLookAt(GameObject* obj, MoveLibState* s)
                 {
                     if ((target != (u32)s->lastTarget) || (s->phase == MOVELIB_PHASE_IDLE))
                     {
-                        objJointTracksCaptureCurrentAngles(obj, (int*)seqHandle, (u32)s->pointCount, s->animChannels);
+                        objJointTracksCaptureCurrentAngles(obj, jointKeys, s->pointCount, s->animChannels);
                         s->setupFlag = 1;
                     }
                     if ((s->modeBits & 8) != 0)
@@ -688,8 +684,8 @@ void dll_2E_updateLookAt(GameObject* obj, MoveLibState* s)
                         s->setupFlag = 0;
                     }
                     objJointTracksAimAtTarget(obj, (GameObject*)target, &s->targetX,
-                                              (s->setupFlag != 0) ? (ObjJointTrackPair*)s->animChannels : NULL, s->turnTable, targetYaw, 8,
-                                              s->yawLimitA);
+                                              (s->setupFlag != 0) ? s->animChannels : NULL,
+                                              &s->aimLimits, targetHeight, 8, s->basePitch);
                     s->phase = MOVELIB_PHASE_TURN;
                 }
                 *(u32*)&s->lastTarget = target;
@@ -699,119 +695,90 @@ void dll_2E_updateLookAt(GameObject* obj, MoveLibState* s)
                 }
                 if (((s->modeBits & 8) == 0) && (s->setupFlag != 0))
                 {
-                    s->setupFlag = !characterTrackJointList(obj, (int*)seqHandle, s->pointCount, s->animChannels);
+                    s->setupFlag = !characterTrackJointList(obj, jointKeys, s->pointCount, s->animChannels);
                 }
             }
         }
     }
 }
 
-int moveLibTurnToFaceTarget(GameObject* obj, GameObject* targetObj, int* turning, PostControl* control, float* turnSpeed,
-                       s16* moves, f32* targetPos)
-{
+int moveLibTurnToFaceTarget(GameObject* obj, GameObject* targetObj, int* turning, MoveLibState* control, f32* turnSpeed,
+                            s16* moves, f32* targetPos) {
     s16 yawDelta;
     int* jointKeys;
-    s16 hitResult;
+    s16 aligned;
     int turnAmount;
     u32 ret;
-    f32 distance;
+    f32 targetHeight;
     s16 turnDelta;
 
     jointKeys = objGetLookAtJointKeys();
-    if (targetObj->anim.hitReactState != 0)
-    {
+    if (targetObj->anim.hitReactState != 0) {
         ObjHitsPriorityState* hitShape = (ObjHitsPriorityState*)targetObj->anim.hitReactState;
-        if ((hitShape->shapeFlags & 2) != 0)
-        {
-            distance = 4.0f * (f32)(s32)hitShape->primaryCapsuleOffsetB;
+        if ((hitShape->shapeFlags & 2) != 0) {
+            targetHeight = 4.0f * (f32)(s32)hitShape->primaryCapsuleOffsetB;
+        } else if ((hitShape->shapeFlags & 1) != 0) {
+            targetHeight = (f32)(s32)hitShape->primaryRadius;
+        } else {
+            targetHeight = 30.0f;
         }
-        else if ((hitShape->shapeFlags & 1) != 0)
-        {
-            distance = (f32)(s32)hitShape->primaryRadius;
-        }
-        else
-        {
-            distance = 30.0f;
-        }
-    }
-    else
-    {
-        distance = 30.0f;
+    } else {
+        targetHeight = 30.0f;
     }
 
     yawDelta = Obj_GetYawDeltaToObject(obj, targetObj, NULL);
-    if ((control->flags & 0x10) != 0)
-    {
+    if ((control->modeBits & 0x10) != 0) {
         objSetLookAtFlip(0, 1);
         yawDelta += -0x8000;
     }
 
-    hitResult = objJointTracksAimAtTarget(obj, targetObj, control->primary,
-                                          ((control->flags & 8) != 0) ? NULL : (ObjJointTrackPair*)control->secondary, control->events,
-                                          distance, 8, control->eventState);
-    if ((control->flags & 8) == 0)
-    {
-        control->blocked =
-            (u32)__cntlzw(characterTrackJointList(obj, jointKeys, control->contactAnim, control->secondary)) >> 5;
+    aligned = objJointTracksAimAtTarget(obj, targetObj, &control->targetX,
+                                        ((control->modeBits & 8) != 0) ? NULL : control->animChannels,
+                                        &control->aimLimits, targetHeight, 8, control->basePitch);
+    if ((control->modeBits & 8) == 0) {
+        control->setupFlag = !characterTrackJointList(obj, jointKeys, control->pointCount, control->animChannels);
     }
-    control->blocked = 0;
+    control->setupFlag = 0;
 
-    if (((control->flags & 2) != 0) && (hitResult != 0))
-    {
+    if (((control->modeBits & MOVELIB_STOP_WHEN_ALIGNED) != 0) && (aligned != 0)) {
         *turning = 0;
         return 0;
     }
 
-    if (control->blocked == 0)
-    {
-        if ((yawDelta > -control->yawLimit) && (yawDelta < control->yawLimit))
-        {
+    if (control->setupFlag == 0) {
+        if ((yawDelta > -control->yawLimit) && (yawDelta < control->yawLimit)) {
             *turnSpeed = 0.005f;
             *turning = 0;
-            return (u32)__cntlzw((int)hitResult) >> 5;
+            return !aligned;
         }
     }
 
-    if ((*turning == 0) && (hitResult != 0))
-    {
+    if ((*turning == 0) && (aligned != 0)) {
         *turning = 1;
         *turnSpeed = 0.005f;
-    }
-    else if (*turning != 0)
-    {
-        if ((yawDelta > 0) && (obj->anim.currentMove != moves[1]))
-        {
+    } else if (*turning != 0) {
+        if ((yawDelta > 0) && (obj->anim.currentMove != moves[1])) {
             ObjAnim_SetCurrentMove(obj, moves[1], 0.0f, 0);
             ObjAnim_SetCurrentEventStepFrames(obj, 0x1e);
         }
-        if ((yawDelta < 0) && (obj->anim.currentMove != moves[0]))
-        {
+        if ((yawDelta < 0) && (obj->anim.currentMove != moves[0])) {
             ObjAnim_SetCurrentMove(obj, moves[0], 0.0f, 0);
             ObjAnim_SetCurrentEventStepFrames(obj, 0x1e);
         }
 
-        if (hitResult == 0)
-        {
+        if (aligned == 0) {
             turnAmount = yawDelta;
-            if (turnAmount > 0)
-            {
+            if (turnAmount > 0) {
                 turnAmount /= 0x14;
-            }
-            else
-            {
+            } else {
                 turnAmount /= 0x14;
             }
             turnDelta = turnAmount;
-        }
-        else
-        {
+        } else {
             turnAmount = yawDelta;
-            if (turnAmount > 0)
-            {
+            if (turnAmount > 0) {
                 turnAmount = (turnAmount - 0x500) / 0x14;
-            }
-            else
-            {
+            } else {
                 turnAmount = (turnAmount + 0x500) / 0x14;
             }
             turnDelta = turnAmount;
@@ -833,8 +800,7 @@ void dll_2E_initialise_nop(void)
 {
 }
 
-u8 gMoveLibDefaultMoveData[20] = {0x00, 0x23, 0x00, 0x23, 0x00, 0x23, 0x00, 0x23, 0x00, 0x23,
-                                  0x00, 0x23, 0x00, 0x23, 0x00, 0x23, 0x00, 0x23, 0x00, 0x23};
+s16 gMoveLibDefaultMoveData[10] = {35, 35, 35, 35, 35, 35, 35, 35, 35, 35};
 
 typedef struct Dll2EDllInterface {
     u32 reserved0;

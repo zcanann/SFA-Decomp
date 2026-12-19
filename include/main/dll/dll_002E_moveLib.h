@@ -5,7 +5,12 @@
 #include "dolphin/mtx/vec_types.h"
 #include "game/objects/object.h"
 #include "main/objseq.h"
+#include "main/objprint_character_api.h"
 #include "main/dll/curve_walker.h"
+
+enum MoveLibMode {
+    MOVELIB_STOP_WHEN_ALIGNED = 0x02,
+};
 
 typedef enum MoveLibPhase
 {
@@ -64,9 +69,8 @@ typedef struct MoveLibState
     f32 targetX;
     f32 targetY;
     f32 targetZ;
-    u8 animChannels[0x5a0];
-    s16 turnTable[15];
-    s16 eventTable[15];
+    ObjJointTrackPair animChannels[15];
+    ObjJointAimLimits aimLimits;
     int setupFlag;
     int turnState;
     u8 phase;
@@ -74,8 +78,8 @@ typedef struct MoveLibState
     u8 pad602[2];
     GameObject* lastTarget;
     GameObject* lockTarget;
-    s16 yawLimitA;
-    s16 yawLimitB;
+    s16 basePitch;
+    s16 yawLimit;
     u8 pointCount;
     u8 modeBits;
     u8 pad612[2];
@@ -86,22 +90,27 @@ typedef struct MoveLibState
 } MoveLibState;
 
 STATIC_ASSERT(offsetof(MoveLibState, targetX) == 0x10);
-STATIC_ASSERT(offsetof(MoveLibState, turnTable) == 0x5bc);
-STATIC_ASSERT(offsetof(MoveLibState, eventTable) == 0x5da);
+STATIC_ASSERT(offsetof(MoveLibState, animChannels) == 0x1C);
+STATIC_ASSERT(offsetof(MoveLibState, aimLimits.yaw) == 0x5bc);
+STATIC_ASSERT(offsetof(MoveLibState, aimLimits.pitch) == 0x5da);
 STATIC_ASSERT(offsetof(MoveLibState, setupFlag) == 0x5f8);
 STATIC_ASSERT(offsetof(MoveLibState, phase) == 0x600);
+STATIC_ASSERT(offsetof(MoveLibState, basePitch) == 0x60c);
+STATIC_ASSERT(offsetof(MoveLibState, yawLimit) == 0x60e);
 STATIC_ASSERT(offsetof(MoveLibState, pointCount) == 0x610);
+STATIC_ASSERT(offsetof(MoveLibState, modeBits) == 0x611);
 STATIC_ASSERT(offsetof(MoveLibState, lookAtMaxDistance) == 0x614);
 STATIC_ASSERT(offsetof(MoveLibState, reattackTimer) == 0x620);
 STATIC_ASSERT(sizeof(MoveLibState) == 0x624);
 
 void dll_2E_updateLookAt(GameObject* obj, MoveLibState* state);
 void dll_2E_setLockTarget(MoveLibState* state, GameObject* target);
-void dll_2E_initState(GameObject* obj, MoveLibState* state, s16 minYaw, s16 maxYaw, int count);
+void dll_2E_initState(GameObject* obj, MoveLibState* state, s16 basePitch, s16 yawLimit, int count);
 void dll_2E_setTargetFromPathPoint(GameObject* obj, MoveLibState* state, int point);
-int dll_2E_updateSequenceTurn(GameObject* obj, ObjSeqState* seq, MoveLibState* state, s16 minYaw, s16 maxYaw);
+int dll_2E_updateSequenceTurn(GameObject* obj, ObjSeqState* seq, MoveLibState* state, s16 negativeYawMove,
+                              s16 positiveYawMove);
 void dll_2E_setReattackDelay(MoveLibState* state, int reattackDelayBase, int reattackDelayMin);
-void dll_2E_setMoveTables(MoveLibState* state, const void* turnTable, const void* eventTable, int count);
+void dll_2E_setMoveTables(MoveLibState* state, const void* yawLimits, const void* pitchLimits, int count);
 int dll_2E_getCurveActionTarget(int curvePointIndex, MoveLibTarget* out);
 f32 dll_2E_getDistanceToCurveAction(GameObject* obj, int curvePointIndex);
 int dll_2E_getCurveActionTargetAimed(int curvePointIndex, MoveLibTarget* out);
@@ -116,5 +125,7 @@ f32 moveLibHermiteArcLength(const Vec* start, const Vec* end, const Vec* startTa
 int moveLibAdvanceHermite(GameObject* obj, const MoveLibWaypointDef* def, MoveLibHermiteState* state, f32* phaseOut,
                 f32 speed);
 void moveLibSeqFreeCallback(GameObject* obj);
+int moveLibTurnToFaceTarget(GameObject* obj, GameObject* targetObj, int* turning, MoveLibState* control,
+                            f32* turnSpeed, s16* moves, f32* targetPos);
 
 #endif /* MAIN_DLL_DLL_002E_MOVELIB_H_ */

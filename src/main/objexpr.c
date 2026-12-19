@@ -797,20 +797,19 @@ void characterUpdateHeadLook(GameObject* obj, CharacterEyeAnimState* state, f32 
         state->headTrackMode = (s16)(state->headTrackMode | (flag << 8));
     }
 }
-s16 objJointTracksAimAtTarget(GameObject* obj, GameObject* target, f32* pos, ObjJointTrackPair* tracks, s16* spd,
-                              f32 yOff, int unused, int basePitch);
-s16 objJointTracksAimAtTarget(GameObject* obj, GameObject* target, f32* pos, ObjJointTrackPair* tracks, s16* spd,
-                              f32 yOff, int unused, int basePitch) {
+
+s16 objJointTracksAimAtTarget(GameObject* obj, GameObject* target, f32* pos, ObjJointTrackPair* tracks,
+                              const ObjJointAimLimits* limits, f32 yOff, int unused, int basePitch) {
     s16 src[2];
     s16 dst[2];
     GameObject* go = obj;
     s16* found;
-    s16* sp2;
+    const s16* yawLimits = limits->yaw;
+    const s16* pitchLimits = limits->pitch;
     f32 dx, dy, dz, dist;
     int i;
     s16 ret;
 
-    sp2 = spd + 0xf;
     dx = pos[0] - target->anim.localPosX;
     dz = pos[2] - target->anim.localPosZ;
     dy = (pos[1] + yOff) - target->anim.localPosY;
@@ -853,9 +852,9 @@ s16 objJointTracksAimAtTarget(GameObject* obj, GameObject* target, f32* pos, Obj
                 s16 v;
                 s16 lim;
                 if (n2 % 2 != 0) {
-                    lim = (s16)(182.04f * (f32)sp2[i]);
+                    lim = (s16)(182.04f * (f32)pitchLimits[i]);
                 } else {
-                    lim = (s16)(182.04f * (f32)spd[i]);
+                    lim = (s16)(182.04f * (f32)yawLimits[i]);
                 }
                 v = src[n2];
                 dst[n2] = v;
@@ -885,13 +884,13 @@ s16 objJointTracksAimAtTarget(GameObject* obj, GameObject* target, f32* pos, Obj
             s16 pitchRateLimit;
             int lim3;
 
-            lim = (d1 < framesThisStep * ((s16)(s32)(182.04f * (f32)-spd[i]) / gObjLookAtTurnRateDivisor))
-                      ? framesThisStep * ((s16)(s32)(182.04f * (f32)-spd[i]) / gObjLookAtTurnRateDivisor)
-                      : ((d1 > framesThisStep * ((s16)(s32)(182.04f * (f32)spd[i]) / gObjLookAtTurnRateDivisor))
-                             ? framesThisStep * ((s16)(s32)(182.04f * (f32)spd[i]) / gObjLookAtTurnRateDivisor)
+            lim = (d1 < framesThisStep * ((s16)(s32)(182.04f * (f32)-yawLimits[i]) / gObjLookAtTurnRateDivisor))
+                      ? framesThisStep * ((s16)(s32)(182.04f * (f32)-yawLimits[i]) / gObjLookAtTurnRateDivisor)
+                      : ((d1 > framesThisStep * ((s16)(s32)(182.04f * (f32)yawLimits[i]) / gObjLookAtTurnRateDivisor))
+                             ? framesThisStep * ((s16)(s32)(182.04f * (f32)yawLimits[i]) / gObjLookAtTurnRateDivisor)
                              : d1);
             d2 = (s16)((s16)((fv[0] + dst[1]) >> 1) - fv[0]);
-            pitchRateLimit = (s16)(182.04f * (f32)sp2[i]);
+            pitchRateLimit = (s16)(182.04f * (f32)pitchLimits[i]);
             lim3 = (d2 < framesThisStep * (-pitchRateLimit / (gObjLookAtTurnRateDivisor << 1)))
                        ? framesThisStep * (-pitchRateLimit / (gObjLookAtTurnRateDivisor << 1))
                        : ((d2 > framesThisStep * (pitchRateLimit / (gObjLookAtTurnRateDivisor << 1)))
@@ -909,35 +908,28 @@ s16 objJointTracksAimAtTarget(GameObject* obj, GameObject* target, f32* pos, Obj
     return src[0];
 }
 
-int characterTrackJointList(GameObject* objArg, int* keyList, int countArg, u8* p4Arg) {
+int characterTrackJointList(GameObject* obj, int* keyList, int count, ObjJointTrackPair* tracks) {
     int* keys;
     int i;
     int total;
-    u8* p4;
-    int count;
-    GameObject* obj;
     s16* found;
 
-    obj = objArg;
-    count = countArg;
-    p4 = p4Arg;
     total = 0;
     i = 0;
     keys = keyList;
+
     while (i < count) {
         found = objFindJointVecByKey(obj, *keys);
-        total += characterTrackJointYaw((s16*)p4, found);
-        total += characterTrackJointPitch((s16*)&((ObjJointTrackPair*)p4)->pitch, found, 10.0f, 500.0f);
+        total += characterTrackJointYaw((s16*)&tracks->yaw, found);
+        total += characterTrackJointPitch((s16*)&tracks->pitch, found, 10.0f, 500.0f);
         keys++;
         i++;
-        p4 += 0x60;
+        tracks++;
     }
     return (count * 2 - total) == 0;
 }
 
-void objJointTracksSetAngles(u8* channelData, int count, s16 yaw, s16 pitch) {
-    ObjJointTrackPair* tracks = (ObjJointTrackPair*)channelData;
-
+void objJointTracksSetAngles(ObjJointTrackPair* tracks, int count, s16 yaw, s16 pitch) {
     while (count > 0) {
         tracks->yaw.angle = yaw;
         tracks->pitch.angle = pitch;
@@ -1011,19 +1003,19 @@ void characterDecayJointVecs(GameObject* obj, int* keys, int count) {
     }
 }
 
-void objJointTracksCaptureCurrentAngles(GameObject* obj, int* keys, int count, u8* out) {
+void objJointTracksCaptureCurrentAngles(GameObject* obj, int* keys, int count, ObjJointTrackPair* out) {
     s16* found;
     int idx;
 
     for (idx = 0; idx < count;) {
         found = objFindJointVecByKey(obj, *keys);
         if (found != NULL) {
-            ((ObjJointTrackPair*)out)->yaw.angleStart = found[1];
-            ((ObjJointTrackPair*)out)->pitch.angleStart = found[0];
+            out->yaw.angleStart = found[1];
+            out->pitch.angleStart = found[0];
         }
         keys++;
         idx++;
-        out += 0x60;
+        out++;
     }
 }
 

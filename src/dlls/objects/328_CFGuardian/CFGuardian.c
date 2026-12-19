@@ -897,7 +897,7 @@ void cfguardian_init(GameObject* obj, CfGuardianPlacement* placement) {
     dll_2E_setReattackDelay(&state->moveLib, 0x12c, 0x64);
     dll_2E_setMoveTables(&state->moveLib, &hitboxTemplateB, &hitboxTemplateA, 4);
     seqPairTablePrepare(gCfGuardianSeqStreamTable, CFGUARDIAN_SEQUENCE_TABLE_ENTRY_COUNT);
-    state->moveLib.modeBits |= 0x2;
+    state->moveLib.modeBits |= MOVELIB_STOP_WHEN_ALIGNED;
 }
 
 void cfguardian_release(void) {

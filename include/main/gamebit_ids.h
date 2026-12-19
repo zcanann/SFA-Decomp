@@ -30,12 +30,9 @@
  */
 enum GameBitId {
     /*
-     * One-shot latch for the Krazoa Spirit 1 (K1) shrine door intro dialogue. Both the
-     * WCEarthWalker door NPC (dll_028A, encounterType 8) and dll_01FB run the
-     * identical "if unset: run object sequence 4, disable the A-button, set the
-     * bit" path, so talking to either plays the cutscene exactly once. Once set,
-     * the Krazoa Shrine door stays unlocked. Live-verified in Dolphin: talking
-     * to the door EarthWalker flips this 0 -> 1 and the shrine door opens.
+     * WM_deaddino 0x43D98 (DLL 650, encounter 8) and DLL 507 share this
+     * latch. Talking to the wounded EarthWalker plays its local sequence 4
+     * once and opens the door to the first Krazoa Shrine.
      */
     GAMEBIT_K1_SHRINE_DOOR_DIALOGUE_DONE = 0x9ad,
 
@@ -1377,8 +1374,8 @@ enum GameBitId {
     GAMEBIT_WC_LitBeacons = 0x7F8,                       /* WCSlabDoor 0x411B7 latches this once both beacon checkpoints are set. Hint 362. */
     GAMEBIT_WC_SunBeaconLit = 0x7F9,                     /* Tricky's Flame ends the 60-second Sun challenge before the ignition animation finishes. */
     GAMEBIT_WC_MoonBeaconLit = 0x7FA,                    /* Tricky's Flame ends the 80-second Moon challenge before the ignition animation finishes. */
-    GAMEBIT_WC_EarthWalkerTalked = 0x7FB,                /* Raised the first time the player activates the Walled City EarthWalker; Rena has it as wallcity HitAnimator 0x4B707's target */
-    GAMEBIT_WC_FoundKing = 0x7FC,                        /* table 2; hint 363 */
+    GAMEBIT_WC_KingIntroTriggered = 0x7FB,               /* Talking to the King triggers WCSeqObject 0x41928, sequence 0. */
+    GAMEBIT_WC_FoundKing = 0x7FC,                        /* WCSeqObject 0x41928 latches this when the King intro starts. Hint 363. */
     GAMEBIT_WC_MoonBeaconCheckpoint = 0x802,             /* WCLevelCont sets this when saving after the Moon beacon sequence. WCSlabDoor checks both checkpoints. */
     GAMEBIT_MMP_SeqBit1A0803 = 0x803,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit1A; table 0 */
     GAMEBIT_MMP_SeqBit180804 = 0x804,                    /* Named from map data alone - nothing in the code or in any name list mentions it: moonpass/MMP_seqobje objId= param=bit18; table 2 */
@@ -2003,7 +2000,7 @@ enum GameBitId {
     GAMEBIT_WC_RedEyeDeadC33 = 0xC33,                    /* Rena's U0 dataset; table 2 */
     GAMEBIT_WC_RedEyeDeadC34 = 0xC34,                    /* Rena's U0 dataset; table 2 */
     GAMEBIT_WC_RedEyeDeadC35 = 0xC35,                    /* Rena's U0 dataset; table 2 */
-    GAMEBIT_WC_EarthWalkerTopic0C36 = 0xC36,             /* One rung of the Walled City EarthWalker's topic chain, picked when the rung above it is clear; Rena has it as wallcity HitAnimator 0x49935's target */
+    GAMEBIT_WC_RedEyeSpiritDoorUnlocked = 0xC36,         /* SpiritDoorL 0x49930 opens after all four RedEye spirits are gone. */
     GAMEBIT_WC_FinalSequenceReward = 0xC37,              /* Walled City - set when the final sequence completes; Rena records it as the target of wallcity's HitAnimator */
     GAMEBIT_LV_ChallengeGate1Baby0Delivered = 0xC38,     /* LightFoot challenge gate 1 (ident 0x46A51) - first of the three baby-LightFoot 'delivered' flags it requires; the trio gated by GAMEBIT_LV_ChallengeGate1BabiesActive carries these (pairing is by elimination, gate 1's trio has no inline triple check) */
     GAMEBIT_LV_ChallengeGate1Baby1Delivered = 0xC39,     /* LightFoot challenge gate 1 - second baby-LightFoot delivered flag */
@@ -2080,8 +2077,8 @@ enum GameBitId {
     GAMEBIT_LINKE_OnExplode0C8C = 0xC8C,                 /* Named from map data alone - nothing in the code or in any name list mentions it: linke/LINKE_Explo objId= param=onExplode; table 2 */
     GAMEBIT_ITEM_PDA_Got = 0xC8D,                        /* table 2; Set when landing at TTH. Backs the collectable item C-menu entry the game labels "PDA On/Off" (its owned bit) */
     GAMEBIT_LINKI_Open0C8E = 0xC8E,                      /* Named from map data alone - nothing in the code or in any name list mentions it: linki/SC_settelme objId= param=open; table 2 */
-    GAMEBIT_WC_SeqBit1A0C8F = 0xC8F,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/WCSeqObject objId= param=bit1A; table 2 */
-    GAMEBIT_WC_EarthWalkerTopic0C90 = 0xC90,             /* The rung above GAMEBIT_WC_EarthWalkerTopic0C36 in the Walled City EarthWalker's topic chain */
+    GAMEBIT_WC_PostBossSequenceTriggered = 0xC8F,        /* Triggers WCSeqObject 0x4929C, sequence 2 with Fox, Tricky and the King. */
+    GAMEBIT_WC_PostBossSequenceStarted = 0xC90,          /* WCSeqObject 0x4929C latches this when the post-boss sequence starts. */
     GAMEBIT_GPSH_TestKnowledgeCompleted = 0xC91,         /* set when the Test of Knowledge succeeds; GPSH free keeps the shrine music lock active until this bit is set */
     GAMEBIT_Tricky_SaidGoodBye = 0xC92,                  /* table 2; hint 418 */
     GAMEBIT_SHBOT_HitAnimTarget0C93 = 0xC93,             /* Named from map data alone - nothing in the code or in any name list mentions it: hollow2/HitAnimator objId= param=target; hollow2/HitAnimator objId= param=target; hollow2/SH_BottomSe objId= param=needBit; table 2 */
@@ -2258,7 +2255,7 @@ enum GameBitId {
     GAMEBIT_WC_XYZAnimatorCompletion0D7F = 0xD7F,        /* Read out of the retail placement data: wallcity/XYZAnimator completionGameBit x1; 1 placement. Nothing in the code names it and no objref lists it - the object def and the Placement field are all the evidence there is */
     GAMEBIT_WC_BurnableVinBurnedBit0D80 = 0xD80,         /* Read out of the retail placement data through FlammableVinePlacement.burnedBit: wallcity/BurnableVin x1; 1 placement. The struct is bound by the declared type of the variable the DLL reads the bit from, not guessed from what the DLL mentions */
     GAMEBIT_WC_SeqUsed0D81 = 0xD81,                      /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/CAMERAnewse objId= param=usedBit; table 2 */
-    GAMEBIT_WC_SeqUsed0D82 = 0xD82,                      /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/CAMERAnewse objId= param=usedBit; table 2 */
+    GAMEBIT_WC_RedEyeSpiritDoorCameraUsed = 0xD82,       /* CAMERAnewse 0x4B732 watches the RedEye spirit door unlock. */
     GAMEBIT_NW_GotPastBribeClaw = 0xD83,                 /* table 2; hint 266 */
     GAMEBIT_WC_Activate0D84 = 0xD84,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/TrigPln objId= param=activate; table 1 */
     GAMEBIT_WC_Activate0D85 = 0xD85,                     /* Named from map data alone - nothing in the code or in any name list mentions it: wallcity/TrigPln objId= param=activate; table 1 */

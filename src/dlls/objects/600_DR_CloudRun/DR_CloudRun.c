@@ -609,16 +609,16 @@ int DR_CloudRunner_stateHandler04(GameObject* obj, CloudRunnerState* baddie) {
     CloudRunnerState* inner = obj->extra;
     baddie->baddie.flags0 |= 0x1204000;
     baddie->baddie.physicsActive = 0;
+
     if (baddie->baddie.moveJustStartedA != 0) {
-        f32 fz = 0.0f;
         CloudRunnerState* inner2;
         DRCloudRunnerPlacement* placement;
-        baddie->baddie.animSpeedC = fz;
-        baddie->baddie.animSpeedB = fz;
-        baddie->baddie.animSpeedA = fz;
-        obj->anim.velocityX = fz;
-        obj->anim.velocityY = fz;
-        obj->anim.velocityZ = fz;
+        baddie->baddie.animSpeedC = 0.0f;
+        baddie->baddie.animSpeedB = 0.0f;
+        baddie->baddie.animSpeedA = 0.0f;
+        obj->anim.velocityX = 0.0f;
+        obj->anim.velocityY = 0.0f;
+        obj->anim.velocityZ = 0.0f;
         inner2 = obj->extra;
         placement = (DRCloudRunnerPlacement*)obj->anim.placementData;
         inner2->flagsBC0.b02 = 1;
@@ -630,15 +630,13 @@ int DR_CloudRunner_stateHandler04(GameObject* obj, CloudRunnerState* baddie) {
         ObjAnim_SetCurrentMove(obj, 1, 0.0f, 0);
         inner->flagsBC0.b01 = 1;
     }
-    {
-        f32 fz = 0.0f;
-        baddie->baddie.animSpeedC = fz;
-        baddie->baddie.animSpeedB = fz;
-        baddie->baddie.animSpeedA = fz;
-        obj->anim.velocityX = fz;
-        obj->anim.velocityY = fz;
-        obj->anim.velocityZ = fz;
-    }
+
+    baddie->baddie.animSpeedC = 0.0f;
+    baddie->baddie.animSpeedB = 0.0f;
+    baddie->baddie.animSpeedA = 0.0f;
+    obj->anim.velocityX = 0.0f;
+    obj->anim.velocityY = 0.0f;
+    obj->anim.velocityZ = 0.0f;
     obj->anim.localPosX = inner->curveWalker.posX;
     obj->anim.localPosY = inner->curveWalker.posY;
     obj->anim.localPosZ = inner->curveWalker.posZ;
@@ -698,21 +696,19 @@ int DR_CloudRunner_stateHandler03(GameObject* obj, CloudRunnerState* baddie) {
         break;
     case 0x20c:
         if (baddie->baddie.moveDone != 0) {
-            inner->moveLib.modeBits &= ~2;
+            inner->moveLib.modeBits &= ~MOVELIB_STOP_WHEN_ALIGNED;
             return 3;
         }
         break;
     default: {
-        f32 fz;
         ObjAnim_SetCurrentMove(obj, 0x203, 0.0f, 0);
-        inner->moveLib.modeBits |= 2;
-        fz = 0.0f;
-        baddie->baddie.animSpeedC = fz;
-        baddie->baddie.animSpeedB = fz;
-        baddie->baddie.animSpeedA = fz;
-        obj->anim.velocityX = fz;
-        obj->anim.velocityY = fz;
-        obj->anim.velocityZ = fz;
+        inner->moveLib.modeBits |= MOVELIB_STOP_WHEN_ALIGNED;
+        baddie->baddie.animSpeedC = 0.0f;
+        baddie->baddie.animSpeedB = 0.0f;
+        baddie->baddie.animSpeedA = 0.0f;
+        obj->anim.velocityX = 0.0f;
+        obj->anim.velocityY = 0.0f;
+        obj->anim.velocityZ = 0.0f;
         baddie->baddie.moveSpeed = 0.01f;
         break;
     }

@@ -495,7 +495,7 @@ int hightop_handleMotionEvent(GameObject* obj, u8 event) {
         mainSetBits(GAMEBIT_DR_HighTopRideOver, 1);
         obj->anim.modelInstance->runtimeSourceHitMask |= 1;
         runtime->flagsC40 &= ~0x140;
-        runtime->lookController.modeBits &= ~2;
+        runtime->lookController.modeBits &= ~MOVELIB_STOP_WHEN_ALIGNED;
         (*gPlayerInterface)->setState(obj, &runtime->baddie, 7);
         break;
 #endif
@@ -952,7 +952,7 @@ void HighTop_update(GameObject* obj) {
         if (ev != 0) {
             if (ev == -1) {
                 runtime->flagsC40 &= ~0x140;
-                runtime->lookController.modeBits &= ~2;
+                runtime->lookController.modeBits &= ~MOVELIB_STOP_WHEN_ALIGNED;
             } else {
                 hightop_handleMotionEvent(self, ev);
             }
@@ -1031,7 +1031,7 @@ void HighTop_init(GameObject* obj, HighTopPlacement* placement) {
     dll_2E_initState(obj, &runtime->lookController, -4551, 23665, 6);
     dll_2E_setReattackDelay(&runtime->lookController, 300, 120);
     dll_2E_setMoveTables(&runtime->lookController, &local2, &local1, 6);
-    runtime->lookController.modeBits |= 2;
+    runtime->lookController.modeBits |= MOVELIB_STOP_WHEN_ALIGNED;
     runtime->lookController.modeBits |= 8;
     runtime->airMeterRemaining = placement->airMeterParam;
     runtime->lookController.modeBits |= 1;

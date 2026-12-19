@@ -489,6 +489,7 @@
 #include "main/dll/dll_0273_firepipe.h"
 #include "main/dll/dll_0282_barrelgener.h"
 #include "dlls/objects/643_DR_BarrelGr.h"
+#include "dlls/objects/650.h"
 #include "dlls/objects/652_WCBouncyCra.h"
 #include "dlls/objects/653_WCLevelCont.h"
 #include "dlls/objects/655_WCPressureS.h"
@@ -590,7 +591,6 @@ extern ResourceDescriptor gDrCageControlObjDescriptor, gDrCageWithObjDescriptor,
 extern ResourceDescriptor gDrEnergyDiscObjDescriptor, gDrGeneratorObjDescriptor, gDrLightBeaObjDescriptor,
     gDrMusicContObjDescriptor, gDrShackleObjDescriptor, gDrakorDThornBushObjDescriptor, gDrakorEnergyObjDescriptor;
 extern ResourceDescriptor gDrakorMissileObjDescriptor;
-extern ResourceDescriptor gEarthWalkerObjDescriptor;
 extern ResourceDescriptor gFireFlyObjDescriptor;
 extern ResourceDescriptor gKtLazerlightObjDescriptor, gKtLazerwallObjDescriptor, gKtRexFloorSwitchObjDescriptor,
     gKtRexLevelObjDescriptor, gKytesMumObjDescriptor;
@@ -1791,7 +1791,7 @@ ResourceDescriptor* gResourceDescriptors[] = {
     (ResourceDescriptor*)&gSPScarabObjDescriptor,
     &gSPDrapeObjDescriptor,
     &gSPitembeamObjDescriptor,
-    &gEarthWalkerObjDescriptor,
+    (ResourceDescriptor*)&gEarthWalkerObjDescriptor,
     &gDll28BObjDescriptor,
     (ResourceDescriptor*)&gWCBouncyCraObjDescriptor,
     (ResourceDescriptor*)&gWCLevelContObjDescriptor,
