@@ -117,7 +117,7 @@ void androsshand_handleDamage(GameObject* obj, AndrossHandState* state) {
     }
     {
         ObjTextureRuntimeSlot* texture = objFindTexture(obj, 0, 0);
-        texture->textureId = state->damageTextureState << 8;
+        texture->frameFixed = state->damageTextureState << 8;
     }
 }
 

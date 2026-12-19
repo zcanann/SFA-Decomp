@@ -1,7 +1,8 @@
-#ifndef MAIN_DLL_WC_DLL_028C_WCBOUNCYCRA_H
-#define MAIN_DLL_WC_DLL_028C_WCBOUNCYCRA_H
+#ifndef DLLS_OBJECTS_652_WCBOUNCYCRA_H_
+#define DLLS_OBJECTS_652_WCBOUNCYCRA_H_
 
-#include "game/objects/object.h"
+#include "dlls/object_descriptor.h"
+#include "game/objects/object_fwd.h"
 #include "game/objects/object_setup.h"
 
 typedef struct WCBouncyCrateState {
@@ -13,9 +14,12 @@ typedef struct WCBouncyCrateState {
 } WCBouncyCrateState;
 
 STATIC_ASSERT(sizeof(WCBouncyCrateState) == 0x0C);
+STATIC_ASSERT(offsetof(WCBouncyCrateState, homeY) == 0x00);
 STATIC_ASSERT(offsetof(WCBouncyCrateState, cooldown) == 0x08);
 STATIC_ASSERT(offsetof(WCBouncyCrateState, flags) == 0x0A);
 STATIC_ASSERT(offsetof(WCBouncyCrateState, bounceCount) == 0x0B);
+
+extern ObjectDescriptor gWCBouncyCraObjDescriptor;
 
 int WCBouncyCra_getExtraSize(void);
 int WCBouncyCra_getObjectTypeId(void);
@@ -27,4 +31,4 @@ void WCBouncyCra_init(GameObject* obj, ObjPlacement* setup);
 void WCBouncyCra_release(void);
 void WCBouncyCra_initialise(void);
 
-#endif
+#endif /* DLLS_OBJECTS_652_WCBOUNCYCRA_H_ */

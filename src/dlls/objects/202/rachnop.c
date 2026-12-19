@@ -427,7 +427,8 @@ void rachnopUpdateIdle(GameObject* obj, void* state) {
     if (enemyState->userData1 == 0) {
         rachnopFindWallPlane(obj, state);
     } else {
-        if ((enemyState->trackedObj->anim.classId == 1) && playerIsClimbingWall(enemyState->trackedObj) != 0) {
+        if ((enemyState->trackedObj->anim.classId == OBJECT_CLASS_PLAYER) &&
+            playerIsClimbingWall(enemyState->trackedObj) != 0) {
             enemyState->flags2E4 &= ~0x10000;
         }
         if ((enemyState->controlFlags & BADDIE_CONTROL_SEQUENCE_DRIVEN) != 0) {
@@ -443,7 +444,8 @@ void rachnopUpdateApproach(GameObject* obj, void* state) {
 
     if (enemyState->userData1 == 0) {
         rachnopFindWallPlane(obj, state);
-    } else if ((enemyState->trackedObj->anim.classId == 1) && playerIsClimbingWall(enemyState->trackedObj) != 0) {
+    } else if ((enemyState->trackedObj->anim.classId == OBJECT_CLASS_PLAYER) &&
+               playerIsClimbingWall(enemyState->trackedObj) != 0) {
         fireflyLanternSteerTowardTarget((short*)obj, state, 0x19, 0.5f);
         if ((enemyState->controlFlags & BADDIE_CONTROL_SEQUENCE_DRIVEN) != 0) {
             Baddie_SetMove(obj, state, 0, (0.5f), 0, 0);
@@ -463,7 +465,8 @@ void rachnopUpdateAttack(GameObject* obj, void* state) {
 
     if (enemyState->userData1 == 0) {
         rachnopFindWallPlane(obj, state);
-    } else if ((enemyState->trackedObj->anim.classId == 1) && playerIsClimbingWall(enemyState->trackedObj) != 0) {
+    } else if ((enemyState->trackedObj->anim.classId == OBJECT_CLASS_PLAYER) &&
+               playerIsClimbingWall(enemyState->trackedObj) != 0) {
         ObjHits_SetHitVolumeSlot(&obj->anim, DUSTER_HIT_VOLUME_SLOT, 1, 0);
         move = obj->anim.currentMove;
         if (move == 3) {

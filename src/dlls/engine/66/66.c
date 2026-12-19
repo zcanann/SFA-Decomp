@@ -86,7 +86,7 @@ u8 camcontrol_traceFromTarget(float* fromPos, GameObject* target, float* outPos,
     float targetPos[3];
     TrackHitResults traceRec;
 
-    if (target->anim.classId == 1) {
+    if (target->anim.classId == OBJECT_CLASS_PLAYER) {
         cameraGetPrevPos2(target, &targetPos[0], &targetPos[1], &targetPos[2]);
     } else {
         targetPos[0] = target->anim.worldPosX;
@@ -121,7 +121,7 @@ u8 camcontrol_getTargetPosition(CameraObject* camera, ObjAnimComponent* targetAn
     pos[0] = cosv * d2 + targetAnim->worldPosX;
     pos[1] = gCameraModeNormalState->lowerHeightOffset + (targetAnim->worldPosY + gCameraModeNormalState->targetHeight);
     pos[2] = sinv * d2 + targetAnim->worldPosZ;
-    if (targetAnim->classId == 1) {
+    if (targetAnim->classId == OBJECT_CLASS_PLAYER) {
         cameraGetPrevPos2((GameObject*)targetAnim, &prev[0], &prev[1], &prev[2]);
     } else {
         prev[0] = targetAnim->worldPosX;
@@ -157,14 +157,14 @@ void CameraModeNormal_updateTargetAction(CameraObject* camera, GameObject* targe
         buttons = getButtonsJustPressed(0);
         if (((camera->currentTarget != NULL) &&
              (((classId = ((GameObject*)camera->currentTarget)->anim.classId) == 0x1c) || (classId == 0x2a)) &&
-             (target->anim.classId == 1) && ((cond = playerIsStaffActionPending(target)) != 0) &&
+             (target->anim.classId == OBJECT_CLASS_PLAYER) && ((cond = playerIsStaffActionPending(target)) != 0) &&
              ((cond = playerCanEnterStaffCombatCamera(target)) != 0)) ||
             ((camera->targetFlags & CAMCONTROL_CAMERA_TARGET_FLAG_FORCE_COMBAT) != 0)) {
             Camera_setBlendCurveMode(1);
             (*gCameraInterface)
                 ->setMode(CAMERA_MODE_COMBAT_RESOURCE_ID, 1, 0, sizeof(camera->currentTarget), &camera->currentTarget,
                           0x3c, 0xff);
-        } else if ((((buttons & PAD_TRIGGER_Z) != 0) && (target->anim.classId == 1)) &&
+        } else if ((((buttons & PAD_TRIGGER_Z) != 0) && (target->anim.classId == OBJECT_CLASS_PLAYER)) &&
                    (cond = playerIsInNormalControl(target), cond != 0)) {
             viewfinderSettings.radius = gCameraModeNormalState->minDistance;
             viewfinderSettings.yOffset = gCameraModeNormalState->lowerHeightOffset;
@@ -235,7 +235,7 @@ int CameraModeNormal_chooseWallAvoidanceDirection(CameraObject* cam, f32* outA, 
     negativePath[0] = positivePath[0];
     negativePath[1] = positivePath[1];
     negativePath[2] = positivePath[2];
-    if (initialTarget->anim.classId == 1) {
+    if (initialTarget->anim.classId == OBJECT_CLASS_PLAYER) {
         cameraGetPrevPos2(initialTarget, &prev[0], &prev[1], &prev[2]);
     } else {
         prev[0] = initialTarget->anim.worldPosX;
@@ -401,7 +401,7 @@ void CameraModeNormal_updateWallAvoidance(CameraObject* camera, GameObject* targ
                                    &camera->anim.worldPosX, &camera->anim.worldPosY, &camera->anim.worldPosZ,
                                    camera->anim.parent);
     gCamcontrolTraceBboxBlocked = 0;
-    if (target->anim.classId == 1) {
+    if (target->anim.classId == OBJECT_CLASS_PLAYER) {
         cameraGetPrevPos2(target, &prev[0], &prev[1], &prev[2]);
     } else {
         prev[0] = target->anim.worldPosX;
@@ -670,7 +670,7 @@ void CameraModeNormal_updateSlide(CameraObject* camera, GameObject* target, f32 
         gCameraModeNormalState->upperHeightOffset + (target->anim.worldPosY + gCameraModeNormalState->targetHeight);
     lowerY =
         gCameraModeNormalState->lowerHeightOffset + (target->anim.worldPosY + gCameraModeNormalState->targetHeight);
-    if (target->anim.classId == 1) {
+    if (target->anim.classId == OBJECT_CLASS_PLAYER) {
         state = (PlayerState*)target->extra;
         angle = getAngle((f64)relX, relZ);
         rot.angles[0] = (s16)(0x8000 - angle);
@@ -703,7 +703,7 @@ void CameraModeNormal_updateSlide(CameraObject* camera, GameObject* target, f32 
     if (minDistSpan < 30.0f) {
         minDistSpan = 30.0f;
     }
-    if (target->anim.classId == 1) {
+    if (target->anim.classId == OBJECT_CLASS_PLAYER) {
         if (playerGetProbeHitDist((GameObject*)(target)) <= 30.0f) {
             step = 0.8f * gCameraModeNormalState->maxDistance - gCameraModeNormalState->lowerHeightOffset;
             step *= 0.05f;
@@ -1007,7 +1007,7 @@ void CameraModeNormal_update(CameraObject* camera) {
     if (target == NULL) {
         return;
     }
-    if (target->anim.classId == 1) {
+    if (target->anim.classId == OBJECT_CLASS_PLAYER) {
         playerGetTimeScale(target, &targetTimeScale);
         gCameraModeNormalScaledTimeDelta = timeDelta * targetTimeScale;
         val = EmissionController_IsLingering(target);
@@ -1083,7 +1083,7 @@ void CameraModeNormal_update(CameraObject* camera) {
             gCameraModeNormalState->wallAvoidanceTimer = 0;
         }
         if (gCameraModeNormalState->wallAvoidanceTimer > 10) {
-            if (target->anim.classId == 1) {
+            if (target->anim.classId == OBJECT_CLASS_PLAYER) {
                 cameraGetPrevPos2(target, &wallOrigin[0], &wallOrigin[1], &wallOrigin[2]);
             } else {
                 wallOrigin[0] = target->anim.worldPosX;
@@ -1105,7 +1105,7 @@ void CameraModeNormal_update(CameraObject* camera) {
             gCameraModeNormalState->collisionProbeTimer = 0;
         }
         if (gCameraModeNormalState->collisionProbeTimer > 5) {
-            if (target->anim.classId == 1) {
+            if (target->anim.classId == OBJECT_CLASS_PLAYER) {
                 cameraGetPrevPos2(target, &probeOrigin[0], &probeOrigin[1], &probeOrigin[2]);
             } else {
                 probeOrigin[0] = target->anim.worldPosX;

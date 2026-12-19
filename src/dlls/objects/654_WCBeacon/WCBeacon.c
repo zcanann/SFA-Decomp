@@ -1,179 +1,139 @@
 /*
- * WCBeacon (DLL 654) - a Tricky-activated beacon puzzle prop in the
- * Walled City (WC).
- *
- * The beacon advances through WCBEACON_PHASE_*:
- *  - IDLE: waits until its armBit game bit is set, then runs the arm
- *    trigger sequence and moves to WAITING_FOR_TRICKY.
- *  - WAITING_FOR_TRICKY: blocks the player and waits for Tricky (the
- *    companion) to take ownership and accept the prompt; the A-button
- *    callback marks acceptedInteraction and sets solvedBit. If the arm
- *    bit clears or Tricky leaves, it runs the release sequence and falls
- *    back to IDLE. Once accepted it plays the lift sfx and goes ACTIVATING.
- *  - ACTIVATING: counts the timer up by timeDelta, then goes ACTIVE.
- *  - ACTIVE: emits the active particle fx and fires the final trigger
- *    sequence once.
+ * WCBeacon (DLL 654). The Sun pad gives Fox 60 seconds to reach its
+ * beacon and the Moon pad gives him 80. Tricky's Flame command stops
+ * the countdown before the beacon finishes igniting.
  */
-#include "main/dll/partfx_interface.h"
+#include "dlls/objects/654_WCBeacon.h"
+
 #include "dlls/objects/196_Tricky.h"
-#include "sys/objects/lifecycle.h"
-#include "main/dll/WC/WCbeacon.h"
+#include "game/objects/object.h"
+#include "main/audio/sfx_play_api.h"
+#include "main/audio/sfx_trigger_ids.h"
+#include "main/dll/partfx_interface.h"
 #include "main/frame_timing.h"
+#include "main/game_timer_control_api.h"
 #include "main/gamebits.h"
 #include "main/mapEventTypes.h"
-#include "main/objseq.h"
-#include "main/audio/sfx_trigger_ids.h"
 #include "main/object_render.h"
-#include "main/audio/sfx_play_api.h"
-#include "main/game_timer_control_api.h"
+#include "main/objseq.h"
+#include "sys/objects/lifecycle.h"
 
-#define WCBEACON_RENDER_TYPE_BASE  0x400
-#define WCBEACON_RENDER_TYPE_SHIFT 0xb
+enum WCBeaconPhase {
+    WCBEACON_PHASE_IDLE = 0,
+    WCBEACON_PHASE_WAITING_FOR_FLAME = 1,
+    WCBEACON_PHASE_IGNITING = 2,
+    WCBEACON_PHASE_LIT = 3,
+};
 
-#define WCBEACON_PHASE_IDLE               0
-#define WCBEACON_PHASE_WAITING_FOR_TRICKY 1
-#define WCBEACON_PHASE_ACTIVATING         2
-#define WCBEACON_PHASE_ACTIVE             3
+enum WCBeaconSequence {
+    WCBEACON_SEQ_ARM = 0,
+    WCBEACON_SEQ_RELEASE = 1,
+};
 
-#define WCBEACON_PARTFX_ACTIVE        0x73a
-#define WCBEACON_PARTFX_KIND          2
-#define WCBEACON_TRIGGER_ARM_SLOT     0
-#define WCBEACON_TRIGGER_RELEASE_SLOT 1
-#define WCBEACON_TRIGGER_ACCEPT_ARG   1
-#define WCBEACON_TRIGGER_NO_ARG       -1
-#define WCBEACON_FINAL_TRIGGER_ID     105
-
-int wcbeacon_aButtonCallback(GameObject* obj)
-{
+int wcbeacon_flameTargetCallback(GameObject* obj, int unusedAmount) {
     WCBeaconState* state = obj->extra;
     WCBeaconSetup* setup = (WCBeaconSetup*)obj->anim.placementData;
 
-    if (isGameTimerDisabled() == 0)
-    {
-        state->acceptedInteraction = 1;
-        mainSetBits(setup->solvedBit, 1);
+    if (isGameTimerDisabled() == 0) {
+        state->flameReceived = 1;
+        mainSetBits(setup->puzzleSolvedBit, 1);
     }
+
     return 1;
 }
 
-int wcbeacon_getExtraSize(void)
-{
+int wcbeacon_getExtraSize(void) {
     return sizeof(WCBeaconState);
 }
 
-int wcbeacon_getObjectTypeId(GameObject* obj)
-{
-    int modelIndex = ((WCBeaconSetup*)obj->anim.placementData)->modelIndex;
-    int modelCount = obj->anim.modelInstance->modelCount;
+int wcbeacon_getObjectTypeId(GameObject* obj) {
+    WCBeaconSetup* setup = (WCBeaconSetup*)obj->anim.placementData;
+    int modelIndex = setup->modelIndex;
 
-    if (modelIndex >= modelCount)
-    {
+    if (modelIndex >= obj->anim.modelInstance->modelCount) {
         modelIndex = 0;
     }
-    return (modelIndex << WCBEACON_RENDER_TYPE_SHIFT) | WCBEACON_RENDER_TYPE_BASE;
+
+    return (modelIndex << 11) | 0x0400;
 }
 
-void wcbeacon_render(GameObject* obj, int p2, int p3, int p4, int p5, s8 visible)
-{
-    if (visible != 0)
-    {
-        objRenderModelAndHitVolumes(obj, p2, p3, p4, p5, WCBEACON_RENDER_SCALE);
+void wcbeacon_render(GameObject* obj, int p2, int p3, int p4, int p5, s8 visible) {
+    if (visible == 0) {
+        return;
     }
+
+    objRenderModelAndHitVolumes(obj, p2, p3, p4, p5, 1.0f);
 }
 
-void wcbeacon_update(GameObject* obj)
-{
+void wcbeacon_update(GameObject* obj) {
     WCBeaconSetup* setup = (WCBeaconSetup*)obj->anim.placementData;
     WCBeaconState* state = obj->extra;
-    u32 phase;
 
     obj->anim.resetHitboxFlags |= INTERACT_FLAG_DISABLED;
-    phase = state->phase;
-    if (phase == WCBEACON_PHASE_WAITING_FOR_TRICKY)
-    {
+    if (state->phase == WCBEACON_PHASE_WAITING_FOR_FLAME) {
         GameObject* tricky = getTrickyObject();
-        if (mainGetBit(setup->armBit) == 0)
-        {
+
+        if (mainGetBit(setup->puzzleActiveBit) == 0) {
             GameObject* stayPoint = trickyGetStayPoint(tricky);
-            if (stayPoint != obj || Tricky_requestRecallAndCheckBusy(tricky) != 0)
-            {
-                (*gObjectTriggerInterface)
-                    ->runSequence(WCBEACON_TRIGGER_RELEASE_SLOT, obj, WCBEACON_TRIGGER_NO_ARG);
+            if (stayPoint != obj || Tricky_requestRecallAndCheckBusy(tricky) != 0) {
+                (*gObjectTriggerInterface)->runSequence(WCBEACON_SEQ_RELEASE, obj, -1);
                 state->phase = WCBEACON_PHASE_IDLE;
             }
-        }
-        else
-        {
+        } else {
             obj->anim.resetHitboxFlags &= ~INTERACT_FLAG_DISABLED;
-            if (tricky != NULL && (obj->anim.resetHitboxFlags & INTERACT_FLAG_IN_RANGE))
-            {
-                TRICKY_INTERFACE(tricky)->sideCommandEnable(
-                    tricky, obj, TRICKY_COMMAND_KIND_PRIORITY, TRICKY_COMMAND_TYPE_FLAME);
+            if (tricky != NULL && (obj->anim.resetHitboxFlags & INTERACT_FLAG_IN_RANGE)) {
+                TRICKY_INTERFACE(tricky)->sideCommandEnable(tricky, obj, TRICKY_COMMAND_KIND_PRIORITY,
+                                                            TRICKY_COMMAND_TYPE_FLAME);
             }
         }
-        if (state->acceptedInteraction != 0)
-        {
+
+        if (state->flameReceived != 0) {
             Sfx_PlayFromObject(obj, SFXTRIG_en_trpopn_c_9f);
             Sfx_PlayFromObject(obj, SFXTRIG_forcecryslp11);
-            state->phase = WCBEACON_PHASE_ACTIVATING;
-            state->timer = WCBEACON_TIMER_INITIAL;
+            state->phase = WCBEACON_PHASE_IGNITING;
+            state->ignitionTimer = 0.0f;
+        }
+    } else if (state->phase == WCBEACON_PHASE_IDLE) {
+        if (mainGetBit(setup->puzzleActiveBit) != 0) {
+            (*gObjectTriggerInterface)->runSequence(WCBEACON_SEQ_ARM, obj, -1);
+            state->phase = WCBEACON_PHASE_WAITING_FOR_FLAME;
+        }
+    } else if (state->phase == WCBEACON_PHASE_IGNITING) {
+        f32 elapsed = state->ignitionTimer + timeDelta;
+        state->ignitionTimer = elapsed;
+        if (elapsed >= 90.0f) {
+            state->phase = WCBEACON_PHASE_LIT;
+        }
+    } else if (state->phase == WCBEACON_PHASE_LIT) {
+        if (obj->objectFlags & OBJECT_OBJFLAG_RENDERED) {
+            (*gPartfxInterface)->spawnEffect(obj, 0x73A, NULL, PARTFXFLAG_2, -1, NULL);
+        }
+
+        /* Only a beacon that starts lit takes this path on its first update. */
+        if (obj->userData1 == 0) {
+            (*gObjectTriggerInterface)->preempt(obj, 105);
+            (*gObjectTriggerInterface)->runSequence(WCBEACON_SEQ_ARM, obj, 1);
         }
     }
-    else if (phase == WCBEACON_PHASE_IDLE)
-    {
-        if (mainGetBit(setup->armBit) != 0)
-        {
-            (*gObjectTriggerInterface)->runSequence(WCBEACON_TRIGGER_ARM_SLOT, obj, WCBEACON_TRIGGER_NO_ARG);
-            state->phase = WCBEACON_PHASE_WAITING_FOR_TRICKY;
-        }
-    }
-    else if (phase == WCBEACON_PHASE_ACTIVATING)
-    {
-        f32 v = state->timer + timeDelta;
-        state->timer = v;
-        if (v >= WCBEACON_ACTIVATION_DURATION)
-        {
-            state->phase = WCBEACON_PHASE_ACTIVE;
-        }
-    }
-    else if (phase == WCBEACON_PHASE_ACTIVE)
-    {
-        if (obj->objectFlags & OBJECT_OBJFLAG_RENDERED)
-        {
-            (*gPartfxInterface)
-                ->spawnEffect(obj, WCBEACON_PARTFX_ACTIVE, NULL, WCBEACON_PARTFX_KIND, WCBEACON_TRIGGER_NO_ARG, NULL);
-        }
-        if (obj->userData1 == 0)
-        {
-            (*gObjectTriggerInterface)->preempt((int)obj, WCBEACON_FINAL_TRIGGER_ID);
-            (*gObjectTriggerInterface)->runSequence(WCBEACON_TRIGGER_ARM_SLOT, obj, WCBEACON_TRIGGER_ACCEPT_ARG);
-        }
-    }
+
     obj->userData1 = 1;
 }
 
-void wcbeacon_init(GameObject* obj, WCBeaconSetup* setup)
-{
+void wcbeacon_init(GameObject* obj, WCBeaconSetup* setup) {
     WCBeaconState* state = obj->extra;
-    s16 objType;
 
     (*gMapEventInterface)->getMapAct(obj->anim.mapEventSlot);
-    objType = (s16)(setup->type << 8);
-    obj->anim.rotX = objType;
+    obj->anim.rotX = setup->rotXByte << 8;
     obj->anim.bankIndex = setup->modelIndex;
-    if (obj->anim.bankIndex >= obj->anim.modelInstance->modelCount)
-    {
+    if (obj->anim.bankIndex >= obj->anim.modelInstance->modelCount) {
         obj->anim.bankIndex = 0;
     }
-    if (mainGetBit(setup->armBit) != 0)
-    {
-        if (mainGetBit(setup->solvedBit) != 0)
-        {
-            state->phase = WCBEACON_PHASE_ACTIVE;
-        }
-        else
-        {
-            state->phase = WCBEACON_PHASE_WAITING_FOR_TRICKY;
+
+    if (mainGetBit(setup->puzzleActiveBit) != 0) {
+        if (mainGetBit(setup->puzzleSolvedBit) != 0) {
+            state->phase = WCBEACON_PHASE_LIT;
+        } else {
+            state->phase = WCBEACON_PHASE_WAITING_FOR_FLAME;
         }
     }
 }
@@ -192,5 +152,5 @@ ObjectDescriptor gWCBeaconObjDescriptor = {
     (ObjectDescriptorCallback)wcbeacon_render,
     0,
     (ObjectDescriptorCallback)wcbeacon_getObjectTypeId,
-    (ObjectDescriptorExtraSizeCallback)wcbeacon_getExtraSize,
+    wcbeacon_getExtraSize,
 };

@@ -5,6 +5,9 @@
  * either apply their pickup immediately or ask the player object to confirm
  * it. Idle items spin or emit particles; launched items use path-controlled
  * bounce motion until they settle.
+ *
+ * In CloudRunner Fortress each CFPowerCrys pickup shares its hide bit with
+ * the chest's opened bit. A nearby TrigBits grants the inventory item.
  */
 #include "dlls/objects/237.h"
 #include "MSL_C/PPCEABI/bare/H/math_api.h"

@@ -118,7 +118,7 @@ void DR_Creator_update(GameObject* obj)
             if (mainGetBit(state->spawnGameBit) != 0)
             {
                 (*gObjectTriggerInterface)->runSequence(
-                    (placement->behaviorMode == DRCREATOR_BEHAVIOR_SEQUENCE_0) ? 0 : 4, (void*)obj, -1);
+                    (placement->behaviorMode == DRCREATOR_BEHAVIOR_SEQUENCE_0) ? 0 : 4, obj, -1);
             }
             break;
         case DRCREATOR_BEHAVIOR_TIMED_PROJECTILES:

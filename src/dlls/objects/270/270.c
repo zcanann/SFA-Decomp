@@ -86,9 +86,9 @@ void DeathSeq_update(GameObject* obj) {
         ObjAnim_AdvanceCurrentMove(obj, DEATH_SEQ_ANIMATION_STEP, timeDelta, NULL);
         if (obj->anim.currentMoveProgress > DEATH_SEQ_TEXTURE_SWAP_PROGRESS) {
             texture = objFindTexture(obj, DEATH_SEQ_TEXTURE_SLOT_A, 0);
-            texture->textureId = DEATH_SEQ_TEXTURE_ID_HIDDEN;
+            texture->frameFixed = DEATH_SEQ_TEXTURE_ID_HIDDEN;
             texture = objFindTexture(obj, DEATH_SEQ_TEXTURE_SLOT_B, 0);
-            texture->textureId = DEATH_SEQ_TEXTURE_ID_HIDDEN;
+            texture->frameFixed = DEATH_SEQ_TEXTURE_ID_HIDDEN;
         }
         if (obj->anim.currentMoveProgress >= DEATH_SEQ_ANIMATION_END_PROGRESS) {
             if (!state->flags.transitionStarted) {
@@ -115,9 +115,9 @@ void DeathSeq_update(GameObject* obj) {
         }
         if (obj->anim.currentMoveProgress > DEATH_SEQ_TEXTURE_SWAP_PROGRESS) {
             texture = objFindTexture(obj, DEATH_SEQ_TEXTURE_SLOT_A, 0);
-            texture->textureId = DEATH_SEQ_TEXTURE_ID_VISIBLE;
+            texture->frameFixed = DEATH_SEQ_TEXTURE_ID_VISIBLE;
             texture = objFindTexture(obj, DEATH_SEQ_TEXTURE_SLOT_B, 0);
-            texture->textureId = DEATH_SEQ_TEXTURE_ID_VISIBLE;
+            texture->frameFixed = DEATH_SEQ_TEXTURE_ID_VISIBLE;
         }
         state->menuDelay -= timeDelta;
         if (state->menuDelay <= 0.0f) {

@@ -23,7 +23,7 @@ typedef struct DimDismountNeighborVTable {
 STATIC_ASSERT(offsetof(DimDismountNeighborVTable, canUseDismountPoint) == 0x20);
 
 void DIMDismountPoint_func0B(GameObject* obj, int side) {
-    (*gObjectTriggerInterface)->runSequence((side ^ 1) + 2, (void*)obj, -1);
+    (*gObjectTriggerInterface)->runSequence((side ^ 1) + 2, obj, -1);
 }
 
 int DIMDismountPoint_func0A(GameObject* obj) {
@@ -41,7 +41,7 @@ int DIMDismountPoint_func0A(GameObject* obj) {
     } else {
         playerSide = 1;
     }
-    (*gObjectTriggerInterface)->runSequence(playerSide, (void*)obj, -1);
+    (*gObjectTriggerInterface)->runSequence(playerSide, obj, -1);
     return playerSide;
 }
 

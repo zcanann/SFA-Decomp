@@ -793,7 +793,7 @@ EN v1.0 and JP are at 100.000000. PAL v1.0 99.199320, PAL v1.1 99.199420, EN v1.
 
 **WCLevelCont** needs a single-`.sdata2`-atom shape whose clamp constant is coloured before the field
 reload. Retail's unit has exactly one `0.0f` atom (offset 0) serving both the clamp and the four
-`x + 0.0f` adds in `traceMoveA`/`traceMoveB` — verified from the relocations — so the clamp cannot use a
+`x + 0.0f` adds in `traceSunMove`/`traceMoonMove` — verified from the relocations — so the clamp cannot use a
 literal: a literal is always a second atom (measured: an extra `00000000` at 0x34, which fails all 56
 bytes and costs the unit its registration), and dropping the const array folds the four adds away.
 Measured flat at 4: block-local and function-scope locals for the constant, for the field, and for both
@@ -863,7 +863,7 @@ the higher free register (f1) — while retail has the clamp's constant in f0, i
 a separately created web. `nocse` splits them and the assignment becomes retail's.
 
 It is still a cap, for a measured reason: with `nocse` the unit as a whole REGRESSES on every version,
-because `wclevelcont_traceMoveA` and `wclevelcont_traceMoveB` each grow 6 instructions (289 -> 295) —
+because `wclevelcont_traceSunMove` and `wclevelcont_traceMoonMove` each grow 6 instructions (289 -> 295) —
 retail plainly compiled this TU with CSE ON. A DOL-confirmed TU takes one profile, and blocking the
 CSE from source would need a `volatile` or a pun, which CLAUDE.md bans by name. Retail's `.sdata2`
 offset 0x1c is alignment padding for the 8-byte int->float magic at 0x20, not a second zero atom, so
@@ -911,15 +911,15 @@ immediately consumed gets no web, which is why the last one changes nothing.
 
 ## WCLevelCont: the nocse escape hatch is closed too
 
-`-opt nocse` matches `wclevelcont_update` on all five versions but costs `traceMoveA`/`traceMoveB` six
+`-opt nocse` matches `wclevelcont_update` on all five versions but costs `traceSunMove`/`traceMoonMove` six
 instructions each. Those six are exactly one recomputed `gWcTileGrid[i][b]`: a `lis`/`addi` for the
 global, `slwi`/`add` for the index and two `extsh` for the s16 conversion, read once for the `!= 0` test
 and again for the `<= 4` test. Retail CSE'd it.
 
-Hoisting it into a local (`u8 cell = gWcTileGridA[i][b];`) is the obvious way to let the TU take
+Hoisting it into a local (`u8 cell = gWcSunTileGrid[i][b];`) is the obvious way to let the TU take
 `nocse` without paying for the recompute. Measured: it takes the unit from 96.349 to 97.561 under
-`nocse` and lets `update` match on PAL -- but `traceMoveA` still fails, and under the CURRENT flags the
-hoist BREAKS `traceMoveA`, which was matching. That is the decisive evidence: retail's source reads the
+`nocse` and lets `update` match on PAL -- but `traceSunMove` still fails, and under the CURRENT flags the
+hoist BREAKS `traceSunMove`, which was matching. That is the decisive evidence: retail's source reads the
 grid twice and relies on CSE, so the hoist is not retail's source and `nocse` cannot be adopted for this
 TU without writing code retail did not have.
 
@@ -928,7 +928,7 @@ The sibling level-control DLLs in `reference_projects/dinosaur-planet` (`607_WL_
 `if (timer > 0) { ...; timer -= delta; if (timer < 0) timer = 0; }` with LITERAL zeros, but their timers
 are integers, so they say nothing about the float pool atom. Retail's own relocations confirm our four
 `x + gWcLevelContZero[0]` addends are real: the zero atom at `.sdata2` offset 0 is read twice in
-`traceMoveA` and twice in `traceMoveB`.
+`traceSunMove` and twice in `traceMoonMove`.
 
 So the unit needs the clamp's constant web created late while CSE stays on, and the only instruments
 that do that are a per-function pragma (banned by name) or a `volatile`/pun (banned by name).
@@ -966,7 +966,7 @@ row across all five versions (`opt_common_subs`, `opt_propagation`, `opt_lifetim
 `no_register_coloring on`).
 
 **`wclevelcont_update` closes.** `#pragma opt_common_subs off` around that one function takes the unit
-to 100% on all five versions, because `traceMoveA`/`traceMoveB` keep CSE and still match. That is now
+to 100% on all five versions, because `traceSunMove`/`traceMoonMove` keep CSE and still match. That is now
 applied; see the commit for why the TU-wide flag and the source alternatives do not work.
 
 **The other four refuse every pragma.** `askProgressiveScanMode` stays at 25, `GM_MazeWell_update` at

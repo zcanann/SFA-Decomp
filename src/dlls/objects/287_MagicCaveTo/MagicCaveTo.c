@@ -171,7 +171,7 @@ void MagicCaveTop_update(GameObject* obj) {
                 lockLevel(mapDirIndex, 1);
             }
             if (obj->anim.mapEventSlot == MAGIC_CAVE_TOP_WALLED_CITY_MAP_SLOT) {
-                mainSetBits(GAMEBIT_WC_MagicCaveRelated0E05, 0);
+                mainSetBits(GAMEBIT_WC_EnvironmentInitialized, 0);
             }
             warpToMap(placement->warpMapId, MAGIC_CAVE_TOP_WARP_TRANSITION_TYPE);
             break;

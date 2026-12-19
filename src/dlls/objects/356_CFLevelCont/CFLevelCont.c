@@ -205,7 +205,7 @@ void cflevelcontrol_update(GameObject* obj) {
                           GAMEBIT_CloudRaceResetBit0DB8, 0xAE);
     GameBitLatch_Update(&state->gameBitLatch, 0x10, -1, -1, GAMEBIT_CloudRaceResetBit0E1D, 0x36);
     GameBitLatch_Update(&state->gameBitLatch, 0x1000, -1, -1, GAMEBIT_CloudRaceResetBit0E1D, 0xF1);
-    GameBitLatch_Update(&state->gameBitLatch, 2, -1, -1, GAMEBIT_CFRelated0B46, 0xAF);
+    GameBitLatch_Update(&state->gameBitLatch, 2, -1, -1, GAMEBIT_CFRelated0B46, MUSICTRIG_CRF_Treasure);
     GameBitLatch_Update(&state->gameBitLatch, 0x800, -1, -1, GAMEBIT_SHRINE_MUSIC_LOCK,
                         MUSICTRIG_PU3_Adventure_c4);
 }

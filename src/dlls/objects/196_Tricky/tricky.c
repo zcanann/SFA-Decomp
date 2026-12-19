@@ -92,7 +92,7 @@
 #include "main/dll/baddie_state.h"
 #include "main/dll/player_api.h"
 #include "main/dll/player_state_api.h"
-#include "main/dll/WC/WCbeacon.h"
+#include "dlls/objects/654_WCBeacon.h"
 #include "main/voxmaps.h"
 #include "main/dll/DR/dll_026B_drchimmey.h"
 #include "dlls/objects/452_DIMIceWall.h"
@@ -1157,7 +1157,7 @@ void Tricky_update(GameObject* obj) {
                                 (TrickyFlameTargetCallback)sh_beacon_resetFadeTimerCallback;
                             break;
                         case TRICKY_COMMAND_TARGET_WC_BEACON:
-                            trickyState->flameTargetCallback = (TrickyFlameTargetCallback)wcbeacon_aButtonCallback;
+                            trickyState->flameTargetCallback = wcbeacon_flameTargetCallback;
                             break;
                         default:
                             trickyResetCommandState(trickyState);
@@ -2071,7 +2071,7 @@ void tricky_handlePlayerContact(GameObject* obj, TrickyState* state) {
         state->playerContactTimer = 0.0f;
     }
     if (ObjHits_GetPriorityHit(obj, &hit, 0, 0) != 0 && hit->ownerObj != NULL &&
-        ((GameObject*)hit->ownerObj)->anim.classId == 1) {
+        ((GameObject*)hit->ownerObj)->anim.classId == OBJECT_CLASS_PLAYER) {
         fv = state->playerContactTimer;
         if (fv <= 0.0f) {
             state->playerContactTimer += 180.0f;
@@ -2137,7 +2137,7 @@ int tricky_handleFeedOrTalk(GameObject* obj, TrickyState* state) {
                     interactionState->stateFlags |= TRICKY_STATE_FLAG_SEQUENCE_KEEP_STATE;
                     interactionState->stateFlags |= TRICKY_STATE_FLAG_SEQUENCE_CALLBACK;
                     trickyRequestIdleMove(obj, interactionState);
-                    (*gObjectTriggerInterface)->runSequence(3, (void*)obj, -1);
+                    (*gObjectTriggerInterface)->runSequence(3, obj, -1);
                     interactionState->sequencePreserveBlend = 1;
                 } else {
                     progressDelta = targetFoodProgress - currentFoodProgress;
@@ -2158,7 +2158,7 @@ int tricky_handleFeedOrTalk(GameObject* obj, TrickyState* state) {
                     interactionState = obj->extra;
                     interactionState->stateFlags |= TRICKY_STATE_FLAG_SEQUENCE_KEEP_STATE;
                     trickyRequestIdleMove(obj, interactionState);
-                    (*gObjectTriggerInterface)->runSequence(2, (void*)obj, -1);
+                    (*gObjectTriggerInterface)->runSequence(2, obj, -1);
                     interactionState->sequencePreserveBlend = 1;
                     state->stateFlags |= TRICKY_STATE_FLAG_FEED_VOICE_PENDING;
                 }
@@ -2181,7 +2181,7 @@ int tricky_handleFeedOrTalk(GameObject* obj, TrickyState* state) {
                     interactionState->stateFlags |= TRICKY_STATE_FLAG_SEQUENCE_CALLBACK;
                 }
                 trickyRequestIdleMove(obj, interactionState);
-                (*gObjectTriggerInterface)->runSequence(sequenceId, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(sequenceId, obj, -1);
                 interactionState->sequencePreserveBlend = 1;
                 buttonDisable(0, PAD_BUTTON_A);
                 return 1;

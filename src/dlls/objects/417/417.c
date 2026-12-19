@@ -316,7 +316,7 @@ void NW_mammoth_updateGatekeeper(GameObject* obj, NwMammothState* state, NwMammo
         }
         break;
     case NW_MAMMOTH_STATE_GATEKEEPER_RESUME_RESCUE:
-        (*gObjectTriggerInterface)->preempt((int)nearestObj, 0x5aa);
+        (*gObjectTriggerInterface)->preempt(nearestObj, 0x5aa);
         (*gObjectTriggerInterface)->runSequence(3, nearestObj, 0x30);
         state->stateIndex = NW_MAMMOTH_STATE_GATEKEEPER_COLLECTING;
         break;
@@ -412,7 +412,7 @@ void NW_mammoth_updateGatekeeper(GameObject* obj, NwMammothState* state, NwMammo
         }
         break;
     case NW_MAMMOTH_STATE_GATEKEEPER_RESCUED_SEQUENCE:
-        (*gObjectTriggerInterface)->preempt((int)nearestObj, 0x157c);
+        (*gObjectTriggerInterface)->preempt(nearestObj, 0x157c);
         (*gObjectTriggerInterface)->runSequence(1, nearestObj, 2);
         state->stateIndex = NW_MAMMOTH_STATE_GATEKEEPER_POST_RESCUE;
         break;

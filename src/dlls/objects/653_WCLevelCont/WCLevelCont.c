@@ -1,163 +1,203 @@
-/* WCLevelCont (DLL 653) */
+/*
+ * WCLevelCont (DLL 653). The first visit has timed Sun and Moon beacons.
+ * On the return visit each temple has a four-block grid and a timed run.
+ * The Sun Temple also has three separate pushable blocks. The Moon Temple
+ * has a collapsing floor with three timed portcullises.
+ */
+#include "dlls/objects/653_WCLevelCont.h"
+
 #include "main/audio/music_api.h"
+#include "main/audio/music_trigger_ids.h"
+#include "main/audio/sfx_play_api.h"
+#include "main/audio/sfx_trigger_ids.h"
+#include "main/frame_timing.h"
 #include "main/game_timer.h"
+#include "main/gamebit_ids.h"
 #include "main/gamebits.h"
+#include "main/gametext_color_api.h"
+#include "main/gametext_show_api.h"
 #include "main/lightmap_api.h"
 #include "main/mapEventTypes.h"
+#include "main/object_render.h"
+#include "main/objseq.h"
 #include "main/objtype.h"
-#include "main/sky_interface.h"
-#include "main/dll/WC/dll_0290_wcpushblock.h"
-#include "main/dll/WC/dll_028D_wclevelcont.h"
 #include "main/render_envfx_api.h"
 #include "main/sky_api.h"
-#include "main/audio/music_trigger_ids.h"
-#include "main/gamebit_ids.h"
-#include "main/object_render.h"
-#include "dlls/object_descriptor.h"
-#include "main/frame_timing.h"
-#include "main/objseq.h"
-#include "main/audio/sfx_trigger_ids.h"
-#include "main/audio/sfx_play_legacy_api.h"
+#include "main/sky_interface.h"
 #include "main/vecmath.h"
 #include "string.h"
 #include "sys/objects.h"
-#include "main/game_timer_control_api.h"
 
-#define WCLEVELCONT_OBJGROUP 0x9
+#define WC_AREA_TITLE_FRAMES        300.0f
+#define WC_BEACON_CHECKPOINT_FRAMES 70.0f
+#define WC_GRID_RESET_FRAMES        20.0f
 
-/* env effects co-activated once on first update (gated by gamebit 0xe05) alongside the sky preset; opaque distinct roles */
-#define WCLEVELCONT_ENVFX_A 0x1fb
-#define WCLEVELCONT_ENVFX_B 0x1ff
-#define WCLEVELCONT_ENVFX_C 0x1fc
-#define WCLEVELCONT_ENVFX_D 0x1fd
+enum {
+    WC_AREA_TITLE_TEXT_ID = 1401,
+    WC_TILE_SIZE = 48,
+};
 
-u8 gWcTileGridB[8][8];
+enum WCLevelContEnvfx {
+    WC_ENVFX_LIGHT_0 = 0x1FB,
+    WC_ENVFX_CLOUD_ACTION = 0x1FC,
+    WC_ENVFX_SKY2 = 0x1FD,
+    WC_ENVFX_LIGHT_1 = 0x1FF,
+};
 
-#define WCLEVELCONT_TILE_MESSAGE_TEXT_ID 1401
-#define WCLEVELCONT_TILE_MESSAGE_FRAMES  300.0f
+enum WCLevelContSequence {
+    WC_SEQUENCE_BOTH_BEACONS = 0,
+    WC_SEQUENCE_FIRST_BEACON = 1,
+};
 
-void wclevelcont_updateAct2State(GameObject* obj, WcLevelControlState* state) {
+enum WCLevelContFlag {
+    WCLEVELCTL_FLAG_TRIGGERED = 0x1,
+    WCLEVELCTL_FLAG_EVENT_ACTIVE = 0x2,
+    WCLEVELCTL_FLAG_SUN_BEACON = 0x4,
+    WCLEVELCTL_FLAG_MOON_BEACON = 0x8,
+    WCLEVELCTL_FLAG_SUN_GRID = 0x10,
+    WCLEVELCTL_FLAG_MOON_GRID = 0x20,
+    WCLEVELCTL_FLAG_SUN_RUN = 0x40,
+    WCLEVELCTL_FLAG_SUN_BLOCKS = 0x80,
+    WCLEVELCTL_FLAG_MOON_RUN = 0x100,
+    WCLEVELCTL_FLAG_FINAL_SEQUENCE = 0x200,
+};
+
+enum WCLevelContMode {
+    WCLEVELCTL_MODE_IDLE = 0,
+    WCLEVELCTL_MODE_SUN_BEACON = 1,
+    WCLEVELCTL_MODE_MOON_BEACON = 2,
+    WCLEVELCTL_MODE_SEQUENCE = 3,
+    WCLEVELCTL_MODE_SUN_RUN_ACTIVE = 4,
+    WCLEVELCTL_MODE_SUN_RUN_INIT = 6,
+    WCLEVELCTL_MODE_DONE = 7,
+};
+
+WCTileGrid gWcMoonTileGrid;
+
+static inline void wclevelcont_saveCheckpoint(void) {
+    GameObject* player = Obj_GetPlayerObject();
+
+    (*gMapEventInterface)->savePoint(&player->anim.localPosX, player->anim.rotX, 1, 0);
+}
+
+static inline void wclevelcont_startCountdown(int seconds) {
+    gameTimerInit(GAME_TIMER_COUNT_DOWN | GAME_TIMER_LOOP_SOUND | GAME_TIMER_END_SOUND | GAME_TIMER_DISPLAY, seconds);
+    gameTimerResume();
+}
+
+static inline void wclevelcont_setSunRunSwitches(int active) {
+    mainSetBits(GAMEBIT_WC_SunRunLever1Activated, active);
+    mainSetBits(GAMEBIT_WC_SunRunLever2Activated, active);
+    mainSetBits(GAMEBIT_WC_SunRunProjectileSwitch, active);
+    mainSetBits(GAMEBIT_WC_SunRunLever3Activated, active);
+}
+
+static inline void wclevelcont_updateGrid(WCLevelContState* state, enum WCGridModel model) {
+    int isSun = model == WC_GRID_MODEL_SUN;
+    int countBit = isSun ? GAMEBIT_WC_SunPushBlockCount : GAMEBIT_WC_MoonPushBlockCount;
+    int solvedBit = isSun ? GAMEBIT_WC_SunPushBlockSolved : GAMEBIT_WC_MoonPushBlockSolved;
+    int fadeBit = isSun ? GAMEBIT_WC_SunPushBlockFade : GAMEBIT_WC_MoonPushBlockFade;
+    int solvedFlag = isSun ? WCLEVELCTL_FLAG_SUN_GRID : WCLEVELCTL_FLAG_MOON_GRID;
+    f32* resetTimer = isSun ? &state->sunGridResetTimer : &state->moonGridResetTimer;
+
+    if (state->flags & solvedFlag) {
+        return;
+    }
+
+    if ((u8)mainGetBit(countBit) == WC_GRID_BLOCK_COUNT) {
+        mainSetBits(solvedBit, 1);
+        Sfx_PlayFromObject(NULL, SFXTRIG_mpick1_b);
+        state->flags |= solvedFlag;
+    } else if (mainGetBit(fadeBit) != 0 && *resetTimer <= 0.0f) {
+        mainSetBits(countBit, 0);
+        if (isSun) {
+            memcpy(gWcSunTileGrid, gWcSunTileGridInitial, sizeof(WCTileGrid));
+        } else {
+            memcpy(gWcMoonTileGrid, gWcMoonTileGridInitial, sizeof(WCTileGrid));
+        }
+        *resetTimer = WC_GRID_RESET_FRAMES;
+    }
+    if (*resetTimer > 0.0f) {
+        *resetTimer -= timeDelta;
+        if (*resetTimer <= 0.0f) {
+            mainSetBits(fadeBit, 0);
+        }
+    }
+}
+
+void wclevelcont_updateAct2State(GameObject* obj, WCLevelContState* state) {
     f32 sunTime;
 
     (*gSkyInterface)->getSunPosition(&sunTime);
     switch (state->mode) {
-    case WCLEVELCTL_MODE_TREX_INIT:
-        gameTimerInit(GAME_TIMER_COUNT_DOWN | GAME_TIMER_LOOP_SOUND | GAME_TIMER_END_SOUND | GAME_TIMER_DISPLAY, 0x50);
-        gameTimerResume();
-        state->mode = WCLEVELCTL_MODE_TREX_ACTIVE;
+    case WCLEVELCTL_MODE_SUN_RUN_INIT:
+        wclevelcont_startCountdown(80);
+        state->mode = WCLEVELCTL_MODE_SUN_RUN_ACTIVE;
         break;
-    case WCLEVELCTL_MODE_TREX_ACTIVE:
-        if (mainGetBit(GAMEBIT_WC_TrexChallengeComplete) != 0) {
-            GameObject* player;
-            mainSetBits(GAMEBIT_WC_TrexAnimTarget0274, 1);
-            mainSetBits(GAMEBIT_WC_TrexAnimTarget0EF1, 0);
-            player = (GameObject*)Obj_GetPlayerObject();
-            (*gMapEventInterface)->savePoint(&player->anim.localPosX, player->anim.rotX, 1, 0);
-            state->completionFlags |= WCLEVELCTL_FLAG_TREX;
+    case WCLEVELCTL_MODE_SUN_RUN_ACTIVE:
+        if (mainGetBit(GAMEBIT_WC_SunRunComplete) != 0) {
+            mainSetBits(GAMEBIT_WC_SunRunExitEnabled, 1);
+            mainSetBits(GAMEBIT_WC_SunRunEntranceBlocked, 0);
+            wclevelcont_saveCheckpoint();
+            state->flags |= WCLEVELCTL_FLAG_SUN_RUN;
             state->mode = WCLEVELCTL_MODE_IDLE;
-            Sfx_PlayFromObject(0, SFXTRIG_mpick1_b);
+            Sfx_PlayFromObject(NULL, SFXTRIG_mpick1_b);
             gameTimerStop();
         } else if (isGameTimerDisabled() != 0) {
-            mainSetBits(GAMEBIT_WC_TrexAnimTarget0274, 0);
-            mainSetBits(GAMEBIT_WC_TrexAnimTarget0EF1, 0);
-            if (mainGetBit(GAMEBIT_WC_TrexRetryBlocked034D) == 0) {
-                mainSetBits(GAMEBIT_WC_TrexRunRequested, 0);
-                mainSetBits(GAMEBIT_WC_TrexLever1Activated, 1);
-                mainSetBits(GAMEBIT_WC_TrexLever2Activated, 1);
-                mainSetBits(GAMEBIT_WC_TrexLever3Activated, 1);
-                mainSetBits(GAMEBIT_WC_TrexLever4Activated, 1);
+            mainSetBits(GAMEBIT_WC_SunRunExitEnabled, 0);
+            mainSetBits(GAMEBIT_WC_SunRunEntranceBlocked, 0);
+            if (mainGetBit(GAMEBIT_WC_SunRunExitLatch) == 0) {
+                mainSetBits(GAMEBIT_WC_SunRunPadPressed, 0);
+                wclevelcont_setSunRunSwitches(1);
                 state->mode = WCLEVELCTL_MODE_IDLE;
             }
         }
         break;
     default:
-        if (!(state->completionFlags & WCLEVELCTL_FLAG_TREX) && mainGetBit(GAMEBIT_WC_TrexRunRequested) != 0) {
-            mainSetBits(GAMEBIT_WC_TrexAnimTarget0EF1, 1);
-            mainSetBits(GAMEBIT_WC_TrexLever2Enabled, 0);
-            if (mainGetBit(GAMEBIT_WC_TrexRunStart) != 0) {
-                mainSetBits(GAMEBIT_WC_TrexLever1Activated, 0);
-                mainSetBits(GAMEBIT_WC_TrexLever2Activated, 0);
-                mainSetBits(GAMEBIT_WC_TrexLever3Activated, 0);
-                mainSetBits(GAMEBIT_WC_TrexLever4Activated, 0);
-                mainSetBits(GAMEBIT_WC_TrexAnimTarget0274, 1);
-                state->mode = WCLEVELCTL_MODE_TREX_INIT;
+        if (!(state->flags & WCLEVELCTL_FLAG_SUN_RUN) && mainGetBit(GAMEBIT_WC_SunRunPadPressed) != 0) {
+            mainSetBits(GAMEBIT_WC_SunRunEntranceBlocked, 1);
+            mainSetBits(GAMEBIT_WC_SunRunLever2Enabled, 0);
+            if (mainGetBit(GAMEBIT_WC_SunRunStart) != 0) {
+                wclevelcont_setSunRunSwitches(0);
+                mainSetBits(GAMEBIT_WC_SunRunExitEnabled, 1);
+                state->mode = WCLEVELCTL_MODE_SUN_RUN_INIT;
             }
         }
         break;
     }
 
-    if (!(state->completionFlags & WCLEVELCTL_FLAG_TILE_A)) {
-        if ((u8)mainGetBit(GAMEBIT_WC_PushBlockACount) == 4) {
-            mainSetBits(GAMEBIT_WC_PushBlockASolved, 1);
-            Sfx_PlayFromObject(0, SFXTRIG_mpick1_b);
-            state->completionFlags |= WCLEVELCTL_FLAG_TILE_A;
-        } else if (mainGetBit(GAMEBIT_WC_PushBlockAFade) != 0) {
-            if (state->tileAResetTimer <= 0.0f) {
-                mainSetBits(GAMEBIT_WC_PushBlockACount, 0);
-                memcpy(gWcTileGridA, gWcTileGridAInitial.g, 0x40);
-                state->tileAResetTimer = 20.0f;
-            }
-        }
-        if (state->tileAResetTimer > 0.0f) {
-            state->tileAResetTimer -= timeDelta;
-            if (state->tileAResetTimer <= 0.0f) {
-                mainSetBits(GAMEBIT_WC_PushBlockAFade, 0);
-            }
+    wclevelcont_updateGrid(state, WC_GRID_MODEL_SUN);
+    wclevelcont_updateGrid(state, WC_GRID_MODEL_MOON);
+
+    if (!(state->flags & WCLEVELCTL_FLAG_SUN_BLOCKS)) {
+        if (mainGetBit(GAMEBIT_WC_SunBlock1Locked) != 0 && mainGetBit(GAMEBIT_WC_SunBlock2Locked) != 0 &&
+            mainGetBit(GAMEBIT_WC_SunBlock3Locked) != 0) {
+            mainSetBits(GAMEBIT_WC_SunThreeBlocksSolved, 1);
+            Sfx_PlayFromObject(NULL, SFXTRIG_mpick1_b);
+            state->flags |= WCLEVELCTL_FLAG_SUN_BLOCKS;
+        } else if (!state->sunBlockChimes.block1 && mainGetBit(GAMEBIT_WC_SunBlock1Locked) != 0) {
+            Sfx_PlayFromObject(NULL, SFXTRIG_menuups16k);
+            state->sunBlockChimes.block1 = 1;
+        } else if (!state->sunBlockChimes.block2 && mainGetBit(GAMEBIT_WC_SunBlock2Locked) != 0) {
+            Sfx_PlayFromObject(NULL, SFXTRIG_menuups16k);
+            state->sunBlockChimes.block2 = 1;
+        } else if (!state->sunBlockChimes.block3 && mainGetBit(GAMEBIT_WC_SunBlock3Locked) != 0) {
+            Sfx_PlayFromObject(NULL, SFXTRIG_menuups16k);
+            state->sunBlockChimes.block3 = 1;
         }
     }
 
-    if (!(state->completionFlags & WCLEVELCTL_FLAG_TILE_B)) {
-        if ((u8)mainGetBit(GAMEBIT_WC_PushBlockBCount) == 4) {
-            mainSetBits(GAMEBIT_WC_PushBlockBSolved, 1);
-            Sfx_PlayFromObject(0, SFXTRIG_mpick1_b);
-            state->completionFlags |= WCLEVELCTL_FLAG_TILE_B;
-        } else if (mainGetBit(GAMEBIT_WC_PushBlockBFade) != 0) {
-            if (state->tileBResetTimer <= 0.0f) {
-                mainSetBits(GAMEBIT_WC_PushBlockBCount, 0);
-                memcpy(gWcTileGridB, gWcTileGridBInitial.g, 0x40);
-                state->tileBResetTimer = 20.0f;
-            }
-        }
-        if (state->tileBResetTimer > 0.0f) {
-            state->tileBResetTimer -= timeDelta;
-            if (state->tileBResetTimer <= 0.0f) {
-                mainSetBits(GAMEBIT_WC_PushBlockBFade, 0);
-            }
-        }
+    if (!(state->flags & WCLEVELCTL_FLAG_MOON_RUN) && mainGetBit(GAMEBIT_WC_MoonRunComplete) != 0) {
+        mainSetBits(GAMEBIT_WC_MoonRunTimerEnabled, 0);
+        mainSetBits(GAMEBIT_WC_MoonRunExitEnabled, 1);
+        mainSetBits(GAMEBIT_WC_MoonRunEntranceBlocked, 0);
+        mainSetBits(GAMEBIT_WC_MoonRunAnimatorActive, 0);
+        wclevelcont_saveCheckpoint();
+        Sfx_PlayFromObject(NULL, SFXTRIG_mpick1_b);
+        state->flags |= WCLEVELCTL_FLAG_MOON_RUN;
     }
 
-    if (!(state->completionFlags & WCLEVELCTL_FLAG_SWITCHES)) {
-        if (mainGetBit(GAMEBIT_WC_Switch1Activated) != 0 && mainGetBit(GAMEBIT_WC_Switch2Activated) != 0 && mainGetBit(GAMEBIT_WC_Switch3Activated) != 0) {
-            mainSetBits(GAMEBIT_WC_AllSwitchesActivated, 1);
-            Sfx_PlayFromObject(0, SFXTRIG_mpick1_b);
-            state->completionFlags |= WCLEVELCTL_FLAG_SWITCHES;
-        } else if (!state->dialogueFlags.b40 && mainGetBit(GAMEBIT_WC_Switch1Activated) != 0) {
-            Sfx_PlayFromObject(0, SFXTRIG_menuups16k);
-            state->dialogueFlags.b40 = 1;
-        } else if (!state->dialogueFlags.b20 && mainGetBit(GAMEBIT_WC_Switch2Activated) != 0) {
-            Sfx_PlayFromObject(0, SFXTRIG_menuups16k);
-            state->dialogueFlags.b20 = 1;
-        } else if (!state->dialogueFlags.b18 && mainGetBit(GAMEBIT_WC_Switch3Activated) != 0) {
-            Sfx_PlayFromObject(0, SFXTRIG_menuups16k);
-            state->dialogueFlags.b18 = 1;
-        }
-    }
-
-    if (!(state->completionFlags & WCLEVELCTL_FLAG_FINAL)) {
-        if (mainGetBit(GAMEBIT_WC_FinalPuzzleComplete) != 0) {
-            GameObject* player;
-            mainSetBits(GAMEBIT_WC_FinalStopwatchEnabled, 0);
-            mainSetBits(GAMEBIT_WC_FinalStopwatchTarget, 1);
-            mainSetBits(GAMEBIT_WC_FinalPuzzleRelated0EEC, 0);
-            mainSetBits(GAMEBIT_WC_FinalAnimTarget0BD0, 0);
-            player = (GameObject*)Obj_GetPlayerObject();
-            (*gMapEventInterface)->savePoint(&player->anim.localPosX, player->anim.rotX, 1, 0);
-            Sfx_PlayFromObject(0, SFXTRIG_mpick1_b);
-            state->completionFlags |= WCLEVELCTL_FLAG_FINAL;
-        }
-    }
-
-    state->completionFlags &= ~WCLEVELCTL_FLAG_TRIGGERED;
+    state->flags &= ~WCLEVELCTL_FLAG_TRIGGERED;
     if (mainGetBit(GAMEBIT_Tricky_SaidGoodBye) != 0) {
         mainSetBits(GAMEBIT_Tricky_Unlocked_Sidekick_Commands, 0);
         mainSetBits(GAMEBIT_Tricky_Spawns, 0);
@@ -167,460 +207,382 @@ void wclevelcont_updateAct2State(GameObject* obj, WcLevelControlState* state) {
     }
 }
 
-u8 gWcTileGridA[9][8];
+WCTileGrid gWcSunTileGrid;
 
-void wclevelcont_updateAct1State(GameObject* obj, WcLevelControlState* state) {
-    if (state->completionFlags & WCLEVELCTL_FLAG_EVENT_ACTIVE) {
+static inline void wclevelcont_cancelBeacon(enum WCLevelContMode mode) {
+    int isSun = mode == WCLEVELCTL_MODE_SUN_BEACON;
+
+    mainSetBits(isSun ? GAMEBIT_WC_SunBeaconActive : GAMEBIT_WC_MoonBeaconActive, 0);
+    mainSetBits(isSun ? GAMEBIT_WC_SunBeaconPadPressed : GAMEBIT_WC_MoonBeaconPadPressed, 0);
+    mainSetBits(GAMEBIT_WC_BeaconTimerActive, 0);
+    mainSetBits(isSun ? GAMEBIT_WC_SunBeaconTimerActive : GAMEBIT_WC_MoonBeaconTimerActive, 0);
+}
+
+static inline void wclevelcont_updateBeacon(GameObject* obj, WCLevelContState* state, enum WCLevelContMode mode) {
+    int isSun = mode == WCLEVELCTL_MODE_SUN_BEACON;
+    int timerBit = isSun ? GAMEBIT_WC_SunBeaconTimerActive : GAMEBIT_WC_MoonBeaconTimerActive;
+    int litBit = isSun ? GAMEBIT_WC_SunBeaconLit : GAMEBIT_WC_MoonBeaconLit;
+    int otherLitBit = isSun ? GAMEBIT_WC_MoonBeaconLit : GAMEBIT_WC_SunBeaconLit;
+
+    if (state->flags & WCLEVELCTL_FLAG_TRIGGERED) {
+        wclevelcont_startCountdown(isSun ? 60 : 80);
+        mainSetBits(GAMEBIT_WC_BeaconTimerActive, 1);
+        mainSetBits(timerBit, 1);
+    } else if (mainGetBit(litBit) != 0) {
+        state->flags |= isSun ? WCLEVELCTL_FLAG_SUN_BEACON : WCLEVELCTL_FLAG_MOON_BEACON;
+        gameTimerStop();
+        if (mainGetBit(otherLitBit) != 0) {
+            Sfx_PlayFromObject(NULL, SFXTRIG_mpick1_b);
+        } else {
+            Sfx_PlayFromObject(NULL, SFXTRIG_menuups16k);
+        }
+        mainSetBits(GAMEBIT_WC_BeaconTimerActive, 0);
+        mainSetBits(timerBit, 0);
+        if (mainGetBit(otherLitBit) != 0) {
+            (*gObjectTriggerInterface)->runSequence(WC_SEQUENCE_BOTH_BEACONS, obj, -1);
+            state->mode = WCLEVELCTL_MODE_SEQUENCE;
+        } else {
+            (*gObjectTriggerInterface)->runSequence(WC_SEQUENCE_FIRST_BEACON, obj, -1);
+            state->mode = WCLEVELCTL_MODE_IDLE;
+        }
+        state->flags |= WCLEVELCTL_FLAG_EVENT_ACTIVE;
+    } else if (isGameTimerDisabled() != 0) {
+        wclevelcont_cancelBeacon(mode);
+        state->mode = WCLEVELCTL_MODE_IDLE;
+    }
+}
+
+void wclevelcont_updateAct1State(GameObject* obj, WCLevelContState* state) {
+    if (state->flags & WCLEVELCTL_FLAG_EVENT_ACTIVE) {
         return;
     }
     state->previousMode = state->mode;
     switch (state->mode) {
-    case WCLEVELCTL_MODE_PUZZLE_A:
-        if (state->completionFlags & WCLEVELCTL_FLAG_TRIGGERED) {
-            gameTimerInit(GAME_TIMER_COUNT_DOWN | GAME_TIMER_LOOP_SOUND | GAME_TIMER_END_SOUND | GAME_TIMER_DISPLAY,
-                          0x3c);
-            gameTimerResume();
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 1);
-            mainSetBits(GAMEBIT_WC_TimedPuzzleATimerActive, 1);
-        } else if (mainGetBit(GAMEBIT_WC_TimedPuzzleASolved) != 0) {
-            state->completionFlags |= WCLEVELCTL_FLAG_PUZZLE_A;
-            gameTimerStop();
-            if (mainGetBit(GAMEBIT_WC_TimedPuzzleBSolved) != 0) {
-                Sfx_PlayFromObject(0, SFXTRIG_mpick1_b);
-            } else {
-                Sfx_PlayFromObject(0, SFXTRIG_menuups16k);
-            }
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
-            mainSetBits(GAMEBIT_WC_TimedPuzzleATimerActive, 0);
-            if (mainGetBit(GAMEBIT_WC_TimedPuzzleBSolved) != 0) {
-                (*gObjectTriggerInterface)->runSequence(0, obj, -1);
-                state->mode = WCLEVELCTL_MODE_SEQUENCE;
-            } else {
-                (*gObjectTriggerInterface)->runSequence(1, obj, -1);
-                state->mode = WCLEVELCTL_MODE_IDLE;
-            }
-            state->completionFlags |= WCLEVELCTL_FLAG_EVENT_ACTIVE;
-        } else if (isGameTimerDisabled() != 0) {
-            mainSetBits(GAMEBIT_WC_TimedPuzzleAActive, 0);
-            mainSetBits(GAMEBIT_WC_TimedPuzzleATrigger, 0);
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
-            mainSetBits(GAMEBIT_WC_TimedPuzzleATimerActive, 0);
-            state->mode = WCLEVELCTL_MODE_IDLE;
-        }
+    case WCLEVELCTL_MODE_SUN_BEACON:
+        wclevelcont_updateBeacon(obj, state, WCLEVELCTL_MODE_SUN_BEACON);
         break;
-    case WCLEVELCTL_MODE_PUZZLE_B:
-        if (state->completionFlags & WCLEVELCTL_FLAG_TRIGGERED) {
-            gameTimerInit(GAME_TIMER_COUNT_DOWN | GAME_TIMER_LOOP_SOUND | GAME_TIMER_END_SOUND | GAME_TIMER_DISPLAY,
-                          0x50);
-            gameTimerResume();
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 1);
-            mainSetBits(GAMEBIT_WC_TimedPuzzleBTimerActive, 1);
-        } else if (mainGetBit(GAMEBIT_WC_TimedPuzzleBSolved) != 0) {
-            state->completionFlags |= WCLEVELCTL_FLAG_PUZZLE_B;
-            gameTimerStop();
-            if (mainGetBit(GAMEBIT_WC_TimedPuzzleASolved) != 0) {
-                Sfx_PlayFromObject(0, SFXTRIG_mpick1_b);
-            } else {
-                Sfx_PlayFromObject(0, SFXTRIG_menuups16k);
-            }
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
-            mainSetBits(GAMEBIT_WC_TimedPuzzleBTimerActive, 0);
-            if (mainGetBit(GAMEBIT_WC_TimedPuzzleASolved) != 0) {
-                (*gObjectTriggerInterface)->runSequence(0, obj, -1);
-                state->mode = WCLEVELCTL_MODE_SEQUENCE;
-            } else {
-                (*gObjectTriggerInterface)->runSequence(1, obj, -1);
-                state->mode = WCLEVELCTL_MODE_IDLE;
-            }
-            state->completionFlags |= WCLEVELCTL_FLAG_EVENT_ACTIVE;
-        } else if (isGameTimerDisabled() != 0) {
-            mainSetBits(GAMEBIT_WC_TimedPuzzleBActive, 0);
-            mainSetBits(GAMEBIT_WC_TimedPuzzleBTrigger, 0);
-            mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
-            mainSetBits(GAMEBIT_WC_TimedPuzzleBTimerActive, 0);
-            state->mode = WCLEVELCTL_MODE_IDLE;
-        }
+    case WCLEVELCTL_MODE_MOON_BEACON:
+        wclevelcont_updateBeacon(obj, state, WCLEVELCTL_MODE_MOON_BEACON);
         break;
     case WCLEVELCTL_MODE_SEQUENCE:
         if (mainGetBit(GAMEBIT_WC_FinalSequenceComplete) != 0) {
-            GameObject* player;
             mainSetBits(GAMEBIT_WC_StopwatchEnabled, 0);
             mainSetBits(GAMEBIT_WC_FinalSequenceReward, 1);
-            player = (GameObject*)Obj_GetPlayerObject();
-            (*gMapEventInterface)->savePoint(&player->anim.localPosX, player->anim.rotX, 1, 0);
+            wclevelcont_saveCheckpoint();
             state->mode = WCLEVELCTL_MODE_DONE;
         }
         break;
     case WCLEVELCTL_MODE_DONE:
         break;
     default:
-        if (!(state->completionFlags & WCLEVELCTL_FLAG_PUZZLE_A) && mainGetBit(GAMEBIT_WC_TimedPuzzleATrigger) != 0) {
-            mainSetBits(GAMEBIT_WC_TimedPuzzleAActive, 1);
-            state->eventTimer = 70.0f;
-            state->mode = WCLEVELCTL_MODE_PUZZLE_A;
-            state->completionFlags |= WCLEVELCTL_FLAG_EVENT_ACTIVE;
+        if (!(state->flags & WCLEVELCTL_FLAG_SUN_BEACON) && mainGetBit(GAMEBIT_WC_SunBeaconPadPressed) != 0) {
+            mainSetBits(GAMEBIT_WC_SunBeaconActive, 1);
+            state->beaconCheckpointTimer = WC_BEACON_CHECKPOINT_FRAMES;
+            state->mode = WCLEVELCTL_MODE_SUN_BEACON;
+            state->flags |= WCLEVELCTL_FLAG_EVENT_ACTIVE;
             break;
         }
-        if (!(state->completionFlags & WCLEVELCTL_FLAG_PUZZLE_B) && mainGetBit(GAMEBIT_WC_TimedPuzzleBTrigger) != 0) {
-            mainSetBits(GAMEBIT_WC_TimedPuzzleBActive, 1);
-            state->eventTimer = 70.0f;
-            state->mode = WCLEVELCTL_MODE_PUZZLE_B;
-            state->completionFlags |= WCLEVELCTL_FLAG_EVENT_ACTIVE;
+        if (!(state->flags & WCLEVELCTL_FLAG_MOON_BEACON) && mainGetBit(GAMEBIT_WC_MoonBeaconPadPressed) != 0) {
+            mainSetBits(GAMEBIT_WC_MoonBeaconActive, 1);
+            state->beaconCheckpointTimer = WC_BEACON_CHECKPOINT_FRAMES;
+            state->mode = WCLEVELCTL_MODE_MOON_BEACON;
+            state->flags |= WCLEVELCTL_FLAG_EVENT_ACTIVE;
         }
         break;
     }
-    state->completionFlags &= ~WCLEVELCTL_FLAG_TRIGGERED;
+    state->flags &= ~WCLEVELCTL_FLAG_TRIGGERED;
+}
+
+static inline void wclevelcont_updateBeaconCheckpoint(WCLevelContState* state, int checkpointBit) {
+    f32 remaining = state->beaconCheckpointTimer - timeDelta;
+
+    state->beaconCheckpointTimer = remaining;
+    if (remaining <= 0.0f) {
+        mainSetBits(checkpointBit, 1);
+        wclevelcont_saveCheckpoint();
+    }
 }
 
 int wclevelcont_seqFn(GameObject* obj, int unused, ObjSeqState* animUpdate) {
-    WcLevelControlState* state = obj->extra;
+    WCLevelContState* state = obj->extra;
     int i;
 
-    state->completionFlags |= WCLEVELCTL_FLAG_TRIGGERED;
-    state->completionFlags &= ~WCLEVELCTL_FLAG_EVENT_ACTIVE;
-    if (state->previousMode == WCLEVELCTL_MODE_PUZZLE_A) {
-        f32 t = state->eventTimer - timeDelta;
-        state->eventTimer = t;
-        if (t <= 0.0f) {
-            GameObject* player;
-            mainSetBits(GAMEBIT_WC_TimedPuzzleAComplete, 1);
-            player = (GameObject*)Obj_GetPlayerObject();
-            (*gMapEventInterface)->savePoint(&player->anim.localPosX, player->anim.rotX, 1, 0);
-        }
-    } else if (state->previousMode == WCLEVELCTL_MODE_PUZZLE_B) {
-        f32 t = state->eventTimer - timeDelta;
-        state->eventTimer = t;
-        if (t <= 0.0f) {
-            GameObject* player;
-            mainSetBits(GAMEBIT_WC_TimedPuzzleBComplete, 1);
-            player = (GameObject*)Obj_GetPlayerObject();
-            (*gMapEventInterface)->savePoint(&player->anim.localPosX, player->anim.rotX, 1, 0);
-        }
+    state->flags |= WCLEVELCTL_FLAG_TRIGGERED;
+    state->flags &= ~WCLEVELCTL_FLAG_EVENT_ACTIVE;
+    if (state->previousMode == WCLEVELCTL_MODE_SUN_BEACON) {
+        wclevelcont_updateBeaconCheckpoint(state, GAMEBIT_WC_SunBeaconCheckpoint);
+    } else if (state->previousMode == WCLEVELCTL_MODE_MOON_BEACON) {
+        wclevelcont_updateBeaconCheckpoint(state, GAMEBIT_WC_MoonBeaconCheckpoint);
     }
     for (i = 0; i < animUpdate->eventCount; i++) {
         switch (animUpdate->eventIds[i]) {
         case 1:
-            state->mode = WCLEVELCTL_MODE_TREX_INIT;
+            state->mode = WCLEVELCTL_MODE_SUN_RUN_INIT;
             break;
         }
     }
     return 0;
 }
 
-int wclevelcont_traceMoveB(GameObject* obj, s16 a, s16 b, f32* outX, f32* outZ, int dx, int dy) {
+#define WC_TILE_CENTER (WC_TILE_SIZE * 0.5f)
+#define WC_MOON_GRID_X 224.0f
+#define WC_MOON_GRID_Z 128.0f
+#define WC_SUN_GRID_X  32.0f
+#define WC_SUN_GRID_Z  129.0f
+
+#define WC_TILE_COORD(offset, origin, tile) (WC_TILE_CENTER + ((offset) + (origin) + (f32)((tile) * WC_TILE_SIZE)))
+#define WC_OUTSIDE_GRID(x, z)               ((x) < 0 || (x) > WC_GRID_SIZE - 1 || (z) < 0 || (z) > WC_GRID_SIZE - 1)
+
+static inline void wclevelcont_worldToTile(GameObject* obj, f32 x, f32 z, s16* outTileX, s16* outTileZ, f32 offsetX,
+                                           f32 offsetZ) {
+    f32 originZ, originX;
+
+    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &originX, &originZ);
+    *outTileX = (s16)(x - originX - offsetX) / WC_TILE_SIZE;
+    *outTileZ = (s16)(z - originZ - offsetZ) / WC_TILE_SIZE;
+}
+
+static inline f32 wclevelcont_tileCenterX(GameObject* obj, s16 tileX, f32 offsetX) {
+    f32 originX, originZ;
+
+    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &originX, &originZ);
+    return WC_TILE_COORD(offsetX, originX, tileX);
+}
+
+static inline f32 wclevelcont_tileCenterZ(GameObject* obj, s16 tileZ, f32 offsetZ) {
+    f32 originX, originZ;
+
+    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &originX, &originZ);
+    return WC_TILE_COORD(offsetZ, originZ, tileZ);
+}
+
+static inline void wclevelcont_tileCenter(GameObject* obj, s16 tileX, s16 tileZ, f32* outX, f32* outZ, f32 offsetX,
+                                          f32 offsetZ) {
+    f32 originX, originZ;
+
+    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &originX, &originZ);
+    *outX = WC_TILE_COORD(offsetX, originX, tileX);
+    *outZ = WC_TILE_COORD(offsetZ, originZ, tileZ);
+}
+
+/*
+ * Both grids trace opposite (dx, dz). Aim for the edge first, then stop
+ * on the first target or one tile short of the first block in the way.
+ */
+u8 wclevelcont_traceMoonMove(GameObject* obj, s16 tileX, s16 tileZ, f32* outX, f32* outZ, int dx, int dz) {
     int i;
     int limit;
 
     if (dx != 0) {
-        int bi = b;
+        int row = tileZ;
         if (dx == -1) {
-            f32 pz, px;
-            mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-            {
-                f32 base = 24.0f;
-                f32 ofs = 336.0f;
-                *outX = base + (224.0f + px + ofs);
-                *outZ = base + (128.0f + pz + (f32)(bi * 48));
-            }
-            a += 1;
-            limit = 8;
+            wclevelcont_tileCenter(obj, WC_GRID_SIZE - 1, row, outX, outZ, WC_MOON_GRID_X, WC_MOON_GRID_Z);
+            tileX++;
+            limit = WC_GRID_SIZE;
         } else {
-            f32 pz, px;
-            mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-            {
-                f32 base = 24.0f;
-                f32 ofs = 0.0f;
-                *outX = base + (224.0f + px + ofs);
-                *outZ = base + (128.0f + pz + (f32)(bi * 48));
-            }
-            a -= 1;
+            wclevelcont_tileCenter(obj, 0, row, outX, outZ, WC_MOON_GRID_X, WC_MOON_GRID_Z);
+            tileX--;
             limit = -1;
         }
-        for (i = a; i != limit; i -= dx) {
-            if (gWcTileGridB[i][b] != 0) {
-                if (gWcTileGridB[i][b] <= 4) {
-                    f32 pz, px;
+        for (i = tileX; i != limit; i -= dx) {
+            if (gWcMoonTileGrid[i][tileZ] != 0) {
+                if (gWcMoonTileGrid[i][tileZ] <= WC_GRID_BLOCK_COUNT) {
                     i += dx;
-                    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-                    *outX = 24.0f + (224.0f + px + (f32)((s16)i * 48));
-                    return 1;
+                    *outX = wclevelcont_tileCenterX(obj, i, WC_MOON_GRID_X);
+                    return WC_GRID_HIT_BLOCK;
                 }
-                {
-                    f32 pz, px;
-                    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-                    *outX = 24.0f + (224.0f + px + (f32)((s16)i * 48));
-                    return 2;
-                }
+                *outX = wclevelcont_tileCenterX(obj, i, WC_MOON_GRID_X);
+                return WC_GRID_HIT_TARGET;
             }
         }
     } else {
-        int ai = a;
-        if (dy == -1) {
-            f32 pz, px;
-            mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-            {
-                f32 base = 24.0f;
-                f32 ofs = 336.0f;
-                *outX = base + (224.0f + px + (f32)(ai * 48));
-                *outZ = base + (128.0f + pz + ofs);
-            }
-            b += 1;
-            limit = 8;
+        int column = tileX;
+        if (dz == -1) {
+            wclevelcont_tileCenter(obj, column, WC_GRID_SIZE - 1, outX, outZ, WC_MOON_GRID_X, WC_MOON_GRID_Z);
+            tileZ++;
+            limit = WC_GRID_SIZE;
         } else {
-            f32 pz, px;
-            mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-            {
-                f32 base = 24.0f;
-                f32 ofs = 0.0f;
-                *outX = base + (224.0f + px + (f32)(ai * 48));
-                *outZ = base + (128.0f + pz + ofs);
-            }
-            b -= 1;
+            wclevelcont_tileCenter(obj, column, 0, outX, outZ, WC_MOON_GRID_X, WC_MOON_GRID_Z);
+            tileZ--;
             limit = -1;
         }
-        for (i = b; i != limit; i -= dy) {
-            if (gWcTileGridB[a][i] != 0) {
-                if (gWcTileGridB[a][i] <= 4) {
-                    f32 pz, px;
-                    i += dy;
-                    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-                    *outZ = 24.0f + (128.0f + pz + (f32)((s16)i * 48));
-                    return 1;
+        for (i = tileZ; i != limit; i -= dz) {
+            if (gWcMoonTileGrid[tileX][i] != 0) {
+                if (gWcMoonTileGrid[tileX][i] <= WC_GRID_BLOCK_COUNT) {
+                    i += dz;
+                    *outZ = wclevelcont_tileCenterZ(obj, i, WC_MOON_GRID_Z);
+                    return WC_GRID_HIT_BLOCK;
                 }
-                {
-                    f32 pz, px;
-                    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-                    *outZ = 24.0f + (128.0f + pz + (f32)((s16)i * 48));
-                    return 2;
-                }
+                *outZ = wclevelcont_tileCenterZ(obj, i, WC_MOON_GRID_Z);
+                return WC_GRID_HIT_TARGET;
             }
         }
     }
-    return 4;
+    return WC_GRID_REACHED_EDGE;
 }
 
-void wclevelcont_getSolvedTileXYB(s16 value, s16* outTileX, s16* outTileY) {
-    int i, j;
+void wclevelcont_getSolvedMoonTileXY(s16 value, s16* outTileX, s16* outTileZ) {
+    int x, z;
 
-    for (i = 0; i < 8; i++) {
-        for (j = 0; j < 8; j++) {
-            if (value == gWcTileGridBSolved.g[i][j]) {
-                *outTileX = i;
-                *outTileY = j;
+    for (x = 0; x < WC_GRID_SIZE; x++) {
+        for (z = 0; z < WC_GRID_SIZE; z++) {
+            if (value == gWcMoonTileGridSolved[x][z]) {
+                *outTileX = x;
+                *outTileZ = z;
                 return;
             }
         }
     }
 }
 
-void wclevelcont_getInitialTileXYB(s16 value, s16* outTileX, s16* outTileY) {
-    int i, j;
+void wclevelcont_getInitialMoonTileXY(s16 value, s16* outTileX, s16* outTileZ) {
+    int x, z;
 
-    for (i = 0; i < 8; i++) {
-        for (j = 0; j < 8; j++) {
-            if (value == gWcTileGridBInitial.g[i][j]) {
-                *outTileX = i;
-                *outTileY = j;
+    for (x = 0; x < WC_GRID_SIZE; x++) {
+        for (z = 0; z < WC_GRID_SIZE; z++) {
+            if (value == gWcMoonTileGridInitial[x][z]) {
+                *outTileX = x;
+                *outTileZ = z;
                 return;
             }
         }
     }
 }
 
-int wclevelcont_getTileB(s16 tileX, s16 tileY) {
-    if (tileX < 0 || tileX > 7 || tileY < 0 || tileY > 7) {
+u8 wclevelcont_getMoonTile(s16 tileX, s16 tileZ) {
+    if (WC_OUTSIDE_GRID(tileX, tileZ)) {
         return 0;
     }
-    return gWcTileGridB[tileX][tileY];
+    return gWcMoonTileGrid[tileX][tileZ];
 }
 
-void wclevelcont_setTileB(int value, s16 tileX, s16 tileY) {
-    if (tileX < 0 || tileX > 7 || tileY < 0 || tileY > 7) {
+void wclevelcont_setMoonTile(int value, s16 tileX, s16 tileZ) {
+    if (WC_OUTSIDE_GRID(tileX, tileZ)) {
         return;
     }
-    gWcTileGridB[tileX][tileY] = value;
+    gWcMoonTileGrid[tileX][tileZ] = value;
 }
 
-void wclevelcont_worldPosToTileB(GameObject* obj, f32 px, f32 pz, s16* outTileX, s16* outTileY) {
-    f32 outX, outZ;
-
-    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &outX, &outZ);
-    *outTileX = (s16)((s16)(px - outX - 224.0f) / 48);
-    *outTileY = (s16)((s16)(pz - outZ - 128.0f) / 48);
+void wclevelcont_worldPosToMoonTile(GameObject* obj, f32 x, f32 z, s16* outTileX, s16* outTileZ) {
+    wclevelcont_worldToTile(obj, x, z, outTileX, outTileZ, WC_MOON_GRID_X, WC_MOON_GRID_Z);
 }
 
-void wclevelcont_tileBToWorldPos(GameObject* obj, s16 tileX, s16 tileY, f32* outXp, f32* outZp) {
-    f32 outX, outZ;
+void wclevelcont_moonTileToWorldPos(GameObject* obj, s16 tileX, s16 tileZ, f32* outX, f32* outZ) {
+    f32 originX, originZ;
 
-    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &outX, &outZ);
-    {
-        f32 base = 24.0f;
-        *outXp = base + (224.0f + outX + (f32)(tileX * 48));
-        *outZp = base + (128.0f + outZ + (f32)(tileY * 48));
-    }
+    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &originX, &originZ);
+    *outX = WC_TILE_COORD(WC_MOON_GRID_X, originX, tileX);
+    *outZ = WC_TILE_COORD(WC_MOON_GRID_Z, originZ, tileZ);
 }
 
-int wclevelcont_traceMoveA(GameObject* obj, s16 a, s16 b, f32* outX, f32* outZ, int dx, int dy) {
+u8 wclevelcont_traceSunMove(GameObject* obj, s16 tileX, s16 tileZ, f32* outX, f32* outZ, int dx, int dz) {
     int i;
     int limit;
 
     if (dx != 0) {
-        int bi = b;
+        int row = tileZ;
         if (dx == -1) {
-            f32 pz, px;
-            mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-            {
-                f32 base = 24.0f;
-                f32 tx = 32.0f + px;
-                f32 ofs = 336.0f;
-                *outX = base + (tx + ofs);
-                *outZ = (129.0f + pz + (f32)(bi * 48)) + base;
-            }
-            a += 1;
-            limit = 8;
+            wclevelcont_tileCenter(obj, WC_GRID_SIZE - 1, row, outX, outZ, WC_SUN_GRID_X, WC_SUN_GRID_Z);
+            tileX++;
+            limit = WC_GRID_SIZE;
         } else {
-            f32 pz, px;
-            mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-            {
-                f32 base = 24.0f;
-                f32 tx = 32.0f + px;
-                f32 ofs = 0.0f;
-                *outX = base + (tx + ofs);
-                *outZ = (129.0f + pz + (f32)(bi * 48)) + base;
-            }
-            a -= 1;
+            wclevelcont_tileCenter(obj, 0, row, outX, outZ, WC_SUN_GRID_X, WC_SUN_GRID_Z);
+            tileX--;
             limit = -1;
         }
-        for (i = a; i != limit; i -= dx) {
-            if (gWcTileGridA[i][b] != 0) {
-                if (gWcTileGridA[i][b] <= 4) {
-                    f32 pz, px;
+        for (i = tileX; i != limit; i -= dx) {
+            if (gWcSunTileGrid[i][tileZ] != 0) {
+                if (gWcSunTileGrid[i][tileZ] <= WC_GRID_BLOCK_COUNT) {
                     i += dx;
-                    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-                    *outX = (32.0f + px + (f32)((s16)i * 48)) + 24.0f;
-                    return 1;
+                    *outX = wclevelcont_tileCenterX(obj, i, WC_SUN_GRID_X);
+                    return WC_GRID_HIT_BLOCK;
                 }
-                {
-                    f32 pz, px;
-                    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-                    *outX = (32.0f + px + (f32)((s16)i * 48)) + 24.0f;
-                    return 2;
-                }
+                *outX = wclevelcont_tileCenterX(obj, i, WC_SUN_GRID_X);
+                return WC_GRID_HIT_TARGET;
             }
         }
     } else {
-        int ai = a;
-        if (dy == -1) {
-            f32 pz, px;
-            mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-            {
-                f32 base = 24.0f;
-                f32 tz;
-                f32 ofs = 336.0f;
-                *outX = (32.0f + px + (f32)(ai * 48)) + base;
-                tz = 129.0f + pz;
-                *outZ = base + (tz + ofs);
-            }
-            b += 1;
-            limit = 8;
+        int column = tileX;
+        if (dz == -1) {
+            wclevelcont_tileCenter(obj, column, WC_GRID_SIZE - 1, outX, outZ, WC_SUN_GRID_X, WC_SUN_GRID_Z);
+            tileZ++;
+            limit = WC_GRID_SIZE;
         } else {
-            f32 pz, px;
-            mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-            {
-                f32 base = 24.0f;
-                f32 tz;
-                f32 ofs = 0.0f;
-                *outX = (32.0f + px + (f32)(ai * 48)) + base;
-                tz = 129.0f + pz;
-                *outZ = base + (tz + ofs);
-            }
-            b -= 1;
+            wclevelcont_tileCenter(obj, column, 0, outX, outZ, WC_SUN_GRID_X, WC_SUN_GRID_Z);
+            tileZ--;
             limit = -1;
         }
-        for (i = b; i != limit; i -= dy) {
-            if (gWcTileGridA[a][i] != 0) {
-                if (gWcTileGridA[a][i] <= 4) {
-                    f32 pz, px;
-                    i += dy;
-                    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-                    *outZ = (129.0f + pz + (f32)((s16)i * 48)) + 24.0f;
-                    return 1;
+        for (i = tileZ; i != limit; i -= dz) {
+            if (gWcSunTileGrid[tileX][i] != 0) {
+                if (gWcSunTileGrid[tileX][i] <= WC_GRID_BLOCK_COUNT) {
+                    i += dz;
+                    *outZ = wclevelcont_tileCenterZ(obj, i, WC_SUN_GRID_Z);
+                    return WC_GRID_HIT_BLOCK;
                 }
-                {
-                    f32 pz, px;
-                    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &px, &pz);
-                    *outZ = (129.0f + pz + (f32)((s16)i * 48)) + 24.0f;
-                    return 2;
-                }
+                *outZ = wclevelcont_tileCenterZ(obj, i, WC_SUN_GRID_Z);
+                return WC_GRID_HIT_TARGET;
             }
         }
     }
-    return 4;
+    return WC_GRID_REACHED_EDGE;
 }
 
-void wclevelcont_getSolvedTileXYA(s16 value, s16* outTileX, s16* outTileY) {
-    int i, j;
+void wclevelcont_getSolvedSunTileXY(s16 value, s16* outTileX, s16* outTileZ) {
+    int x, z;
 
-    for (i = 0; i < 8; i++) {
-        for (j = 0; j < 8; j++) {
-            if (value == gWcTileGridASolved.g[i][j]) {
-                *outTileX = i;
-                *outTileY = j;
+    for (x = 0; x < WC_GRID_SIZE; x++) {
+        for (z = 0; z < WC_GRID_SIZE; z++) {
+            if (value == gWcSunTileGridSolved[x][z]) {
+                *outTileX = x;
+                *outTileZ = z;
                 return;
             }
         }
     }
 }
 
-void wclevelcont_getInitialTileXYA(s16 value, s16* outTileX, s16* outTileY) {
-    int i, j;
+void wclevelcont_getInitialSunTileXY(s16 value, s16* outTileX, s16* outTileZ) {
+    int x, z;
 
-    for (i = 0; i < 8; i++) {
-        for (j = 0; j < 8; j++) {
-            if (value == gWcTileGridAInitial.g[i][j]) {
-                *outTileX = i;
-                *outTileY = j;
+    for (x = 0; x < WC_GRID_SIZE; x++) {
+        for (z = 0; z < WC_GRID_SIZE; z++) {
+            if (value == gWcSunTileGridInitial[x][z]) {
+                *outTileX = x;
+                *outTileZ = z;
                 return;
             }
         }
     }
 }
 
-int wclevelcont_getTileA(s16 tileX, s16 tileY) {
-    if (tileX < 0 || tileX > 7 || tileY < 0 || tileY > 7) {
+u8 wclevelcont_getSunTile(s16 tileX, s16 tileZ) {
+    if (WC_OUTSIDE_GRID(tileX, tileZ)) {
         return 0;
     }
-    return gWcTileGridA[tileX][tileY];
+    return gWcSunTileGrid[tileX][tileZ];
 }
 
-void wclevelcont_setTileA(int value, s16 tileX, s16 tileY) {
-    if (tileX < 0 || tileX > 7 || tileY < 0 || tileY > 7) {
+void wclevelcont_setSunTile(int value, s16 tileX, s16 tileZ) {
+    if (WC_OUTSIDE_GRID(tileX, tileZ)) {
         return;
     }
-    gWcTileGridA[tileX][tileY] = value;
+    gWcSunTileGrid[tileX][tileZ] = value;
 }
 
-void wclevelcont_worldPosToTileA(GameObject* obj, f32 px, f32 pz, s16* outTileX, s16* outTileY) {
-    f32 outX, outZ;
-
-    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &outX, &outZ);
-    *outTileX = (s16)((s16)(px - outX - 32.0f) / 48);
-    *outTileY = (s16)((s16)(pz - outZ - 129.0f) / 48);
+void wclevelcont_worldPosToSunTile(GameObject* obj, f32 x, f32 z, s16* outTileX, s16* outTileZ) {
+    wclevelcont_worldToTile(obj, x, z, outTileX, outTileZ, WC_SUN_GRID_X, WC_SUN_GRID_Z);
 }
 
-void wclevelcont_tileAToWorldPos(GameObject* obj, s16 tileX, s16 tileY, f32* outXp, f32* outZp) {
-    f32 outX, outZ;
+void wclevelcont_sunTileToWorldPos(GameObject* obj, s16 tileX, s16 tileZ, f32* outX, f32* outZ) {
+    f32 originX, originZ;
 
-    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &outX, &outZ);
-    {
-        f32 base = 24.0f;
-        *outXp = base + (32.0f + outX + (f32)(tileX * 48));
-        *outZp = base + (129.0f + outZ + (f32)(tileY * 48));
-    }
+    mapGetBlockOriginForPos(obj->anim.localPosX, obj->anim.localPosY, obj->anim.localPosZ, &originX, &originZ);
+    *outX = WC_TILE_COORD(WC_SUN_GRID_X, originX, tileX);
+    *outZ = WC_TILE_COORD(WC_SUN_GRID_Z, originZ, tileZ);
 }
 
 int wclevelcont_getExtraSize(void) {
-    return sizeof(WcLevelControlState);
+    return sizeof(WCLevelContState);
 }
 
 int wclevelcont_getObjectTypeId(void) {
@@ -628,21 +590,13 @@ int wclevelcont_getObjectTypeId(void) {
 }
 
 void wclevelcont_free(GameObject* obj) {
-    WcLevelControlState* state = obj->extra;
-    u8 mode;
+    WCLevelContState* state = obj->extra;
 
     objFreeObjectType(obj, WCLEVELCONT_OBJGROUP);
-    mode = state->mode;
-    if (mode == 1) {
-        mainSetBits(GAMEBIT_WC_TimedPuzzleAActive, 0);
-        mainSetBits(GAMEBIT_WC_TimedPuzzleATrigger, 0);
-        mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
-        mainSetBits(GAMEBIT_WC_TimedPuzzleATimerActive, 0);
-    } else if (mode == 2) {
-        mainSetBits(GAMEBIT_WC_TimedPuzzleBActive, 0);
-        mainSetBits(GAMEBIT_WC_TimedPuzzleBTrigger, 0);
-        mainSetBits(GAMEBIT_WC_PushBlockTimerActive, 0);
-        mainSetBits(GAMEBIT_WC_TimedPuzzleBTimerActive, 0);
+    if (state->mode == WCLEVELCTL_MODE_SUN_BEACON) {
+        wclevelcont_cancelBeacon(WCLEVELCTL_MODE_SUN_BEACON);
+    } else if (state->mode == WCLEVELCTL_MODE_MOON_BEACON) {
+        wclevelcont_cancelBeacon(WCLEVELCTL_MODE_MOON_BEACON);
     }
     gameTimerStop();
 }
@@ -656,62 +610,66 @@ void wclevelcont_render(GameObject* obj, int p2, int p3, int p4, int p5, s8 visi
 void wclevelcont_hitDetect(void) {
 }
 
-void wclevelcont_syncProgressBits(WcLevelControlState* state) {
-    int flag;
+void wclevelcont_syncProgressBits(WCLevelContState* state) {
+    int countdownRunning;
 
-    if ((*gSkyInterface)->getSunPosition(0)) {
-        if (state->thorntailMusicId != 0x2d) {
-            state->thorntailMusicId = 0x2d;
+    if ((*gSkyInterface)->getSunPosition(NULL)) {
+        if (state->dayNightMusicId != MUSICTRIG_PU1_Mysterious) {
+            state->dayNightMusicId = MUSICTRIG_PU1_Mysterious;
             Music_Trigger(MUSICTRIG_PU1_Mysterious, 1);
         }
+        /* Retail compares a zero-extended u16 with -1, so this runs every daytime update. */
         if (state->ambientMusicId != -1) {
             state->ambientMusicId = 0xffff;
             Music_Trigger(MUSICTRIG_fox_arwing, 0);
         }
     } else {
-        if (state->thorntailMusicId != 0x39) {
-            state->thorntailMusicId = 0x39;
+        if (state->dayNightMusicId != MUSICTRIG_nightjungle) {
+            state->dayNightMusicId = MUSICTRIG_nightjungle;
             Music_Trigger(MUSICTRIG_nightjungle, 1);
         }
-        if (state->ambientMusicId != 0x22) {
-            state->ambientMusicId = 0x22;
+        if (state->ambientMusicId != MUSICTRIG_fox_arwing) {
+            state->ambientMusicId = MUSICTRIG_fox_arwing;
             Music_Trigger(MUSICTRIG_fox_arwing, 1);
         }
     }
-    GameBitLatch_Update(&state->gameBitLatch, 0x8, -1, -1, GAMEBIT_WC_PushBlockTimerActive, 0xd2);
-    GameBitLatch_Update(&state->gameBitLatch, 0x4, -1, -1, GAMEBIT_WC_WarpActive0CCE, 0x36);
-    GameBitLatch_Update(&state->gameBitLatch, 0x10, -1, -1, GAMEBIT_WC_MusicLatch0CD0, 0xd4);
+
+    GameBitLatch_Update(&state->gameBitLatch, 0x8, -1, -1, GAMEBIT_WC_BeaconTimerActive, MUSICTRIG_cave_trade);
+    GameBitLatch_Update(&state->gameBitLatch, 0x4, -1, -1, GAMEBIT_WC_WarpActive0CCE, MUSICTRIG_Teleport);
+    GameBitLatch_Update(&state->gameBitLatch, 0x10, -1, -1, GAMEBIT_WC_MusicLatch0CD0, MUSICTRIG_new_ice_race);
     GameBitLatch_Update(&state->gameBitLatch, 0x40, -1, -1, GAMEBIT_SHRINE_MUSIC_LOCK, MUSICTRIG_PU3_Adventure_c4);
-    flag = 0;
-    if (mainGetBit(GAMEBIT_WC_PushBlockTimerActive) == 0 && (mainGetBit(GAMEBIT_WC_StopwatchEnabled) != 0 || gameTimerIsRunning() != 0)) {
-        flag = 1;
+
+    countdownRunning = 0;
+    if (mainGetBit(GAMEBIT_WC_BeaconTimerActive) == 0 &&
+        (mainGetBit(GAMEBIT_WC_StopwatchEnabled) != 0 || gameTimerIsRunning() != 0)) {
+        countdownRunning = 1;
     }
-    mainSetBits(GAMEBIT_CountdownTimerRunning, flag);
-    GameBitLatch_Update(&state->gameBitLatch, 0x80, -1, -1, GAMEBIT_CountdownTimerRunning, 0xaf);
+    mainSetBits(GAMEBIT_CountdownTimerRunning, countdownRunning);
+    GameBitLatch_Update(&state->gameBitLatch, 0x80, -1, -1, GAMEBIT_CountdownTimerRunning, MUSICTRIG_CRF_Treasure);
 }
 
 void wclevelcont_update(GameObject* obj) {
-    WcLevelControlState* state = obj->extra;
+    WCLevelContState* state = obj->extra;
     f32 sunTime;
 
 #if !defined(VERSION_GSAE01) && !defined(VERSION_GSAJ01)
-    if (state->messageTimer > 0.0f) {
+    if (state->areaTitleTimer > 0.0f) {
         gameTextSetColor(0xff, 0xff, 0xff, 0xff);
-        gameTextShow(WCLEVELCONT_TILE_MESSAGE_TEXT_ID);
-        state->messageTimer -= timeDelta;
-        if (state->messageTimer < 0.0f) {
-            state->messageTimer = 0.0f;
+        gameTextShow(WC_AREA_TITLE_TEXT_ID);
+        state->areaTitleTimer -= timeDelta;
+        if (state->areaTitleTimer < 0.0f) {
+            state->areaTitleTimer = 0.0f;
         }
     }
 #endif
     if (obj->userData1 == 0) {
-        if (mainGetBit(GAMEBIT_WC_MagicCaveRelated0E05) == 0) {
-            getEnvfxActImmediately(obj, obj, WCLEVELCONT_ENVFX_A, 0);
-            getEnvfxActImmediately(obj, obj, WCLEVELCONT_ENVFX_B, 0);
-            getEnvfxActImmediately(obj, obj, WCLEVELCONT_ENVFX_C, 0);
-            getEnvfxActImmediately(obj, obj, WCLEVELCONT_ENVFX_D, 0);
+        if (mainGetBit(GAMEBIT_WC_EnvironmentInitialized) == 0) {
+            getEnvfxActImmediately(obj, obj, WC_ENVFX_LIGHT_0, 0);
+            getEnvfxActImmediately(obj, obj, WC_ENVFX_LIGHT_1, 0);
+            getEnvfxActImmediately(obj, obj, WC_ENVFX_CLOUD_ACTION, 0);
+            getEnvfxActImmediately(obj, obj, WC_ENVFX_SKY2, 0);
             skySetLightIndex(0, 0.0f);
-            mainSetBits(GAMEBIT_WC_MagicCaveRelated0E05, 1);
+            mainSetBits(GAMEBIT_WC_EnvironmentInitialized, 1);
         }
         obj->userData1 = 1;
     }
@@ -735,56 +693,51 @@ void wclevelcont_update(GameObject* obj) {
 }
 
 void wclevelcont_init(GameObject* obj) {
-    WcLevelControlState* state = obj->extra;
-    u16 flags;
+    WCLevelContState* state = obj->extra;
 
     obj->animEventCallback = wclevelcont_seqFn;
-    mainSetBits(GAMEBIT_WC_PushBlockACount, 0);
-    memcpy(gWcTileGridA, gWcTileGridAInitial.g, 0x40);
-    mainSetBits(GAMEBIT_WC_PushBlockBCount, 0);
-    memcpy(gWcTileGridB, gWcTileGridBInitial.g, 0x40);
+    mainSetBits(GAMEBIT_WC_SunPushBlockCount, 0);
+    memcpy(gWcSunTileGrid, gWcSunTileGridInitial, sizeof(WCTileGrid));
+    mainSetBits(GAMEBIT_WC_MoonPushBlockCount, 0);
+    memcpy(gWcMoonTileGrid, gWcMoonTileGridInitial, sizeof(WCTileGrid));
 #if !defined(VERSION_GSAE01) && !defined(VERSION_GSAJ01)
-    state->messageTimer = WCLEVELCONT_TILE_MESSAGE_FRAMES;
+    state->areaTitleTimer = WC_AREA_TITLE_FRAMES;
 #endif
-    if (mainGetBit(GAMEBIT_WC_TimedPuzzleBSolved) != 0) {
-        state->completionFlags |= WCLEVELCTL_FLAG_PUZZLE_B;
+    if (mainGetBit(GAMEBIT_WC_MoonBeaconLit) != 0) {
+        state->flags |= WCLEVELCTL_FLAG_MOON_BEACON;
     }
-    if (mainGetBit(GAMEBIT_WC_TimedPuzzleASolved) != 0) {
-        state->completionFlags |= WCLEVELCTL_FLAG_PUZZLE_A;
+    if (mainGetBit(GAMEBIT_WC_SunBeaconLit) != 0) {
+        state->flags |= WCLEVELCTL_FLAG_SUN_BEACON;
     }
-    if (mainGetBit(GAMEBIT_WC_PushBlockBSolved) != 0) {
-        state->completionFlags |= WCLEVELCTL_FLAG_TILE_B;
+    if (mainGetBit(GAMEBIT_WC_MoonPushBlockSolved) != 0) {
+        state->flags |= WCLEVELCTL_FLAG_MOON_GRID;
     }
-    if (mainGetBit(GAMEBIT_WC_PushBlockASolved) != 0) {
-        state->completionFlags |= WCLEVELCTL_FLAG_TILE_A;
+    if (mainGetBit(GAMEBIT_WC_SunPushBlockSolved) != 0) {
+        state->flags |= WCLEVELCTL_FLAG_SUN_GRID;
     }
-    if (mainGetBit(GAMEBIT_WC_TrexChallengeComplete) != 0) {
-        state->completionFlags |= WCLEVELCTL_FLAG_TREX;
+    if (mainGetBit(GAMEBIT_WC_SunRunComplete) != 0) {
+        state->flags |= WCLEVELCTL_FLAG_SUN_RUN;
     }
-    if (mainGetBit(GAMEBIT_WC_AllSwitchesActivated) != 0) {
-        state->completionFlags |= WCLEVELCTL_FLAG_SWITCHES;
+    if (mainGetBit(GAMEBIT_WC_SunThreeBlocksSolved) != 0) {
+        state->flags |= WCLEVELCTL_FLAG_SUN_BLOCKS;
     }
-    if (mainGetBit(GAMEBIT_WC_FinalPuzzleComplete) != 0) {
-        state->completionFlags |= WCLEVELCTL_FLAG_FINAL;
+    if (mainGetBit(GAMEBIT_WC_MoonRunComplete) != 0) {
+        state->flags |= WCLEVELCTL_FLAG_MOON_RUN;
     }
     if (mainGetBit(GAMEBIT_WC_FinalSequenceComplete) != 0) {
-        state->completionFlags |= WCLEVELCTL_FLAG_EXTRA;
+        state->flags |= WCLEVELCTL_FLAG_FINAL_SEQUENCE;
     }
-    flags = state->completionFlags;
-    if (flags & WCLEVELCTL_FLAG_EXTRA) {
+    if (state->flags & WCLEVELCTL_FLAG_FINAL_SEQUENCE) {
         state->mode = WCLEVELCTL_MODE_DONE;
-    } else if ((flags & WCLEVELCTL_FLAG_PUZZLE_A) && (flags & WCLEVELCTL_FLAG_PUZZLE_B)) {
+    } else if ((state->flags & WCLEVELCTL_FLAG_SUN_BEACON) && (state->flags & WCLEVELCTL_FLAG_MOON_BEACON)) {
         state->mode = WCLEVELCTL_MODE_SEQUENCE;
     }
     objAddObjectType(obj, WCLEVELCONT_OBJGROUP);
-    mainSetBits(GAMEBIT_WC_TrexLever1Activated, 1);
-    mainSetBits(GAMEBIT_WC_TrexLever2Activated, 1);
-    mainSetBits(GAMEBIT_WC_TrexLever3Activated, 1);
-    mainSetBits(GAMEBIT_WC_TrexLever4Activated, 1);
+    wclevelcont_setSunRunSwitches(1);
     (*gMapEventInterface)->getMapAct(obj->anim.mapEventSlot);
-    state->dialogueFlags.b40 = mainGetBit(GAMEBIT_WC_Switch1Activated);
-    state->dialogueFlags.b20 = mainGetBit(GAMEBIT_WC_Switch2Activated);
-    state->dialogueFlags.b18 = mainGetBit(GAMEBIT_WC_Switch3Activated);
+    state->sunBlockChimes.block1 = mainGetBit(GAMEBIT_WC_SunBlock1Locked);
+    state->sunBlockChimes.block2 = mainGetBit(GAMEBIT_WC_SunBlock2Locked);
+    state->sunBlockChimes.block3 = mainGetBit(GAMEBIT_WC_SunBlock3Locked);
 }
 
 void wclevelcont_release(void) {
@@ -793,74 +746,54 @@ void wclevelcont_release(void) {
 void wclevelcont_initialise(void) {
 }
 
-WcTileGrid gWcTileGridAInitial = {{
-    {0, 0, 0, 0, 0, 0, 8, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 4, 0, 0, 0},
-    {0, 2, 0, 0, 0, 0, 3, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 7},
-    {0, 0, 0, 0, 6, 0, 0, 0},
-    {0, 5, 0, 0, 1, 0, 0, 0},
-}};
-WcTileGrid gWcTileGridASolved = {{
-    {0, 0, 0, 0, 0, 0, 4, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 3},
-    {0, 0, 0, 0, 2, 0, 0, 0},
-    {0, 1, 0, 0, 0, 0, 0, 0},
-}};
-WcTileGrid gWcTileGridBInitial = {{
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 1, 5, 0, 0, 2, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 3},
-    {0, 0, 0, 0, 0, 0, 6, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 7},
-    {0, 8, 0, 0, 4, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},
-}};
-WcTileGrid gWcTileGridBSolved = {{
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 1, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 2, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 3},
-    {0, 4, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0},
-}};
+/* Rows are indexed by world X, columns by world Z. */
+WCTileGrid gWcSunTileGridInitial = {
+    {0, 0, 0, 0, 0, 0, 8, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 4, 0, 0, 0}, {0, 2, 0, 0, 0, 0, 3, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 7}, {0, 0, 0, 0, 6, 0, 0, 0}, {0, 5, 0, 0, 1, 0, 0, 0},
+};
+
+WCTileGrid gWcSunTileGridSolved = {
+    {0, 0, 0, 0, 0, 0, 4, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 3}, {0, 0, 0, 0, 2, 0, 0, 0}, {0, 1, 0, 0, 0, 0, 0, 0},
+};
+
+WCTileGrid gWcMoonTileGridInitial = {
+    {0, 0, 0, 0, 0, 0, 0, 0}, {0, 1, 5, 0, 0, 2, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 3}, {0, 0, 0, 0, 0, 0, 6, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 7}, {0, 8, 0, 0, 4, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},
+};
+
+WCTileGrid gWcMoonTileGridSolved = {
+    {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 1, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 2, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 3}, {0, 4, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0},
+};
 
 ObjectDescriptor24 gWCLevelContObjDescriptor = {
     0,
     0,
     0,
     OBJECT_DESCRIPTOR_FLAGS_24_SLOTS,
-    (ObjectDescriptorCallback)wclevelcont_initialise,
-    (ObjectDescriptorCallback)wclevelcont_release,
+    wclevelcont_initialise,
+    wclevelcont_release,
     0,
     (ObjectDescriptorCallback)wclevelcont_init,
     (ObjectDescriptorCallback)wclevelcont_update,
-    (ObjectDescriptorCallback)wclevelcont_hitDetect,
+    wclevelcont_hitDetect,
     (ObjectDescriptorCallback)wclevelcont_render,
     (ObjectDescriptorCallback)wclevelcont_free,
     (ObjectDescriptorCallback)wclevelcont_getObjectTypeId,
-    (ObjectDescriptorExtraSizeCallback)wclevelcont_getExtraSize,
-    (ObjectDescriptorCallback)wclevelcont_tileAToWorldPos,
-    (ObjectDescriptorCallback)wclevelcont_worldPosToTileA,
-    (ObjectDescriptorCallback)wclevelcont_setTileA,
-    (ObjectDescriptorCallback)wclevelcont_getTileA,
-    (ObjectDescriptorCallback)wclevelcont_getInitialTileXYA,
-    (ObjectDescriptorCallback)wclevelcont_getSolvedTileXYA,
-    (ObjectDescriptorCallback)wclevelcont_traceMoveA,
-    (ObjectDescriptorCallback)wclevelcont_tileBToWorldPos,
-    (ObjectDescriptorCallback)wclevelcont_worldPosToTileB,
-    (ObjectDescriptorCallback)wclevelcont_setTileB,
-    (ObjectDescriptorCallback)wclevelcont_getTileB,
-    (ObjectDescriptorCallback)wclevelcont_getInitialTileXYB,
-    (ObjectDescriptorCallback)wclevelcont_getSolvedTileXYB,
-    (ObjectDescriptorCallback)wclevelcont_traceMoveB,
+    wclevelcont_getExtraSize,
+    (ObjectDescriptorCallback)wclevelcont_sunTileToWorldPos,
+    (ObjectDescriptorCallback)wclevelcont_worldPosToSunTile,
+    (ObjectDescriptorCallback)wclevelcont_setSunTile,
+    (ObjectDescriptorCallback)wclevelcont_getSunTile,
+    (ObjectDescriptorCallback)wclevelcont_getInitialSunTileXY,
+    (ObjectDescriptorCallback)wclevelcont_getSolvedSunTileXY,
+    (ObjectDescriptorCallback)wclevelcont_traceSunMove,
+    (ObjectDescriptorCallback)wclevelcont_moonTileToWorldPos,
+    (ObjectDescriptorCallback)wclevelcont_worldPosToMoonTile,
+    (ObjectDescriptorCallback)wclevelcont_setMoonTile,
+    (ObjectDescriptorCallback)wclevelcont_getMoonTile,
+    (ObjectDescriptorCallback)wclevelcont_getInitialMoonTileXY,
+    (ObjectDescriptorCallback)wclevelcont_getSolvedMoonTileXY,
+    (ObjectDescriptorCallback)wclevelcont_traceMoonMove,
 };

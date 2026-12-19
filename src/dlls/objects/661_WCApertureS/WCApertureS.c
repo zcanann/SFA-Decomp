@@ -1,265 +1,229 @@
 /*
- * WCApertureS (DLL 661) - a glowing aperture / portal panel in the
- * Walled City (WC) that opens when the player frames it through a specific
- * camera. setup->armBit / openBit are game bits that persist and restore
- * state->mode across loads. state->mode: CLOSED waits for armBit; ARMED
- * waits until the camera mode and player state match, then fades the panel
- * to opaque, and if the FOV is tight enough and the object carries the
- * accept flag it sets openBit and goes OPEN. Alpha eases toward
- * state->targetAlpha each tick. A ModelLightStruct glow is created at init
- * and enabled while alpha is high; while OPEN, hitDetect spawns a partfx.
- * The ARM mode is also raised by interactCallback. Camera/player/partfx
- * numeric meanings are inferred.
+ * WCApertureS (DLL 661) controls the distant Sun and Moon Temple targets.
+ * From the viewing spot just ahead of the upper lift landing, the player
+ * looks through the aperture and zooms in on the glowing target to solve it.
  */
-#include "main/dll/partfx_interface.h"
-#include "main/camera_interface.h"
+#include "dlls/objects/661_WCApertureS.h"
+
+#include "game/objects/object.h"
 #include "main/camera.h"
+#include "main/camera_interface.h"
+#include "main/dll/dll_0044_cameramodeviewfinder.h"
+#include "main/dll/partfx_interface.h"
 #include "main/dll/player_api.h"
 #include "main/frame_timing.h"
 #include "main/gamebits.h"
-#include "main/dll/WC/dll_0295_wcapertures.h"
-#include "sys/objects.h"
 #include "main/model.h"
 #include "main/object_render.h"
 #include "main/objseq.h"
-#include "main/model_light.h"
+#include "sys/objects.h"
 
+enum WCApertureMode {
+    WCAPERTURES_MODE_INACTIVE = 0,
+    WCAPERTURES_MODE_ARMED = 1,
+    WCAPERTURES_MODE_SOLVED = 2,
+};
 
-#define WCAPERTURES_EXTRA_SIZE        8
-#define WCAPERTURES_RENDER_TYPE_BASE  0x400
-#define WCAPERTURES_RENDER_TYPE_SHIFT 0xb
+enum WCApertureModel {
+    WCAPERTURES_MODEL_SUN = 0,
+    WCAPERTURES_MODEL_MOON = 1,
+};
 
-#define WCAPERTURES_MODE_CLOSED 0
-#define WCAPERTURES_MODE_ARMED  1
-#define WCAPERTURES_MODE_OPEN   2
+enum WCApertureFlags {
+    WCAPERTURES_FLAG_VISIBLE = 1,
+};
 
-#define WCAPERTURES_FLAG_VISIBLE           1
-#define WCAPERTURES_INITIAL_ALPHA          1
-#define WCAPERTURES_ALPHA_OPAQUE           255
-#define WCAPERTURES_ALPHA_STEP_SHIFT       2
-#define WCAPERTURES_LIGHT_ENABLE_THRESHOLD 128
+/* A 47-by-47 patch of floor in each temple. */
+enum WCApertureSurface {
+    WCAPERTURES_SURFACE_VIEWING_SPOT = 0x21,
+};
 
-#define WCAPERTURES_CALLBACK_ARM 1
+static void wcapertures_spawnParticles(GameObject* obj, f32 velocityX, f32 velocityY) {
+    PartFxSpawnParams params;
+    Vec3f velocity;
 
-#define WCAPERTURES_PARTFX_OPEN           0x805
-#define WCAPERTURES_PARTFX_KIND           2
-#define WCAPERTURES_PARTFX_INVALID_HANDLE -1
+    /* Effect 0x805 uses gold particles for the sun and blue for the moon. */
+    if (obj->anim.bankIndex == WCAPERTURES_MODEL_SUN) {
+        params.arg1 = 1;
+    } else {
+        params.arg1 = 0;
+    }
+    velocity.x = velocityX;
+    velocity.y = velocityY;
+    velocity.z = 0.0f;
+    (*gPartfxInterface)->spawnEffect(obj, 0x805, &params, PARTFXFLAG_2, -1, &velocity);
+}
 
-#define WCAPERTURES_CAMERA_MODE        68
-#define WCAPERTURES_PLAYER_STATE       33
-
-#define WCAPERTURES_LIGHT_KIND    2
-#define WCAPERTURES_LIGHT_BLUE_LO 0x4d
-#define WCAPERTURES_LIGHT_BLUE_HI 0x96
-
-int wcapertures_interactCallback(GameObject* obj, int unused, ObjSeqState* animUpdate)
-{
+int wcapertures_animEventCallback(GameObject* obj, int unused, ObjSeqState* seq) {
     int i;
-    WCAperturesState* state = obj->extra;
+    WCApertureState* state = obj->extra;
 
-    for (i = 0; i < animUpdate->eventCount; i++)
-    {
-        if (animUpdate->eventIds[i] == WCAPERTURES_CALLBACK_ARM)
+    for (i = 0; i < seq->eventCount; i++) {
+        if (seq->eventIds[i] == 1) {
             state->mode = WCAPERTURES_MODE_ARMED;
+        }
     }
     return 0;
 }
 
-int wcapertures_getExtraSize(void)
-{
-    return sizeof(WCAperturesState);
+int wcapertures_getExtraSize(void) {
+    return sizeof(WCApertureState);
 }
 
-int wcapertures_getObjectTypeId(GameObject* obj)
-{
-    ObjAnimComponent* objAnim = &obj->anim;
-    int modelIndex = ((WCAperturesSetup*)obj->anim.placementData)->modelIndex;
-    int modelCount = objAnim->modelInstance->modelCount;
+int wcapertures_getObjectTypeId(GameObject* obj) {
+    WCApertureSetup* setup = (WCApertureSetup*)obj->anim.placementData;
+    int modelIndex = setup->modelIndex;
 
-    if (modelIndex >= modelCount)
-    {
+    if (modelIndex >= obj->anim.modelInstance->modelCount) {
         modelIndex = 0;
     }
-    return (modelIndex << WCAPERTURES_RENDER_TYPE_SHIFT) | WCAPERTURES_RENDER_TYPE_BASE;
+
+    return (modelIndex << 11) | 0x0400;
 }
 
-void wcapertures_free(GameObject* obj)
-{
-    WCAperturesState* state = obj->extra;
-    ModelLight* light = state->light;
+void wcapertures_free(GameObject* obj) {
+    WCApertureState* state = obj->extra;
 
-    if (light != NULL)
-    {
-        ModelLightStruct_free(light);
+    if (state->light != NULL) {
+        ModelLightStruct_free(state->light);
     }
 }
 
-const f32 gWcAperturesZero[] = {0.0f};
-
-void wcapertures_render(GameObject* obj, int p2, int p3, int p4, int p5, s8 visible)
-{
-    WCAperturesState* state = obj->extra;
+void wcapertures_render(GameObject* obj, int p2, int p3, int p4, int p5, s8 visible) {
+    WCApertureState* state = obj->extra;
     ModelLight* light;
 
-    if (visible != 0)
-    {
+    if (visible != 0) {
         state->flags |= WCAPERTURES_FLAG_VISIBLE;
-    }
-    else
-    {
+    } else {
         state->flags &= ~WCAPERTURES_FLAG_VISIBLE;
     }
+
     light = state->light;
-    if (light != NULL && light->glowType != 0 && light->enabled != 0)
-    {
+    if (light != NULL && light->glowType != 0 && light->enabled != 0) {
         queueGlowRender(light);
     }
-    if (visible != 0)
-    {
+
+    if (visible != 0) {
         objRenderModelAndHitVolumes(obj, p2, p3, p4, p5, 1.0f);
     }
 }
 
-void wcapertures_hitDetect(GameObject* obj)
-{
-    ObjAnimComponent* objAnim = &obj->anim;
-    WCAperturesState* state = obj->extra;
+void wcapertures_hitDetect(GameObject* obj) {
+    WCApertureState* state = obj->extra;
 
-    if (state->mode == WCAPERTURES_MODE_OPEN)
-    {
-        PartFxSpawnParams ev;
-        f32 col[3];
-
-        if (objAnim->bankIndex == 0)
-            ev.arg1 = 1;
-        else
-            ev.arg1 = 0;
-        col[0] = 5.0f;
-        col[1] = -0.788130045f;
-        col[2] = gWcAperturesZero[0];
-        (*gPartfxInterface)
-            ->spawnEffect(obj, WCAPERTURES_PARTFX_OPEN, &ev, WCAPERTURES_PARTFX_KIND, WCAPERTURES_PARTFX_INVALID_HANDLE,
-                          col);
+    if (state->mode == WCAPERTURES_MODE_SOLVED) {
+        wcapertures_spawnParticles(obj, 5.0f, -0.788130045f);
     }
-    if (state->light != NULL)
+
+    if (state->light != NULL) {
         modelLightStruct_updateGlowAlpha(state->light);
+    }
 }
 
-void wcapertures_update(GameObject* obj)
-{
-    ObjAnimComponent* objAnim = &obj->anim;
-    WCAperturesSetup* setup = (WCAperturesSetup*)obj->anim.placementData;
-    WCAperturesState* state = obj->extra;
+void wcapertures_update(GameObject* obj) {
+    WCApertureSetup* setup = (WCApertureSetup*)obj->anim.placementData;
+    WCApertureState* state = obj->extra;
     GameObject* player = Obj_GetPlayerObject();
-    ModelLight* light;
-    int alpha, target;
+    int alpha;
+    int target;
 
     state->targetAlpha = 0;
-    switch (state->mode)
-    {
-    case WCAPERTURES_MODE_OPEN:
+    switch (state->mode) {
+    case WCAPERTURES_MODE_SOLVED:
         state->targetAlpha = 0;
         break;
-    case WCAPERTURES_MODE_CLOSED:
-        if (mainGetBit(setup->armBit) != 0)
-        {
+    case WCAPERTURES_MODE_INACTIVE:
+        if (mainGetBit(setup->armedBit) != 0) {
             state->mode = WCAPERTURES_MODE_ARMED;
         }
         break;
     case WCAPERTURES_MODE_ARMED:
-        if ((*gCameraInterface)->getMode() == WCAPERTURES_CAMERA_MODE &&
-            playerGetSurfaceType(player) == WCAPERTURES_PLAYER_STATE)
-        {
-            state->targetAlpha = WCAPERTURES_ALPHA_OPAQUE;
-            if (Camera_GetFovY() <= 6.0f && (obj->objectFlags & OBJECT_OBJFLAG_RENDERED))
-            {
-                mainSetBits(setup->openBit, 1);
-                state->mode = WCAPERTURES_MODE_OPEN;
+        if ((*gCameraInterface)->getMode() == CAMERA_MODE_VIEWFINDER_RESOURCE_ID &&
+            playerGetSurfaceType(player) == WCAPERTURES_SURFACE_VIEWING_SPOT) {
+            state->targetAlpha = 255;
+            if (Camera_GetFovY() <= 6.0f && (obj->objectFlags & OBJECT_OBJFLAG_RENDERED)) {
+                mainSetBits(setup->solvedBit, 1);
+                state->mode = WCAPERTURES_MODE_SOLVED;
             }
         }
         break;
     }
-    alpha = objAnim->alpha;
+
+    alpha = obj->anim.alpha;
     target = state->targetAlpha;
-    if (alpha < target)
-    {
-        int v = alpha + (framesThisStep << WCAPERTURES_ALPHA_STEP_SHIFT);
-        if (v > target)
-        {
-            v = target;
-        }
-        objAnim->alpha = v;
+    if (alpha < target) {
+        int nextAlpha = alpha + (framesThisStep << 2);
+        obj->anim.alpha = nextAlpha > target ? target : nextAlpha;
+    } else if (alpha > target) {
+        int nextAlpha = alpha - (framesThisStep << 2);
+        obj->anim.alpha = nextAlpha < target ? target : nextAlpha;
     }
-    else if (alpha > target)
-    {
-        int v = alpha - (framesThisStep << WCAPERTURES_ALPHA_STEP_SHIFT);
-        if (v < target)
-        {
-            v = target;
-        }
-        objAnim->alpha = v;
-    }
-    light = state->light;
-    if (light != NULL)
-    {
-        if (objAnim->alpha > WCAPERTURES_LIGHT_ENABLE_THRESHOLD)
-        {
-            modelLightStruct_setEnabled(light, 1, 1.0f);
-        }
-        else
-        {
-            modelLightStruct_setEnabled(light, 0, 1.0f);
+
+    if (state->light != NULL) {
+        if (obj->anim.alpha > 128) {
+            modelLightStruct_setEnabled(state->light, 1, 1.0f);
+        } else {
+            modelLightStruct_setEnabled(state->light, 0, 1.0f);
         }
     }
 }
 
-void wcapertures_init(GameObject* obj, WCAperturesSetup* setup)
-{
-    ObjAnimComponent* objAnim = &obj->anim;
-    WCAperturesState* state = obj->extra;
+void wcapertures_init(GameObject* obj, WCApertureSetup* setup) {
+    WCApertureState* state = obj->extra;
 
-    obj->anim.rotX = (s16)(setup->type << 8);
-    obj->animEventCallback = wcapertures_interactCallback;
-    objAnim->bankIndex = setup->modelIndex;
-    if (objAnim->bankIndex >= objAnim->modelInstance->modelCount)
-        objAnim->bankIndex = 0;
-    if (mainGetBit(setup->armBit) != 0)
-    {
-        if (mainGetBit(setup->openBit) != 0)
-            state->mode = WCAPERTURES_MODE_OPEN;
-        else
+    obj->anim.rotX = setup->rotXByte << 8;
+    obj->animEventCallback = wcapertures_animEventCallback;
+    obj->anim.bankIndex = setup->modelIndex;
+    if (obj->anim.bankIndex >= obj->anim.modelInstance->modelCount) {
+        obj->anim.bankIndex = 0;
+    }
+
+    if (mainGetBit(setup->armedBit) != 0) {
+        if (mainGetBit(setup->solvedBit) != 0) {
+            state->mode = WCAPERTURES_MODE_SOLVED;
+        } else {
             state->mode = WCAPERTURES_MODE_ARMED;
+        }
     }
-    objAnim->alpha = WCAPERTURES_INITIAL_ALPHA;
-    state->targetAlpha = WCAPERTURES_ALPHA_OPAQUE;
+
+    obj->anim.alpha = 1;
+    state->targetAlpha = 255;
     ObjModel_SetPostRenderCallback(Obj_GetActiveModel(obj), postRenderSetAlphaBlendState);
+
     state->light = objCreateLight(obj, 1);
-    if (state->light != NULL)
-    {
-        modelLightStruct_setLightKind(state->light, WCAPERTURES_LIGHT_KIND);
-        if (objAnim->bankIndex == 0)
-            modelLightStruct_setupGlow(state->light, 0, 0xff, 0xff, WCAPERTURES_LIGHT_BLUE_LO,
-                                       WCAPERTURES_LIGHT_BLUE_HI, 30.0f);
-        else
-            modelLightStruct_setupGlow(state->light, 0, WCAPERTURES_LIGHT_BLUE_LO, WCAPERTURES_LIGHT_BLUE_LO, 0xff,
-                                       0xff, 30.0f);
-        modelLightStruct_setGlowProjectionRadius(state->light, 20.0f);
+    if (state->light == NULL) {
+        return;
     }
+
+    modelLightStruct_setLightKind(state->light, MODEL_LIGHT_KIND_POINT);
+    if (obj->anim.bankIndex == WCAPERTURES_MODEL_SUN) {
+        modelLightStruct_setupGlow(state->light, 0, 255, 255, 77, 150, 30.0f);
+    } else {
+        modelLightStruct_setupGlow(state->light, 0, 77, 77, 255, 255, 30.0f);
+    }
+    modelLightStruct_setGlowProjectionRadius(state->light, 20.0f);
 }
 
-void wcapertures_release(void)
-{
+void wcapertures_release(void) {
 }
 
-void wcapertures_initialise(void)
-{
+void wcapertures_initialise(void) {
 }
 
 ObjectDescriptor gWCApertureSObjDescriptor = {
-    0, 0, 0, OBJECT_DESCRIPTOR_FLAGS_10_SLOTS,
-    (ObjectDescriptorCallback)wcapertures_initialise, (ObjectDescriptorCallback)wcapertures_release, 0,
-    (ObjectDescriptorCallback)wcapertures_init, (ObjectDescriptorCallback)wcapertures_update,
-    (ObjectDescriptorCallback)wcapertures_hitDetect, (ObjectDescriptorCallback)wcapertures_render,
-    (ObjectDescriptorCallback)wcapertures_free, (ObjectDescriptorCallback)wcapertures_getObjectTypeId,
+    0,
+    0,
+    0,
+    OBJECT_DESCRIPTOR_FLAGS_10_SLOTS,
+    wcapertures_initialise,
+    wcapertures_release,
+    0,
+    (ObjectDescriptorCallback)wcapertures_init,
+    (ObjectDescriptorCallback)wcapertures_update,
+    (ObjectDescriptorCallback)wcapertures_hitDetect,
+    (ObjectDescriptorCallback)wcapertures_render,
+    (ObjectDescriptorCallback)wcapertures_free,
+    (ObjectDescriptorCallback)wcapertures_getObjectTypeId,
     wcapertures_getExtraSize,
 };

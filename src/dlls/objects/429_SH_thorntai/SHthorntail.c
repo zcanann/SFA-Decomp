@@ -6,6 +6,7 @@
 #include "main/frustum.h"
 #include "main/frame_timing.h"
 #include "main/audio/sfx.h"
+#include "main/audio/sfx_trigger_ids.h"
 #include "dlls/object_descriptor.h"
 #include "sys/objects.h"
 #include "main/objtype.h"
@@ -231,7 +232,8 @@ Vec gSHthorntailPathPoints[SHTHORNTAIL_PATH_POINT_COUNT] = {
 
 f32 gSHthorntailPathRadii[SHTHORNTAIL_PATH_POINT_COUNT] = {0.0f, 0.0f, 0.0f, 0.0f};
 
-#define SHTHORNTAIL_HIT_REACT_ENTRY(moveId) {0x23F, 0x2C2, moveId, -1, 0, {0, 0, 0}, 0.01f, {0, 0, 0, 0}}
+#define SHTHORNTAIL_HIT_REACT_ENTRY(moveId) \
+    {SFXTRIG_stftest_var, SFXTRIG_foot_splash_bump, moveId, -1, 0, {0, 0, 0}, 0.01f, {0, 0, 0, 0}}
 
 ObjHitReactEntry gSHthorntailHitReactEntries[SHTHORNTAIL_HIT_REACT_ENTRY_COUNT] = {
     SHTHORNTAIL_HIT_REACT_ENTRY(8), SHTHORNTAIL_HIT_REACT_ENTRY(8), SHTHORNTAIL_HIT_REACT_ENTRY(8),

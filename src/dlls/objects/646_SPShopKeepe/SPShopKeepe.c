@@ -576,15 +576,15 @@ int ShopKeeper_handlePromptChoice(GameObject* obj, void* param2, int dispatch)
             state->priceShown = (s16)(state->price >> 1);
         }
         cv = state->priceShown;
-        texture = objFindTexture((GameObject*)(obj), SHOPKEEPER_ONES_TEXTURE_SLOT, 0);
-        texture->textureId = (cv % 10) << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
-        texture = objFindTexture((GameObject*)(obj), SHOPKEEPER_TENS_TEXTURE_SLOT, 0);
-        texture->textureId = ((cv / 10) % 10) << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
+        texture = objFindTexture(obj, SHOPKEEPER_ONES_TEXTURE_SLOT, 0);
+        texture->frameFixed = (cv % 10) << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
+        texture = objFindTexture(obj, SHOPKEEPER_TENS_TEXTURE_SLOT, 0);
+        texture->frameFixed = ((cv / 10) % 10) << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
         cv /= 100;
         if (cv > SHOPKEEPER_MAX_DIGIT)
             cv = SHOPKEEPER_MAX_DIGIT;
-        texture = objFindTexture((GameObject*)(obj), SHOPKEEPER_HUNDREDS_TEXTURE_SLOT, 0);
-        texture->textureId = cv << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
+        texture = objFindTexture(obj, SHOPKEEPER_HUNDREDS_TEXTURE_SLOT, 0);
+        texture->frameFixed = cv << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
     }
     else if (dispatch == SHOPKEEPER_PROMPT_ADJUST_AMOUNT)
     {
@@ -614,14 +614,14 @@ int ShopKeeper_handlePromptChoice(GameObject* obj, void* param2, int dispatch)
         {
             cv = state->amount;
             texture = objFindTexture((GameObject*)(obj), SHOPKEEPER_ONES_TEXTURE_SLOT, 0);
-            texture->textureId = (cv % 10) << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
+            texture->frameFixed = (cv % 10) << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
             texture = objFindTexture((GameObject*)(obj), SHOPKEEPER_TENS_TEXTURE_SLOT, 0);
-            texture->textureId = ((cv / 10) % 10) << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
+            texture->frameFixed = ((cv / 10) % 10) << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
             cv /= 100;
             if (cv > SHOPKEEPER_MAX_DIGIT)
                 cv = SHOPKEEPER_MAX_DIGIT;
             texture = objFindTexture((GameObject*)(obj), SHOPKEEPER_HUNDREDS_TEXTURE_SLOT, 0);
-            texture->textureId = cv << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
+            texture->frameFixed = cv << SHOPKEEPER_DIGIT_TEXTURE_SHIFT;
         }
         btn = getButtonsJustPressed(0);
         if ((btn & SHOPKEEPER_BUTTON_CANCEL) != 0u)
@@ -770,16 +770,16 @@ int ShopKeeper_SeqFn(GameObject* obj, int unused, ObjSeqState* seq, s8 advance)
                 state->haggleCount = 0;
                 digit = state->price;
                 tex = objFindTexture(obj, 8, 0);
-                tex->textureId = (digit % 10) * 0x100;
+                tex->frameFixed = (digit % 10) * 0x100;
                 tex = objFindTexture(obj, 7, 0);
-                tex->textureId = ((digit / 10) % 10) * 0x100;
+                tex->frameFixed = ((digit / 10) % 10) * 0x100;
                 hundreds = digit / 100;
                 if (hundreds > 9)
                 {
                     hundreds = 9;
                 }
                 tex = objFindTexture(obj, 6, 0);
-                tex->textureId = hundreds << 8;
+                tex->frameFixed = hundreds << 8;
             }
             seq->movementState = 0;
             seq->conditionCallback = (ObjAnimSequenceConditionCallback)ShopKeeper_handlePromptChoice;
@@ -853,16 +853,16 @@ int ShopKeeper_SeqFn(GameObject* obj, int unused, ObjSeqState* seq, s8 advance)
             state->amount = 1;
             digit = state->amount;
             tex = objFindTexture(obj, 8, 0);
-            tex->textureId = (digit % 10) * 0x100;
+            tex->frameFixed = (digit % 10) * 0x100;
             tex = objFindTexture(obj, 7, 0);
-            tex->textureId = ((digit / 10) % 10) * 0x100;
+            tex->frameFixed = ((digit / 10) % 10) * 0x100;
             digit /= 100;
             if (digit > 9)
             {
                 digit = 9;
             }
             tex = objFindTexture(obj, 6, 0);
-            tex->textureId = digit << 8;
+            tex->frameFixed = digit << 8;
             break;
         }
     }

@@ -1398,7 +1398,7 @@ void ObjHits_CheckObjectHitVolumes(GameObject* objA, GameObject* objB, GameObjec
     }
     result = 0;
     if ((stateA->objectHitMask != 0) && (stateA->suppressOutgoingHits == 0)) {
-        if (objA->anim.classId == 1) {
+        if (objA->anim.classId == OBJECT_CLASS_PLAYER) {
             model = (ObjModel*)objA->anim.banks[objA->anim.bankIndex];
             sphereBufferIndex = (model->bufferFlags >> 2) & 1;
             if ((stateA->flags & OBJHITS_PRIORITY_STATE_HITBOX_BUFFER_CACHED) != 0) {
@@ -1438,13 +1438,13 @@ void ObjHits_CheckObjectHitVolumes(GameObject* objA, GameObject* objB, GameObjec
         if (((attA != NULL) && (result == 0)) && (mask = stateA->objectHitMask & 0xf, mask != 0)) {
             result = ObjHits_CheckHitVolumes(attA, objB, objA, 1, 0, mask, stateA->skeletonHitMask & 0xf);
         }
-        if ((result == 0) && (objA->anim.classId == 1)) {
+        if ((result == 0) && (objA->anim.classId == OBJECT_CLASS_PLAYER)) {
             ObjHits_OnPlayerHitVolumeMiss(objA, objB, attA, stateA, attStateA, dt);
         }
     }
     result = 0;
     if (((stateB->sourceMask & 0x80) == 0) && (stateB->objectHitMask != 0) && (stateB->suppressOutgoingHits == 0)) {
-        if (objB->anim.classId == 1) {
+        if (objB->anim.classId == OBJECT_CLASS_PLAYER) {
             model = (ObjModel*)objB->anim.banks[objB->anim.bankIndex];
             sphereBufferIndex = (model->bufferFlags >> 2) & 1;
             if ((stateB->flags & OBJHITS_PRIORITY_STATE_HITBOX_BUFFER_CACHED) != 0) {
@@ -1484,7 +1484,7 @@ void ObjHits_CheckObjectHitVolumes(GameObject* objA, GameObject* objB, GameObjec
         if (((attB != NULL) && (result == 0)) && (mask = stateB->objectHitMask & 0xf, mask != 0)) {
             result = ObjHits_CheckHitVolumes(attB, objA, objB, 1, 0, mask, stateB->skeletonHitMask & 0xf);
         }
-        if ((result == 0) && (objB->anim.classId == 1)) {
+        if ((result == 0) && (objB->anim.classId == OBJECT_CLASS_PLAYER)) {
             ObjHits_OnPlayerHitVolumeMiss(objB, objA, attB, stateB, attStateB, dt);
         }
     }
@@ -1549,7 +1549,7 @@ void ObjHits_ApplyPairResponse(GameObject* objA, GameObject* objB, f32 x, f32 y,
         localBy = y;
         localBz = z;
     }
-    if ((animA->classId == 1) && (stateA->lateralResponseWeight != 0) &&
+    if ((animA->classId == OBJECT_CLASS_PLAYER) && (stateA->lateralResponseWeight != 0) &&
         ((stateB->flags & OBJHITS_PRIORITY_STATE_IMMOVABLE) == 0)) {
         animA->localPosX -= localAx;
         animA->localPosY -= localAy;
@@ -1562,7 +1562,7 @@ void ObjHits_ApplyPairResponse(GameObject* objA, GameObject* objB, f32 x, f32 y,
             Obj_TransformLocalPointToWorld(animA->localPosX, animA->localPosY, animA->localPosZ, &animA->worldPosX,
                                            &animA->worldPosY, &animA->worldPosZ, animA->parent);
         }
-    } else if ((animB->classId == 1) && (stateB->lateralResponseWeight != 0) &&
+    } else if ((animB->classId == OBJECT_CLASS_PLAYER) && (stateB->lateralResponseWeight != 0) &&
                ((stateA->flags & OBJHITS_PRIORITY_STATE_IMMOVABLE) == 0)) {
         animB->localPosX += localBx;
         animB->localPosY += localBy;

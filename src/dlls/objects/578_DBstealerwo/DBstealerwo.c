@@ -1800,7 +1800,7 @@ void dbstealerworm_update(GameObject* obj) {
             obj->anim.localPosX = data->base.posX;
             obj->anim.localPosY = data->base.posY;
             obj->anim.localPosZ = data->base.posZ;
-            (*gObjectTriggerInterface)->runSequence(data->sequenceId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(data->sequenceId, obj, -1);
             obj->userData2 = 1;
         } else {
             if ((*gBaddieControlInterface)->isObjectValid(obj, blob, 0) == 0) {

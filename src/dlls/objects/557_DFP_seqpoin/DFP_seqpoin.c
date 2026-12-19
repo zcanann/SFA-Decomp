@@ -126,14 +126,14 @@ void DFP_seqpoint_update(GameObject* obj) {
     switch (state->triggerMode) {
     case DFPSEQPOINT_MODE_RADIUS:
         if (Vec_distance(&self->anim.worldPosX, &player->anim.worldPosX) < state->triggerRadius) {
-            (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
             state->doneLatch = 1;
         }
         break;
     case DFPSEQPOINT_MODE_GATE:
         gameBit = state->conditionGameBit;
         if (gameBit != -1 && mainGetBit(gameBit) != 0) {
-            (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
             state->doneLatch = 1;
         }
         break;
@@ -141,7 +141,7 @@ void DFP_seqpoint_update(GameObject* obj) {
         if (Vec_distance(&self->anim.worldPosX, &player->anim.worldPosX) < state->triggerRadius) {
             gameBit = state->conditionGameBit;
             if (gameBit != -1 && mainGetBit(gameBit) != 0) {
-                (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
                 state->doneLatch = 1;
             }
         }
@@ -150,7 +150,7 @@ void DFP_seqpoint_update(GameObject* obj) {
         if (Vec_distance(&self->anim.worldPosX, &player->anim.worldPosX) < state->triggerRadius) {
             gameBit = state->conditionGameBit;
             if (gameBit != -1 && mainGetBit(gameBit) == 0) {
-                (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
                 mainSetBits(state->conditionGameBit, 1);
                 state->doneLatch = 1;
             }
@@ -159,7 +159,7 @@ void DFP_seqpoint_update(GameObject* obj) {
     case DFPSEQPOINT_MODE_GATE_UNSET:
         gameBit = state->conditionGameBit;
         if (gameBit != -1 && mainGetBit(gameBit) == 0) {
-            (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
             mainSetBits(state->conditionGameBit, 1);
             state->doneLatch = 1;
         }
@@ -167,7 +167,7 @@ void DFP_seqpoint_update(GameObject* obj) {
     case DFPSEQPOINT_MODE_GATE_REPEAT:
         gameBit = state->conditionGameBit;
         if (gameBit != -1 && mainGetBit(gameBit) != 0) {
-            (*gObjectTriggerInterface)->runSequence(state->sequenceId, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(state->sequenceId, obj, -1);
         }
         break;
     }

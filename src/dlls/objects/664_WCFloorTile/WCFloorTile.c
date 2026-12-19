@@ -1,191 +1,171 @@
 /*
- * WCFloorTile (DLL 664) - a collapsing floor tile in the Walled City
- * (WC). The tile sits flush until armed: once its arm game bit is set it
- * watches its map block's hit entries for a triggering entry, then enters a
- * shake-and-fall phase (jittering rotY/rotZ, accelerating down velocityY)
- * while fading alpha toward zero with the drop distance. state->phase: 0
- * idle/armed-watch, 1 shaking/falling/fading, 2 fallen (alpha 0, collision
- * off), 3 restored (a second game bit snaps the tile back to its placement
- * Y, fades alpha back in and re-enables collision). On each phase change it
- * reports to the level controller. state->flags: 1|2 bookkeeping, 4 armed.
+ * WCFloorTile (DLL 664). The Moon Temple's 24 tiles shake and fall on contact once armed.
+ * The tile's hitbox ignores the shake. A separate set of intersection lines
+ * becomes active when the tile drops.
  */
-#include "dolphin/mtx.h"
+#include "dlls/objects/664_WCFloorTile.h"
+
+#include "game/objects/object.h"
+#include "main/audio/sfx_play_api.h"
+#include "main/audio/sfx_trigger_ids.h"
 #include "main/frame_timing.h"
 #include "main/gamebit_ids.h"
 #include "main/gamebits.h"
 #include "main/object_render.h"
-#include "main/dll/WC/dll_0298_wcfloortile.h"
-#include "main/dll/ARW/dll_029C_arwarwingbo.h"
-#include "main/audio/sfx_trigger_ids.h"
-#include "dlls/object_descriptor.h"
-#include "main/audio/sfx_play_legacy_api.h"
 #include "main/objhits.h"
 #include "main/track_dolphin_api.h"
 #include "main/vecmath.h"
 
+enum WcFloorTilePhase {
+    WCFLOORTILE_PHASE_IDLE = 0,
+    WCFLOORTILE_PHASE_FALLING = 1,
+    WCFLOORTILE_PHASE_FALLEN = 2,
+    WCFLOORTILE_PHASE_RESTORE = 3,
+};
 
-int wcfloortile_getExtraSize(void)
-{
-    return 8;
+enum WcFloorTileFlags {
+    WCFLOORTILE_LINES_ENABLED = 1,
+    WCFLOORTILE_LINES_DIRTY = 2,
+    WCFLOORTILE_ARMED = 4,
+};
+
+int wcfloortile_getExtraSize(void) {
+    return sizeof(WcFloorTileState);
 }
 
-int wcfloortile_getObjectTypeId(void)
-{
+int wcfloortile_getObjectTypeId(void) {
     return 0;
 }
 
-void wcfloortile_free(void)
-{
+void wcfloortile_free(void) {
 }
 
-void wcfloortile_render(GameObject* obj, int p2, int p3, int p4, int p5, s8 visible)
-{
-    if (visible != 0)
-    {
-        objRenderModelAndHitVolumes(obj, p2, p3, p4, p5, 1.0f);
+void wcfloortile_render(GameObject* obj, int p2, int p3, int p4, int p5, s8 visible) {
+    if (visible == 0) {
+        return;
+    }
+
+    objRenderModelAndHitVolumes(obj, p2, p3, p4, p5, 1.0f);
+}
+
+void wcfloortile_hitDetect(void) {
+}
+
+static inline void wcfloortile_updateLines(GameObject* obj, WcFloorTileState* state) {
+    WcFloorTileSetup* setup = (WcFloorTileSetup*)obj->anim.placementData;
+
+    /* Reapply the tile's line settings once the intersection table is ready. */
+    if (trackIntersectRebuildPending() != 0) {
+        state->flags |= WCFLOORTILE_LINES_DIRTY;
+    }
+
+    if ((state->flags & WCFLOORTILE_LINES_DIRTY) && trackIntersectRebuildPending() == 0) {
+        trackSetLinesEnabledByParam(setup->lineParam, obj->anim.parent, state->flags & WCFLOORTILE_LINES_ENABLED);
+        state->flags &= ~WCFLOORTILE_LINES_DIRTY;
     }
 }
 
-void wcfloortile_hitDetect(void)
-{
-}
-
-void wcfloortile_update(GameObject* obj)
-{
-    ObjAnimComponent* objAnim = &obj->anim;
+void wcfloortile_update(GameObject* obj) {
     WcFloorTileState* state = obj->extra;
-    int off;
     int i;
     WcFloorTileSetup* setup = (WcFloorTileSetup*)obj->anim.placementData;
 
-    if (mainGetBit(GAMEBIT_WC_FloorTilesReset) != 0)
-    {
+    if (mainGetBit(GAMEBIT_WC_MoonFloorTilesReset) != 0) {
         obj->anim.localPosY = setup->base.posY;
         state->phase = WCFLOORTILE_PHASE_RESTORE;
     }
-    switch (state->phase)
-    {
+
+    switch (state->phase) {
     case WCFLOORTILE_PHASE_IDLE:
     default:
-        if (state->flags & 4)
-        {
-            if (obj->anim.hitboxTransformState->contactObjectCount > 0)
-            {
-                f32 z = 0.0f;
-                for (i = 0, off = 0; i < obj->anim.hitboxTransformState->contactObjectCount; off += 4, i++)
-                {
-                    GameObject* e = *(GameObject**)((int)obj->anim.hitboxTransformState + off +
-                                                   offsetof(ObjHitboxTransformState, contactObjects));
-                    if (e->anim.classId == 1)
-                    {
-                        Sfx_PlayFromObject(obj, SFXTRIG_dn_boar1_c_c6);
-                        state->phase = WCFLOORTILE_PHASE_FALLING;
-                        state->shakeTime = z;
-                        obj->anim.velocityY = z;
-                    }
+        if (state->flags & WCFLOORTILE_ARMED) {
+            if (obj->anim.hitboxTransformState->contactObjectCount <= 0) {
+                break;
+            }
+            for (i = 0; i < obj->anim.hitboxTransformState->contactObjectCount; i++) {
+                GameObject* contact = obj->anim.hitboxTransformState->contactObjects[i];
+
+                if (contact->anim.classId == OBJECT_CLASS_PLAYER) {
+                    Sfx_PlayFromObject(obj, SFXTRIG_dn_boar1_c_c6);
+                    state->phase = WCFLOORTILE_PHASE_FALLING;
+                    state->shakeTime = 0.0f;
+                    obj->anim.velocityY = 0.0f;
                 }
             }
-        }
-        else if (mainGetBit(GAMEBIT_WC_FloorTileRelated0265) != 0)
-        {
-            state->flags |= 4;
+        } else if (mainGetBit(GAMEBIT_WC_MoonFloorTilesArmed) != 0) {
+            state->flags |= WCFLOORTILE_ARMED;
         }
         break;
-    case WCFLOORTILE_PHASE_FALLING:
+    case WCFLOORTILE_PHASE_FALLING: {
+        f32 dropDistance;
+        f32 alpha;
+
         state->shakeTime += timeDelta;
-        if (state->shakeTime > 120.0f)
-        {
-            state->flags |= 3;
+        if (state->shakeTime > 120.0f) {
+            state->flags |= WCFLOORTILE_LINES_ENABLED | WCFLOORTILE_LINES_DIRTY;
             state->shakeTime = 120.0f;
             obj->anim.velocityY = -0.1f * timeDelta + obj->anim.velocityY;
         }
-        state->shakeMag = 256.0f * (state->shakeTime / 120.0f);
-        obj->anim.rotY = randomGetRange(-state->shakeMag, state->shakeMag);
-        obj->anim.rotZ = randomGetRange(-state->shakeMag, state->shakeMag);
-        obj->anim.localPosY =
-            obj->anim.velocityY * timeDelta + obj->anim.localPosY;
-        {
-            f32 d = setup->base.posY - obj->anim.localPosY;
-            f32 alpha;
-            if (d < 50.0f)
-            {
-                alpha = 255.0f;
-            }
-            else if (d > 150.0f)
-            {
+
+        state->shakeAmplitude = 256.0f * (state->shakeTime / 120.0f);
+        obj->anim.rotY = randomGetRange(-state->shakeAmplitude, state->shakeAmplitude);
+        obj->anim.rotZ = randomGetRange(-state->shakeAmplitude, state->shakeAmplitude);
+        obj->anim.localPosY = obj->anim.velocityY * timeDelta + obj->anim.localPosY;
+
+        dropDistance = setup->base.posY - obj->anim.localPosY;
+        if (dropDistance < 50.0f) {
+            alpha = 255.0f;
+        } else if (dropDistance > 150.0f) {
+            alpha = 0.0f;
+        } else {
+            alpha = (dropDistance - 50.0f) / 100.0f;
+            alpha = 1.0f - alpha;
+            if (alpha > 1.0f) {
+                alpha = 1.0f;
+            } else if (alpha < 0.0f) {
                 alpha = 0.0f;
             }
-            else
-            {
-                alpha = (d - 50.0f) / 100.0f;
-                alpha = 1.0f - alpha;
-                if (alpha > 1.0f)
-                {
-                    alpha = 1.0f;
-                }
-                else if (alpha < 0.0f)
-                {
-                    alpha = 0.0f;
-                }
-                alpha *= 255.0f;
-            }
-            objAnim->alpha = (u8)(int)alpha;
+            alpha *= 255.0f;
         }
-        if (objAnim->alpha == 0)
-        {
+
+        obj->anim.alpha = (int)alpha;
+        if (obj->anim.alpha == 0) {
             state->phase = WCFLOORTILE_PHASE_FALLEN;
         }
         break;
-    case WCFLOORTILE_PHASE_FALLEN:
-        objAnim->alpha = 0;
-        ObjHits_DisableObject(obj);
-        state->flags |= 3;
-        break;
-    case WCFLOORTILE_PHASE_RESTORE:
-    {
-        f32 a = (f32)(u32)objAnim->alpha;
-        a += 8.0f * timeDelta;
-        if (a > 255.0f)
-        {
-            a = 255.0f;
-        }
-        objAnim->alpha = a;
     }
+    case WCFLOORTILE_PHASE_FALLEN:
+        obj->anim.alpha = 0;
+        ObjHits_DisableObject(obj);
+        state->flags |= WCFLOORTILE_LINES_ENABLED | WCFLOORTILE_LINES_DIRTY;
+        break;
+    case WCFLOORTILE_PHASE_RESTORE: {
+        f32 alpha = obj->anim.alpha;
+        alpha += 8.0f * timeDelta;
+        if (alpha > 255.0f) {
+            alpha = 255.0f;
+        }
+        obj->anim.alpha = alpha;
         ObjHits_EnableObject(obj);
         break;
     }
-    {
-        setup = (WcFloorTileSetup*)obj->anim.placementData;
-        if (trackIntersectRebuildPending() != 0)
-        {
-            state->flags |= 2;
-        }
-        if (state->flags & 2)
-        {
-            if (trackIntersectRebuildPending() == 0)
-            {
-                trackSetLinesEnabledByParam(setup->eventId, (GameObject*)(obj->anim.parentAddress), state->flags & 1);
-                state->flags &= ~2;
-            }
-        }
     }
+
+    wcfloortile_updateLines(obj, state);
 }
 
-void wcfloortile_init(GameObject* obj)
-{
+void wcfloortile_init(GameObject* obj) {
     WcFloorTileState* state = obj->extra;
 
     obj->anim.rotX = -0x4000;
-    ((ObjHitsPriorityState*)obj->anim.hitReactState)->flags |= 0x1800;
-    state->flags |= 2;
+    ObjAnim_GetPriorityHitState(&obj->anim)->flags |= OBJHITBOX_DEF_CLAMP_Y | OBJHITBOX_DEF_CLAMP_Z;
+    state->flags |= WCFLOORTILE_LINES_DIRTY;
 }
 
-void wcfloortile_release(void)
-{
+void wcfloortile_release(void) {
 }
 
-void wcfloortile_initialise(void)
-{
+void wcfloortile_initialise(void) {
 }
 
 ObjectDescriptor gWCFloorTileObjDescriptor = {
@@ -193,14 +173,14 @@ ObjectDescriptor gWCFloorTileObjDescriptor = {
     0,
     0,
     OBJECT_DESCRIPTOR_FLAGS_10_SLOTS,
-    (ObjectDescriptorCallback)wcfloortile_initialise,
-    (ObjectDescriptorCallback)wcfloortile_release,
+    wcfloortile_initialise,
+    wcfloortile_release,
     0,
     (ObjectDescriptorCallback)wcfloortile_init,
     (ObjectDescriptorCallback)wcfloortile_update,
-    (ObjectDescriptorCallback)wcfloortile_hitDetect,
+    wcfloortile_hitDetect,
     (ObjectDescriptorCallback)wcfloortile_render,
-    (ObjectDescriptorCallback)wcfloortile_free,
+    wcfloortile_free,
     (ObjectDescriptorCallback)wcfloortile_getObjectTypeId,
-    (ObjectDescriptorExtraSizeCallback)wcfloortile_getExtraSize,
+    wcfloortile_getExtraSize,
 };

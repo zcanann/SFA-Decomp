@@ -60,8 +60,8 @@ C rejects `extern f32 x;` followed by `const f32 x = ...;` in one TU. For
 `WCBouncyCra`, plain `extern f32` declarations reproduced retail's code, while
 changing them to `extern const` changed register allocation. This was previously
 interpreted as evidence that the definitions belonged to another TU. That
-conclusion was too strong: the qualifier affected the reconstructed expression,
-and the same-TU recovery below preserves both code and data.
+conclusion was too strong. A launch-speed helper reproduces both code and
+data using ordinary float literals.
 
 Neither an external declaration in reconstructed source nor a qualifier-induced
 register change establishes an original boundary. The remaining asteroid pair
@@ -71,26 +71,20 @@ ownership at the [650 / 651 boundary](dll_650_651_boundary.md).
 The push-block pool is resolved by the [652 / 656 boundary](dll_652_656_boundary.md).
 Arwing's tuning values belong to its existing TU, as recovered below.
 
-## Bouncy-crate constant ownership (2026-09-29)
+## Bouncy-crate constant ownership
 
-The existing `WCBouncyCra.c` defines its nine bounce parameters before the
-functions. The complete pool is 48 bytes: nine floats, four bytes of natural
-double alignment, and the cooldown's conversion double. Its descriptor remains
-last. The first recovery also claimed the following cell-margin float and
-helper; the subsequent [boundary audit](dll_652_656_boundary.md) establishes
-that both start WCPushBlock's independently aligned pool and code.
+`WCBouncyCra_getLaunchSpeed` is a small `static` function before the callbacks.
+GC/1.3 emits its seven float literals in order (10000, 0, 200, 2, 500, 300, 1)
+and inlines the call in `WCBouncyCra_update`. The renderer reuses the 1.0f
+slot. The linker discards the standalone 140-byte helper body, leaving the
+nine retail callbacks. Explicit `static inline` puts the renderer's 1.0f first
+instead. The `gBouncyCrate*` labels in the retail symbol configs identify
+literal slots. The source no longer needs nine globals or address casts.
 
-The reads use `*(const f32*)&name`, as already used by `rcp_dolphin.c`, to preserve
-the named objects without anonymous literal duplicates. Plain scalar reads and
-`*&name` or `(&name)[0]` fold the values and emit a second pool. Making these
-definitions `static` also changes pool order by deferring emission until use;
-external linkage is retained. No forced section, dummy data, extra source file,
-or compiler-profile change is needed.
-
-The local copy of the nearest-object distance is `const f32`. This retains the
-retail floating-point register allocation after the constants gain their correct
-qualifiers; the unqualified copy swaps two registers in the falloff calculation.
-This is a verified reconstruction, not a claim to know the original spelling.
+Gravity and restitution follow the launch literals. Four bytes of alignment
+precede the cooldown conversion double, bringing the pool to 48 bytes.
+The [boundary audit](dll_652_656_boundary.md) places the next float and
+cell test in WCPushBlock.
 
 | Version | Complete `.sdata2` range |
 | --- | --- |

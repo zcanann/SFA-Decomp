@@ -524,12 +524,12 @@ void landed_arwing_updateDamageTexture(GameObject* obj, LandedArwingHitReactionS
     if (texture != NULL) {
         if (flags->damaged != 0) {
             if (flags->damageStateGameBitSet != 0) {
-                texture->textureId = LANDED_ARWING_DAMAGE_TEXTURE_SECOND;
+                texture->frameFixed = LANDED_ARWING_DAMAGE_TEXTURE_SECOND;
             } else {
-                texture->textureId = LANDED_ARWING_DAMAGE_TEXTURE_FIRST;
+                texture->frameFixed = LANDED_ARWING_DAMAGE_TEXTURE_FIRST;
             }
         } else {
-            texture->textureId = LANDED_ARWING_DAMAGE_TEXTURE_NONE;
+            texture->frameFixed = LANDED_ARWING_DAMAGE_TEXTURE_NONE;
         }
     }
 }

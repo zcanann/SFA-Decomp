@@ -1,4 +1,8 @@
-/* CloudRunner Fortress main-crystal controller and position source. */
+/*
+ * CFMainCryst (DLL 331). The beam controller in the CloudRunner Fortress
+ * generator room requests the central crystal's position from the second
+ * instance and the red, green and blue pylon positions from CFPowerBase.
+ */
 
 #include "dlls/objects/331_CFMainCryst.h"
 #include "dolphin/mtx/vec.h"
@@ -85,19 +89,19 @@ void cfMainCrystal_updateBeams(GameObject* obj) {
     CameraShake_Enable();
     while (ObjMsg_Pop(obj, &message, &messageSender, &unusedMessageArgument) != 0) {
         switch (message) {
-        case CFPOWERBASE_PYLON_MESSAGE_1:
+        case CFPOWERBASE_PYLON_MESSAGE_RED:
             state->pylonX[CFMAINCRYSTAL_PYLON_RED] = messageSender->anim.localPosX;
             state->pylonY[CFMAINCRYSTAL_PYLON_RED] = CFMAINCRYSTAL_PYLON_BEAM_Y;
             state->pylonZ[CFMAINCRYSTAL_PYLON_RED] = messageSender->anim.localPosZ;
             state->pylonTimers[CFMAINCRYSTAL_PYLON_RED] = 1;
             break;
-        case CFPOWERBASE_PYLON_MESSAGE_2:
+        case CFPOWERBASE_PYLON_MESSAGE_GREEN:
             state->pylonX[CFMAINCRYSTAL_PYLON_GREEN] = messageSender->anim.localPosX;
             state->pylonY[CFMAINCRYSTAL_PYLON_GREEN] = CFMAINCRYSTAL_PYLON_BEAM_Y;
             state->pylonZ[CFMAINCRYSTAL_PYLON_GREEN] = messageSender->anim.localPosZ;
             state->pylonTimers[CFMAINCRYSTAL_PYLON_GREEN] = 1;
             break;
-        case CFPOWERBASE_PYLON_MESSAGE_3:
+        case CFPOWERBASE_PYLON_MESSAGE_BLUE:
             state->pylonX[CFMAINCRYSTAL_PYLON_BLUE] = messageSender->anim.localPosX;
             state->pylonY[CFMAINCRYSTAL_PYLON_BLUE] = CFMAINCRYSTAL_PYLON_BEAM_Y;
             state->pylonZ[CFMAINCRYSTAL_PYLON_BLUE] = messageSender->anim.localPosZ;
@@ -116,16 +120,16 @@ void cfMainCrystal_updateBeams(GameObject* obj) {
                              CFMAINCRYSTAL_MESSAGE_POSITION, 0);
     }
     if (mainGetBit(GAMEBIT_CF_RedPowerBasePowered) != 0 && state->pylonTimers[CFMAINCRYSTAL_PYLON_RED] == 0) {
-        ObjMsg_SendToObjects(CFPOWERBASE_OBJECT_ID, CFMAINCRYSTAL_PYLON_REQUEST_FLAGS, obj, CFPOWERBASE_PYLON_MESSAGE_1,
-                             0);
+        ObjMsg_SendToObjects(CFPOWERBASE_OBJECT_ID, CFMAINCRYSTAL_PYLON_REQUEST_FLAGS, obj,
+                             CFPOWERBASE_PYLON_MESSAGE_RED, 0);
     }
     if (mainGetBit(GAMEBIT_CF_GreenPowerBasePowered) != 0 && state->pylonTimers[CFMAINCRYSTAL_PYLON_GREEN] == 0) {
-        ObjMsg_SendToObjects(CFPOWERBASE_OBJECT_ID, CFMAINCRYSTAL_PYLON_REQUEST_FLAGS, obj, CFPOWERBASE_PYLON_MESSAGE_2,
-                             0);
+        ObjMsg_SendToObjects(CFPOWERBASE_OBJECT_ID, CFMAINCRYSTAL_PYLON_REQUEST_FLAGS, obj,
+                             CFPOWERBASE_PYLON_MESSAGE_GREEN, 0);
     }
     if (mainGetBit(GAMEBIT_CF_BluePowerBasePowered) != 0 && state->pylonTimers[CFMAINCRYSTAL_PYLON_BLUE] == 0) {
-        ObjMsg_SendToObjects(CFPOWERBASE_OBJECT_ID, CFMAINCRYSTAL_PYLON_REQUEST_FLAGS, obj, CFPOWERBASE_PYLON_MESSAGE_3,
-                             0);
+        ObjMsg_SendToObjects(CFPOWERBASE_OBJECT_ID, CFMAINCRYSTAL_PYLON_REQUEST_FLAGS, obj,
+                             CFPOWERBASE_PYLON_MESSAGE_BLUE, 0);
     }
     state->beams[0].active = 0;
     state->beams[1].active = 0;

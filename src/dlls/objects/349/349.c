@@ -120,7 +120,7 @@ void slidingDoor_update(GameObject* obj) {
     if (placement->preemptTriggerId != SLIDING_DOOR_PREEMPT_TRIGGER_NONE) {
         u32 mode = state->mode;
         if (mode != SLIDING_DOOR_MODE_CLOSED) {
-            (*gObjectTriggerInterface)->preempt((int)obj, placement->preemptTriggerId);
+            (*gObjectTriggerInterface)->preempt(obj, placement->preemptTriggerId);
         }
     }
     {

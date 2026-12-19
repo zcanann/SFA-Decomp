@@ -314,9 +314,9 @@ void shopitem_update(GameObject* obj) {
                 }
                 if (money >= price) {
                     setHudForceShowMask(3);
-                    (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+                    (*gObjectTriggerInterface)->runSequence(0, obj, -1);
                 } else {
-                    (*gObjectTriggerInterface)->runSequence(1, (void*)obj, -1);
+                    (*gObjectTriggerInterface)->runSequence(1, obj, -1);
                 }
                 buttonDisable(0, PAD_BUTTON_A);
             }

@@ -81,11 +81,11 @@ void ARWBlocker_update(GameObject* obj)
             switch (state->sequenceMode)
             {
             case ARWBLOCKER_SEQMODE_ARMED:
-                (*gObjectTriggerInterface)->runSequence(1, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(1, obj, -1);
                 break;
             case ARWBLOCKER_SEQMODE_DEFAULT:
             default:
-                (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(0, obj, -1);
                 break;
             }
             obj->userData1 = 1;

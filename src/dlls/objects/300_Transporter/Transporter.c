@@ -166,7 +166,7 @@ void Transporter_updateInteraction(GameObject* obj) {
     if ((obj->anim.resetHitboxFlags & INTERACT_FLAG_IN_RANGE) != 0) {
         setAButtonIcon(WARP_PAD_A_BUTTON_ICON);
         if (mainGetBit(GAMEBIT_SawWarpPad) == 0) {
-            (*gObjectTriggerInterface)->runSequence(TRANSPORTER_SEQUENCE_TUTORIAL, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(TRANSPORTER_SEQUENCE_TUTORIAL, obj, -1);
             mainSetBits(GAMEBIT_SawWarpPad, 1);
             return;
         }
@@ -181,7 +181,7 @@ void Transporter_updateInteraction(GameObject* obj) {
         ((obj->objectFlags & OBJECT_OBJFLAG_PARENT_SLACK) == 0)) {
         if ((gArrivedWarpIndex > -1) && (Vec_xzDistance(&obj->anim.worldPosX, &Obj_GetPlayerObject()->anim.worldPosX) <
                                     WARP_PAD_INTERACTION_DISTANCE)) {
-            (*gObjectTriggerInterface)->runSequence(TRANSPORTER_SEQUENCE_INBOUND, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(TRANSPORTER_SEQUENCE_INBOUND, obj, -1);
             obj->userData1 = state->activateDelay;
             state->triggerMode = TRANSPORTER_TRIGGER_PROXIMITY;
             state->countdownActive = 1;
@@ -191,7 +191,7 @@ void Transporter_updateInteraction(GameObject* obj) {
             if (((gameBit == TRANSPORTER_GAME_BIT_NONE) ||
                  ((mainGetBit(gameBit) != 0) && ((obj->anim.resetHitboxFlags & INTERACT_FLAG_IN_RANGE) != 0))) &&
                 (ObjTrigger_IsSet(obj) != 0)) {
-                (*gObjectTriggerInterface)->runSequence(TRANSPORTER_SEQUENCE_OUTBOUND, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(TRANSPORTER_SEQUENCE_OUTBOUND, obj, -1);
                 obj->userData1 = state->activateDelay;
                 state->triggerMode = TRANSPORTER_TRIGGER_INTERACTION;
                 state->countdownActive = 1;
@@ -321,7 +321,7 @@ int Transporter_sequenceCallback(GameObject* obj, int unused, ObjSeqState* animU
                 (*gMapEventInterface)->setObjGroupStatus(0xD, 5, 1);
                 (*gMapEventInterface)->setObjGroupStatus(0xD, 10, 1);
                 (*gMapEventInterface)->setObjGroupStatus(0xD, 0xB, 1);
-                mainSetBits(GAMEBIT_WC_MagicCaveRelated0E05, 0);
+                mainSetBits(GAMEBIT_WC_EnvironmentInitialized, 0);
                 break;
             case 0x45DD6:
                 unlockLevel(0, 0, 1);

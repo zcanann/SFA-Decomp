@@ -1,17 +1,11 @@
 #include "dlls/objects/663_WCTempleBri.h"
 
 /*
- * WCTempleBri (DLL 663) - a temple bridge in the Walled City (WC) that
- * materializes when triggered. While active it fades alpha up to opaque,
- * latches FLAG_SOLVED, sets its placement solvedBit and enables collision;
- * while inactive it fades out and disables collision. Each frame it scrolls
- * two texture layers (wrapping at the warp limit) and advances two wave
- * phase accumulators, then runs a per-vertex sine deformation that pushes
- * each vertex by a wave indexed on its height. A global "bridge active"
- * game bit is set/cleared from update and also cleared when the player is
- * beyond a threshold distance. Two model variants select the render type
- * id. Some init bookkeeping (the sortedOffsets sort, partFlags/partAlpha
- * arrays) appears only partly wired; behavior is inferred.
+ * WCTempleBri (DLL 663). In each Walled City temple, a bridge materializes
+ * between the inner door and the dial beside the Sun or Moon Stone.
+ * The bridge fades in and enables collision when triggered. Each temple
+ * has its own solved bit, but both bridges share the active bit, which
+ * clears when the player moves more than 1000 units away.
  */
 #include "MSL_C/PPCEABI/bare/H/math_api.h"
 #include "dolphin/mtx.h"

@@ -116,7 +116,7 @@ int hightop_stateHandler10(GameObject* obj, HighTopRuntime* stateArg) {
             while (gHighTopIdleSequenceWeights[i] < roll) {
                 roll -= gHighTopIdleSequenceWeights[i++];
             }
-            (*gObjectTriggerInterface)->runSequence(gHighTopIdleSequenceIds[i], (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(gHighTopIdleSequenceIds[i], obj, -1);
         }
     }
     return 0;
@@ -201,7 +201,7 @@ int hightop_stateHandler09(GameObject* obj, HighTopRuntime* stateArg) {
         ObjAnim_SetCurrentMove(obj, 0, 0.0f, 0);
         ObjHits_DisableObject(obj);
         Obj_SetActiveHitVolumeBounds(obj, 0, 0, 0, 0, 2);
-        (*gObjectTriggerInterface)->runSequence(1, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(1, obj, -1);
         return 0;
     }
     if (stateArg->baddie.moveDone != 0) {
@@ -214,7 +214,7 @@ int hightop_stateHandler09(GameObject* obj, HighTopRuntime* stateArg) {
     if (timerIsActive(&state->transitionTimer) != 0) {
         if (timerCountDown(&state->transitionTimer) != 0) {
             *(s8*)&state->substate = -1;
-            (*gObjectTriggerInterface)->runSequence(gHighTopIdleSequenceIds[state->idleSeqIndex], (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(gHighTopIdleSequenceIds[state->idleSeqIndex], obj, -1);
         }
     } else {
         if (Vec_distance(&Obj_GetPlayerObject()->anim.worldPosX, &obj->anim.worldPosX) > 700.0f) {
@@ -421,7 +421,7 @@ int hightop_stateHandler04(GameObject* obj, HighTopRuntime* stateArg) {
             f32 deltaY = player->anim.localPosY - obj->anim.localPosY;
             f32 ac = deltaY >= 0.0f ? deltaY : -deltaY;
             if (ac < 30.0f) {
-                (*gObjectTriggerInterface)->runSequence(9, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(9, obj, -1);
             }
         }
     } else {
@@ -495,7 +495,7 @@ int hightop_handleMotionEvent(GameObject* obj, u8 event) {
         mainSetBits(GAMEBIT_DR_HighTopRideOver, 1);
         obj->anim.modelInstance->runtimeSourceHitMask |= 1;
         runtime->flagsC40 &= ~0x140;
-        runtime->lookController.modeBits &= ~2;
+        runtime->lookController.modeBits &= ~MOVELIB_STOP_WHEN_ALIGNED;
         (*gPlayerInterface)->setState(obj, &runtime->baddie, 7);
         break;
 #endif
@@ -952,7 +952,7 @@ void HighTop_update(GameObject* obj) {
         if (ev != 0) {
             if (ev == -1) {
                 runtime->flagsC40 &= ~0x140;
-                runtime->lookController.modeBits &= ~2;
+                runtime->lookController.modeBits &= ~MOVELIB_STOP_WHEN_ALIGNED;
             } else {
                 hightop_handleMotionEvent(self, ev);
             }
@@ -979,7 +979,7 @@ void HighTop_update(GameObject* obj) {
         substate = (s8)runtime->substate;
         if (substate != -1) {
             if (substate < 0xa) {
-                (*gObjectTriggerInterface)->runSequence(substate, (void*)self, -1);
+                (*gObjectTriggerInterface)->runSequence(substate, self, -1);
             } else {
                 mainSetBits(((s16*)((char*)&lbl_803DC314 - 0x14))[substate], 1);
             }
@@ -1031,7 +1031,7 @@ void HighTop_init(GameObject* obj, HighTopPlacement* placement) {
     dll_2E_initState(obj, &runtime->lookController, -4551, 23665, 6);
     dll_2E_setReattackDelay(&runtime->lookController, 300, 120);
     dll_2E_setMoveTables(&runtime->lookController, &local2, &local1, 6);
-    runtime->lookController.modeBits |= 2;
+    runtime->lookController.modeBits |= MOVELIB_STOP_WHEN_ALIGNED;
     runtime->lookController.modeBits |= 8;
     runtime->airMeterRemaining = placement->airMeterParam;
     runtime->lookController.modeBits |= 1;

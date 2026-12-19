@@ -180,8 +180,8 @@ void ProximityMine_update(GameObject* obj) {
             state->glowLight = modelLightStruct_createPointLight(obj, 0xff, 0, 0, 0);
             tex = objFindTexture(obj, 0, 0);
             if (tex != NULL) {
-                tex->textureId = (tex->textureId + 0x10) % 512;
-                brightness = tex->textureId >> 8;
+                tex->frameFixed = (tex->frameFixed + 16) % 512;
+                brightness = tex->frameFixed >> 8;
             } else {
                 brightness = 0;
             }

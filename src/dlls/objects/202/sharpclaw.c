@@ -911,7 +911,7 @@ void sharpClawUpdateApproach(GameObject* obj, void* state) {
         mainSetBits(GAMEBIT_BaddieRelated1C8, 1);
     }
 
-    if (enemyState->trackedObj != NULL && enemyState->trackedObj->anim.classId == 1) {
+    if (enemyState->trackedObj != NULL && enemyState->trackedObj->anim.classId == OBJECT_CLASS_PLAYER) {
         requestKrazoaShrineMusic();
     }
 
@@ -1088,7 +1088,7 @@ void sharpClawUpdateAttack(GameObject* obj, u8* state) {
     if (tableIdx == 5 && (enemyState->controlFlags & 0x800000) != 0) {
         mainSetBits(GAMEBIT_BaddieRelated1C8, 1);
     }
-    if (enemyState->trackedObj != NULL && enemyState->trackedObj->anim.classId == 1) {
+    if (enemyState->trackedObj != NULL && enemyState->trackedObj->anim.classId == OBJECT_CLASS_PLAYER) {
         requestKrazoaShrineMusic();
     }
     wispBaddiePlayMoveEventSfx(obj, state);
@@ -1259,15 +1259,15 @@ void groundBaddieHandlePaidTrigger(GameObject* obj, u8* state) {
             enemyState->phaseAngle = gGroundBaddieTriggerResponseSeq[2];
             obj->anim.resetHitboxFlags |= INTERACT_FLAG_DISABLED;
             setHudForceShowMask(2);
-            (*gObjectTriggerInterface)->runSequence(2, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(2, obj, -1);
         } else {
             setHudForceShowMask(2);
             enemyState->phaseAngle = gGroundBaddieTriggerResponseSeq[1];
-            (*gObjectTriggerInterface)->runSequence(1, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(1, obj, -1);
         }
     } else {
         setHudForceShowMask(2);
         enemyState->phaseAngle = gGroundBaddieTriggerResponseSeq[0];
-        (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(0, obj, -1);
     }
 }

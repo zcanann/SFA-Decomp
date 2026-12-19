@@ -137,6 +137,8 @@
 #include "main/gameloop_gamebit_api.h"
 #include "track/intersect_render_setup_api.h"
 
+#define PLAYER_STATE_PUSH_OBJECT 0x1C
+
 #define CLAMP_EXPR(value, low, high) ((value) < (low) ? (low) : ((value) > (high) ? (high) : (value)))
 
 #undef BADDIE_MOVE_STATUS_SIGNED
@@ -240,7 +242,7 @@ int playerState20(GameObject* obj, PlayerState* state, f32 fv);
 int playerState1F(GameObject* obj, PlayerState* state, f32 fv);
 int playerState1E(GameObject* obj, PlayerState* state, f32 fv);
 void playerStagedRestoreCameraAndSyncPosition(GameObject* obj, BaddieState* state);
-int playerState1C(GameObject* obj, PlayerState* state);
+int playerStatePushObject(GameObject* obj, PlayerState* state);
 int playerState1B(GameObject* obj, PlayerState* state, f32 fv);
 int playerStateOnCloudRunner(GameObject* obj, PlayerState* state);
 int playerState19(GameObject* obj, PlayerState* state);
@@ -2231,10 +2233,10 @@ int playerCanUseCombatTargeting(GameObject* player) {
     return 0;
 }
 
-u8 playerIsPushingObject(GameObject* obj, GameObject* otherObj, u8* out) {
+u8 playerIsPushingObject(GameObject* obj, GameObject* otherObj, u8* outDirection) {
     PlayerState* inner = obj->extra;
-    *out = inner->surfaceDir;
-    return inner->baddie.controlMode == 0x1c && inner->contactObject == otherObj;
+    *outDirection = inner->pushDirection;
+    return inner->baddie.controlMode == PLAYER_STATE_PUSH_OBJECT && inner->contactObject == otherObj;
 }
 
 int playerGetFlags3F0Bit5(GameObject* obj) {
@@ -5745,14 +5747,14 @@ int playerState1D(GameObject* obj, PlayerState* state, f32 fv) {
     return 0;
 }
 
-int playerState1C(GameObject* obj, PlayerState* state) {
+int playerStatePushObject(GameObject* obj, PlayerState* state) {
     PlayerState* inner = obj->extra;
     f32 k;
     f32 a, b;
     u8 s1, s2;
 
     if (state->baddie.moveJustStartedA != 0) {
-        state->baddie.stateId = 0x1c;
+        state->baddie.stateId = PLAYER_STATE_PUSH_OBJECT;
         inner->stateHandler = 0;
     }
     k = 0.0f;
@@ -5777,15 +5779,15 @@ int playerState1C(GameObject* obj, PlayerState* state) {
         }
         if (a > b) {
             if (s1) {
-                inner->surfaceDir = 0;
+                inner->pushDirection = PLAYER_PUSH_POS_X;
             } else {
-                inner->surfaceDir = 1;
+                inner->pushDirection = PLAYER_PUSH_NEG_X;
             }
         } else {
             if (s2) {
-                inner->surfaceDir = 2;
+                inner->pushDirection = PLAYER_PUSH_POS_Z;
             } else {
-                inner->surfaceDir = 3;
+                inner->pushDirection = PLAYER_PUSH_NEG_Z;
             }
         }
         ObjAnim_SetCurrentMove(obj, 0x57, 0.0f, 0);
@@ -8356,7 +8358,7 @@ int playerState08(GameObject* obj, struct PlayerState* state, f32 fv) {
             return 0xb;
         case 0xb:
             state->baddie.stateHandler = (int)objUpdateHitboxPos;
-            return 0x1c;
+            return PLAYER_STATE_PUSH_OBJECT;
         case 10:
             state->baddie.nextStateExitFn = NULL;
             return 0x17;
@@ -8447,7 +8449,7 @@ int playerState08(GameObject* obj, struct PlayerState* state, f32 fv) {
             }
             gPlayerChildObject = att;
             ObjLink_AttachChild(obj, (GameObject*)att, 1);
-            (*gObjectTriggerInterface)->runSequence(0xd, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0xd, obj, -1);
         }
     }
     if (inner->curAnimId != 0x44 && (*gGameUIInterface)->isAnyItemBeingUsed() != 0 &&
@@ -9534,7 +9536,7 @@ int playerStateIdle(GameObject* obj, struct PlayerState* state, f32 fv) {
 int playerState00(GameObject* obj, PlayerState* state) {
     if (mainGetBit(GAMEBIT_CF_DoStandUpAnim)) {
         mainSetBits(GAMEBIT_CF_DoStandUpAnim, 0);
-        (*gObjectTriggerInterface)->runSequence(0x10, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(0x10, obj, -1);
     }
     state->baddie.nextStateExitFn = playerStagedRestoreDefaultControl;
     return 2;
@@ -13411,10 +13413,10 @@ void playerDoEyeAnims(GameObject* obj, PlayerState* state) {
         ObjTextureRuntimeSlot* t5 = objFindTexture(obj, 5, 0);
         ObjTextureRuntimeSlot* t4 = objFindTexture(obj, 4, 0);
         if (t5 != NULL) {
-            t5->textureId = 0x200;
+            t5->frameFixed = 0x200;
         }
         if (t4 != NULL) {
-            t4->textureId = 0x200;
+            t4->frameFixed = 0x200;
         }
     }
     if ((state->flags360 & 0x2000000u) == 0) {
@@ -14127,7 +14129,7 @@ void playerProcessMessages(GameObject* obj, PlayerState* inner, PlayerState* sta
                     }
                     mainSetBits(*inner->triggerGameBitPtr, 1);
                     (*gObjectTriggerInterface)->setObjects(*(s16*)((char*)p + 0x46), NULL, 0);
-                    (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+                    (*gObjectTriggerInterface)->runSequence(0, obj, -1);
                 }
             } else {
                 f32 k;
@@ -14140,7 +14142,7 @@ void playerProcessMessages(GameObject* obj, PlayerState* inner, PlayerState* sta
                     r = *(f32*)((char*)p + 8) / *(f32*)(*(int*)((char*)p + 0x50) + 4);
                 }
                 (*gObjectTriggerInterface)->setObjects(p->anim.romDefNo, NULL, 0);
-                (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(0, obj, -1);
             }
             inner->interactObject = p;
             inner->unk688 = inner->triggerGameBitPtr[1];
@@ -15873,7 +15875,7 @@ void playerInitFuncPtrs(void) {
     p[25] = (int)playerState19;
     p[26] = (int)playerStateOnCloudRunner;
     p[27] = (int)playerState1B;
-    p[28] = (int)playerState1C;
+    p[PLAYER_STATE_PUSH_OBJECT] = (int)playerStatePushObject;
     p[29] = (int)playerState1D;
     p[30] = (int)playerState1E;
     p[31] = (int)playerState1F;

@@ -58,7 +58,7 @@ static inline f32 vfplift_getModelY(GameObject* obj)
     return setup->base.posY;
 }
 
-static inline void vfplift_trigger(int triggerId, void* obj)
+static inline void vfplift_trigger(int triggerId, GameObject* obj)
 {
     (*gObjectTriggerInterface)->runSequence(triggerId, obj, -1);
 }

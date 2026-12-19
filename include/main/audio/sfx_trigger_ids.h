@@ -612,6 +612,7 @@
 #define SFXTRIG_swapstone_move_short_2bc 0x2bc  /* plays SFXswapstone_move_short */
 #define SFXTRIG_ar_blaunch16            0x2c0  /* plays SFXar_blaunch16 */
 #define SFXTRIG_en_mushsporedisp22      0x2c1  /* plays SFXen_mushsporedisp22 */
+#define SFXTRIG_foot_splash_bump        0x2c2  /* plays SFXfoot_shallow_splash, SFXfoot_char_wallbump */
 #define SFXTRIG_recrate_smash           0x2c3  /* plays SFXrecrate_smash */
 #define SFXTRIG_dn_boar1_c_2ca          0x2ca  /* plays SFXdn_boar1_c */
 #define SFXTRIG_id_2e4                  0x2e4  /* no direct sound (looped/special) */

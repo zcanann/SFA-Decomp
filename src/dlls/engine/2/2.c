@@ -78,6 +78,16 @@ typedef struct SeqRunFlags {
     u8 useWorldSpace : 1;
 } SeqRunFlags;
 
+typedef struct ObjSeqPreemptEntry {
+    GameObject* obj;
+    int startFrame;
+} ObjSeqPreemptEntry;
+
+STATIC_ASSERT(sizeof(ObjSeqPreemptEntry) == 8);
+STATIC_ASSERT(offsetof(ObjSeqPreemptEntry, obj) == 0);
+STATIC_ASSERT(offsetof(ObjSeqPreemptEntry, startFrame) == 4);
+
+#define OBJSEQ_PREEMPT_CAPACITY      40
 #define OBJSEQ_SLOT_COUNT            85
 #define OBJSEQ_LINKED_PAIRS_PER_SLOT 16
 #define MAKETEX_CAMMODE_NPCSPEAK     0x4d /* cameramode DLL dll_004D_cameramodenpcspeak */
@@ -101,7 +111,7 @@ extern u8 gObjSeqCamPosOverridePending;
 extern int gObjSeqSubtitleId;
 extern SeqRunFlags gObjSeqRunFlags;
 extern u8 gObjSeqPreemptCount;
-extern int gObjSeqPreemptList[][2];
+extern ObjSeqPreemptEntry gObjSeqPreemptList[];
 extern void* gObjSeqCameraSourceObj;
 extern int gObjSeqPreparingStreamSlot;
 extern int gObjSeqCamOwnerSeqIndex;
@@ -399,19 +409,19 @@ u8 ObjSeq_getGlobal3(void) {
     return seqGlobal3;
 }
 
-void ObjSeq_yield(ObjSeqState* seq, int value) {
-    seq->savedFrame = value;
+void ObjSeq_yield(ObjSeqState* seq, int restartFrame) {
+    seq->savedFrame = restartFrame;
     seq->sequenceControlFlags |= OBJSEQ_CONTROL_RESTART_AT_SAVED_FRAME;
 }
 
-void ObjSeq_preempt(int key, int value) {
+void ObjSeq_preempt(GameObject* obj, int startFrame) {
     u8 count = gObjSeqPreemptCount;
     int i = (s8)count;
-    if (i >= 40) {
+    if (i >= OBJSEQ_PREEMPT_CAPACITY) {
         return;
     }
-    gObjSeqPreemptList[i][0] = key;
-    gObjSeqPreemptList[i][1] = value;
+    gObjSeqPreemptList[i].obj = obj;
+    gObjSeqPreemptList[i].startFrame = startFrame;
     gObjSeqPreemptCount++;
 }
 
@@ -738,7 +748,7 @@ s8 gObjSeqSlotResults[0x58];
 u8 gObjSeqPreviousSlotResults[OBJSEQ_SLOT_COUNT];
 ObjSeqBgCmd gObjSeqDeferredCmds[0x50 / sizeof(ObjSeqBgCmd)];
 s8 gObjSeqJumpLatch[0x58];
-int gObjSeqPreemptList[40][2];
+ObjSeqPreemptEntry gObjSeqPreemptList[OBJSEQ_PREEMPT_CAPACITY];
 
 int ObjSeq_update(GameObject* obj, f32 t);
 
@@ -805,7 +815,7 @@ f32 gObjSeqLinkedSavedPosX;
 u8 gObjSeqPreemptCount;
 typedef struct SeqRunRec {
     s16 slot;
-    s16 flags;
+    s16 startFrame;
     s16 count;
 } SeqRunRec;
 
@@ -864,11 +874,6 @@ static inline u8* ObjSeq_GetActiveModel(GameObject* obj) {
     return (u8*)objAnim->banks[objAnim->bankIndex];
 }
 
-typedef struct ObjSeqPreemptEntry {
-    GameObject* obj;
-    int flags;
-} ObjSeqPreemptEntry;
-
 typedef struct ObjSeqLinkedPair {
     GameObject* seqObj;
     GameObject* ownerObj;
@@ -880,7 +885,7 @@ typedef struct ObjSeqCastEntry {
     u16 objId;
 } ObjSeqCastEntry;
 
-static inline int objSeqIsObjMonitored(ObjSeqPreemptEntry* walk, GameObject* obj) {
+static inline int objSeqHasPreempt(ObjSeqPreemptEntry* walk, GameObject* obj) {
     int i;
     int n;
 
@@ -894,40 +899,40 @@ static inline int objSeqIsObjMonitored(ObjSeqPreemptEntry* walk, GameObject* obj
     return 0;
 }
 
-static inline int objSeqRemoveMonitoredObj(u8* base, ObjSeqPreemptEntry** monp, GameObject* obj) {
-    int v;
+static inline int objSeqTakeStartFrame(ObjSeqPreemptEntry** cursor, GameObject* obj) {
     int j;
     int k;
     int n;
-    int flags;
+    int startFrame;
     ObjSeqPreemptEntry* p;
 
     n = (s8)gObjSeqPreemptCount;
     for (j = 0; j < n; j++) {
-        if ((*monp)->obj == obj) {
-            flags = *(int*)(base + j * 8 + 0x3d50);
+        if ((*cursor)->obj == obj) {
+            startFrame = gObjSeqPreemptList[j].startFrame;
             gObjSeqPreemptCount -= 1;
-            p = (ObjSeqPreemptEntry*)(base + j * 8 + 0x3d4c);
+            p = &gObjSeqPreemptList[j];
             for (k = j; k < (s8)gObjSeqPreemptCount; k++) {
-                v = (int)p[1].obj;
-                p->obj = (GameObject*)v;
-                p->flags = v;
+                /* Retail copies the next object pointer into both fields. */
+                GameObject* nextObj = p[1].obj;
+                p->obj = nextObj;
+                p->startFrame = (int)nextObj;
                 p++;
             }
-            return flags;
+            return startFrame;
         }
-        (*monp)++;
+        (*cursor)++;
     }
     return 0;
 }
 
-int ObjSeq_start(int seqIdx, GameObject* obj, int flags) {
+int ObjSeq_start(int seqIdx, GameObject* obj, int castMask) {
     u8* base;
     SeqRunTables* st;
     ObjSeqCastEntry* walk2;
     ObjSeqCastEntry* entries;
     int packed;
-    ObjSeqPreemptEntry* mon;
+    ObjSeqPreemptEntry* preempt;
     int i;
     int idx;
     int count;
@@ -952,7 +957,7 @@ int ObjSeq_start(int seqIdx, GameObject* obj, int flags) {
     u8* p;
     s16* mapTbl;
     int j;
-    int seqFlags;
+    int startFrame;
     int found;
     int cur;
     s16 val;
@@ -1010,8 +1015,8 @@ int ObjSeq_start(int seqIdx, GameObject* obj, int flags) {
     gObjSeqTaskTextId = -1;
     gObjSeqSubtitleId = -1;
 
-    mon = (ObjSeqPreemptEntry*)(base + 0x3d4c);
-    found = objSeqIsObjMonitored(mon, obj);
+    preempt = gObjSeqPreemptList;
+    found = objSeqHasPreempt(preempt, obj);
     if (found == 0) {
         gObjSeqTaskTextId = seqIdx;
     }
@@ -1056,7 +1061,7 @@ int ObjSeq_start(int seqIdx, GameObject* obj, int flags) {
     entries = (ObjSeqCastEntry*)buf;
     bit = 1;
     for (; i < count; i++) {
-        if ((flags & (bit << i)) && (entries[i].flags & 0x4000)) {
+        if ((castMask & (bit << i)) && (entries[i].flags & 0x4000)) {
             objIdU = entries[i].objId;
             if (objIdU == OBJSEQ_KRYSTAL_OBJ || objIdU == OBJSEQ_SABRE_OBJ) {
                 if (playerStatusIsPositive(Obj_GetPlayerObject()) == 0) {
@@ -1070,7 +1075,7 @@ int ObjSeq_start(int seqIdx, GameObject* obj, int flags) {
     walk2 = (ObjSeqCastEntry*)buf;
     packed = ((seqIdx & 0x7ff) << 4) | 0x8000;
     for (; idx < count; idx++) {
-        if (flags & (1 << idx)) {
+        if (castMask & (1 << idx)) {
             setup = (ObjSeqAnimPlacement*)Obj_AllocObjectSetup(0x28, OBJSEQ_OVERRIDE_OBJ);
             objId = walk2->objId;
             if (objId == OBJSEQ_KRYSTAL_OBJ || objId == OBJSEQ_SABRE_OBJ) {
@@ -1214,8 +1219,8 @@ int ObjSeq_start(int seqIdx, GameObject* obj, int flags) {
     objSeqXrotValues[obj->seqIndex] = heading;
     base[obj->seqIndex + 0x3590] = 0;
     base[obj->seqIndex + 0x338c] = 0;
-    seqFlags = objSeqRemoveMonitoredObj(base, &mon, obj);
-    if (seqFlags != 0) {
+    startFrame = objSeqTakeStartFrame(&preempt, obj);
+    if (startFrame != 0) {
         lbl_80399E50[obj->seqIndex] |= 0x10;
     } else {
         gObjSeqStreamStopped = 0;
@@ -1235,15 +1240,15 @@ int ObjSeq_start(int seqIdx, GameObject* obj, int flags) {
         }
     }
 
-    gObjSeqSlotDistances[obj->seqIndex] = seqFlags;
-    gObjSeqSlotStreamTimeTable[obj->seqIndex] = seqFlags;
+    gObjSeqSlotDistances[obj->seqIndex] = startFrame;
+    gObjSeqSlotStreamTimeTable[obj->seqIndex] = startFrame;
 
     if (slot >= 0 && slot < 0x55) {
         s8 bgCount = gObjSeqBgCmdCount;
         if (bgCount < 0x1e) {
             st->recs[bgCount].slot = slot;
             st->recs[bgCount].count = count;
-            st->recs[gObjSeqBgCmdCount++].flags = seqFlags;
+            st->recs[gObjSeqBgCmdCount++].startFrame = startFrame;
         }
     }
 
@@ -2217,7 +2222,7 @@ int objSeqExecCmd06(GameObject* obj, GameObject* sourceObj, ObjSeqState* seq, in
         if (cmdArg >= sourceAnim->modelInstance->modelCount) {
             break;
         }
-        if (sourceObj->anim.classId == 1) {
+        if (sourceObj->anim.classId == OBJECT_CLASS_PLAYER) {
             if (((s16*)(base + 0x3a98))[(s8)seq->slot] - 1 != 0x45) {
                 break;
             }
@@ -2230,12 +2235,12 @@ int objSeqExecCmd06(GameObject* obj, GameObject* sourceObj, ObjSeqState* seq, in
         }
         break;
     case 24:
-        if (sourceObj->anim.classId == 1) {
+        if (sourceObj->anim.classId == OBJECT_CLASS_PLAYER) {
             playerPullOutStaff(sourceObj, cmdArg);
         }
         break;
     case 25:
-        if (sourceObj->anim.classId == 1) {
+        if (sourceObj->anim.classId == OBJECT_CLASS_PLAYER) {
             playerPutAwayStaff(sourceObj, cmdArg);
         }
         break;
@@ -2349,7 +2354,7 @@ int objSeqExecCmd06(GameObject* obj, GameObject* sourceObj, ObjSeqState* seq, in
         if (flag != 0) {
             break;
         }
-        if (sourceObj->anim.classId == 1) {
+        if (sourceObj->anim.classId == OBJECT_CLASS_PLAYER) {
             break;
         }
         if (cmdArg >= sourceAnim->modelInstance->modelCount) {
@@ -3280,7 +3285,7 @@ int ObjSeq_ExecuteActionCommand(GameObject* obj, u8* action, u8** cmdPtr, s8 fla
             break;
         }
         ((ObjSeqState*)seq)->moveId = (s16)(cmd->param & 0xfff);
-        if (activeObj->anim.classId == 1 && ((ObjSeqState*)seq)->moveId < 4) {
+        if (activeObj->anim.classId == OBJECT_CLASS_PLAYER && ((ObjSeqState*)seq)->moveId < 4) {
             ((ObjSeqState*)seq)->moveId += 0x531;
         }
         ((ObjSeqState*)seq)->moveBlendParam = (cmd->param >> 8) & 0xf0;
@@ -3318,7 +3323,7 @@ int ObjSeq_ExecuteActionCommand(GameObject* obj, u8* action, u8** cmdPtr, s8 fla
                     ((ObjSeqState*)seq)->trackRunLength[10] & 0xfff, sub);
             }
         }
-        if (activeObj->anim.classId == 1) {
+        if (activeObj->anim.classId == OBJECT_CLASS_PLAYER) {
             act2 = ObjSeq_GetActiveModel(activeObj);
             animState = ((ObjAnimBank*)act2)->currentState;
             animState->lastBlendMoveIndex = -1;
@@ -3606,7 +3611,7 @@ void ObjSeq_SetupInitialPlaybackState(GameObject* obj, GameObject** seqObj, ObjS
 
     if (*seqObj != NULL) {
         objModelClearJointVectors(*seqObj);
-        if ((*seqObj)->anim.classId == 1) {
+        if ((*seqObj)->anim.classId == OBJECT_CLASS_PLAYER) {
             modelVec = objFindJointPoseVector(obj, 1);
             if (modelVec != NULL) {
                 modelVec[0] = 0;
@@ -4254,10 +4259,10 @@ void ObjSeq_ApplyFrameCurves(GameObject* obj, GameObject* seqObj, ObjSeqState* s
             tex5 = objFindTexture(seqObj, 5, 0);
             tex2 = objFindTexture(seqObj, 4, 0);
             if (tex5 != NULL) {
-                tex5->textureId = (s16)seq->texId5 << 8;
+                tex5->frameFixed = (s16)seq->texId5 << 8;
             }
             if (tex2 != NULL) {
-                tex2->textureId = (s16)seq->texId4 << 8;
+                tex2->frameFixed = (s16)seq->texId4 << 8;
             }
         }
     } else {

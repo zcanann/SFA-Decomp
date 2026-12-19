@@ -4,6 +4,10 @@
  * Activating a closed chest runs its object sequence and records the opened
  * game bit. Sequence events show dialogue, control the hit effect, and hide
  * the chest once its opening animation has completed.
+ *
+ * The three timed challenges in CloudRunner Fortress pair each chest with
+ * a CFPowerCrys collectible. Opening the chest triggers the matching crystal
+ * award through TrigBits, so spending the crystal cannot reopen the chest.
  */
 #include "dlls/objects/285.h"
 #include "dlls/objects/237.h"

@@ -32,7 +32,6 @@
 #define INVHIT_OBJECT_TYPE_ID 0
 #define INVHIT_RENDER_SCALE   1.0f
 
-#define INVHIT_PLAYER_CLASS_ID            1
 #define INVHIT_STANDARD_HIT_FLAGS         0x45
 #define INVHIT_HIT_MASK                   0x10
 #define INVHIT_FIXED_RADIUS               0x23
@@ -116,7 +115,7 @@ void InvHit_update(GameObject* obj) {
                 victimHits->flags &= ~OBJHITS_PRIORITY_STATE_ENABLED;
                 ((ObjHitsPriorityState*)obj->anim.hitReactState)->priorityHitCount += 1;
             }
-            if (victim->anim.classId == INVHIT_PLAYER_CLASS_ID) {
+            if (victim->anim.classId == OBJECT_CLASS_PLAYER) {
                 victim = getTrickyObject();
             } else {
                 victim = NULL;

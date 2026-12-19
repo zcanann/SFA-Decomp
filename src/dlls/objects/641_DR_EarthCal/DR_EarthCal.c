@@ -54,7 +54,7 @@ void drearthcal_update(GameObject* obj)
         }
         if (ObjTrigger_IsSet(obj) != 0)
         {
-            (*gObjectTriggerInterface)->runSequence(1, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(1, obj, -1);
         }
     }
     else
@@ -85,7 +85,7 @@ void drearthcal_update(GameObject* obj)
         }
         if (ObjTrigger_IsSet(obj) != 0)
         {
-            (*gObjectTriggerInterface)->runSequence(2, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(2, obj, -1);
         }
     }
     if ((obj->objectFlags & OBJECT_OBJFLAG_RENDERED) != 0)

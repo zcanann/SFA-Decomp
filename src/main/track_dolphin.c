@@ -175,7 +175,7 @@ void Obj_SetParent(GameObject* obj, GameObject* newParent, int updateLocalTransf
         Obj_BuildTransformMatrices(newParent);
     }
 
-    if (obj->anim.classId == 1) {
+    if (obj->anim.classId == OBJECT_CLASS_PLAYER) {
         playerReparentPreservingWorldTransform(obj, newParent);
         return;
     }
@@ -371,7 +371,7 @@ int trackSweepCircleAgainstLines(f32* startPos, f32* endPos, f32 radius, int fla
         lineIdx = NULL;
         lines = (IntersectLine*)target->anim.modelInstance->intersectionLines;
         points = (Vec*)target->anim.modelInstance->intersectionPoints;
-        if (target->objectFlags & 0x100) {
+        if (target->objectFlags & OBJECT_OBJFLAG_INTERSECTION_LINES_DISABLED) {
             end = 0;
         }
     } else {

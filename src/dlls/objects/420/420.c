@@ -54,9 +54,9 @@ void NW_ice_update(GameObject* obj) {
 
         if ((state->pairedIceObject->anim.alpha < NW_ICE_COLLISION_ALPHA_THRESHOLD) ||
             (nearestDistance < NW_ICE_NEAR_DISTANCE)) {
-            obj->objectFlags = (u16)(obj->objectFlags | 0x100);
+            obj->objectFlags = (u16)(obj->objectFlags | OBJECT_OBJFLAG_INTERSECTION_LINES_DISABLED);
         } else {
-            obj->objectFlags = (u16)(obj->objectFlags & ~0x100);
+            obj->objectFlags = (u16)(obj->objectFlags & ~OBJECT_OBJFLAG_INTERSECTION_LINES_DISABLED);
         }
     } else {
         pairedObjects = (GameObject**)objGetAllOfType(DLL1A3_OBJECT_GROUP_ID, &objectCount);

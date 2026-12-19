@@ -92,7 +92,7 @@ void sh_beacon_update(GameObject* obj) {
                 twinklePlacement->color[3] = obj->anim.placement->color[3];
                 state->twinkleObject = loadObjectAtObject(obj, twinklePlacement);
             }
-            (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0, obj, -1);
             state->mode = SH_BEACON_MODE_IGNITING;
         }
         /* fall through */

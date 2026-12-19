@@ -64,7 +64,7 @@ int imAnimSpace_sequenceCallback(GameObject* obj, int unusedArg2, ObjSeqState* a
 
     state = obj->extra;
     texture = objFindTexture(obj, 1, 0);
-    texture->textureId = ((state->eventFlags >> 1 & 1) ^ 1) << 8;
+    texture->frameFixed = ((state->eventFlags >> 1 & 1) ^ 1) << 8;
     if (!(state->eventFlags & IM_ANIM_SPACE_FLAG_BLINK_ON)) {
         if ((state->blinkTimer -= framesThisStep) < 0) {
             state->eventFlags |= IM_ANIM_SPACE_FLAG_BLINK_ON;
@@ -84,7 +84,7 @@ int imAnimSpace_sequenceCallback(GameObject* obj, int unusedArg2, ObjSeqState* a
         (*gPartfxInterface)->spawnEffect(obj, IM_ANIM_SPACE_PARTFX_ID, &gIMAnimSpacePartFxParams, 4, -1, NULL);
     }
     texture = objFindTexture(obj, 0, 0);
-    texture->textureId = 0x100;
+    texture->frameFixed = 0x100;
     for (eventIndex = 0; eventIndex < animUpdate->eventCount; eventIndex++) {
         u32 eventId = animUpdate->eventIds[eventIndex];
 

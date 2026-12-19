@@ -15,8 +15,6 @@
 #include "main/object_render.h"
 #include "sys/objects.h"
 
-#define WARP_STONE_LIFT_PLAYER_CLASS_ID 1
-
 s32 gWarpStoneLiftStateGameBits[WARP_STONE_LIFT_STATE_GAMEBIT_COUNT] = {
     GAMEBIT_ITEM_RockCandy_Got,
     GAMEBIT_ITEM_RockCandy_Used,
@@ -58,7 +56,7 @@ void warpstonelift_update(GameObject* obj) {
         for (i = 0; i < count; i++) {
             GameObject* other =
                 *(GameObject**)(contactState + objectOffset + offsetof(ObjHitboxTransformState, contactObjects));
-            if (other->anim.classId == WARP_STONE_LIFT_PLAYER_CLASS_ID) {
+            if (other->anim.classId == OBJECT_CLASS_PLAYER) {
                 foundPlayer = 1;
             }
             objectOffset += sizeof(GameObject*);

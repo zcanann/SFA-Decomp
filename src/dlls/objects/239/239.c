@@ -250,7 +250,7 @@ void pushable_initWcPushBlock(GameObject* obj, PushableState* state) {
         state->flags = (u16)(state->flags | PUSHABLE_FLAG_PUSH_LOCKED);
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL) {
-            texture->textureId = 256;
+            texture->frameFixed = 256;
         }
     }
 }
@@ -464,7 +464,7 @@ void pushable_resolveCollisions(GameObject* obj, PushableState* state) {
                                 if (collision.kind == state->requiredHitId) {
                                     ObjTextureRuntimeSlot* texture = objFindTexture(obj, 0, 0);
                                     if (texture != NULL) {
-                                        texture->textureId = PUSHABLE_WC_ACTIVATED_TEXTURE_ID;
+                                        texture->frameFixed = PUSHABLE_WC_ACTIVATED_TEXTURE_ID;
                                     }
                                     mainSetBits(placement->gameBit, 1);
                                     obj->anim.resetHitboxFlags |= INTERACT_FLAG_DISABLED;

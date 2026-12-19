@@ -489,15 +489,20 @@
 #include "main/dll/dll_0273_firepipe.h"
 #include "main/dll/dll_0282_barrelgener.h"
 #include "dlls/objects/643_DR_BarrelGr.h"
-#include "main/dll/dll_0293_suntemple.h"
-#include "main/dll/dll_0294_wctemple.h"
-#include "main/dll/WC/dll_0292_wctrexstatu.h"
-#include "main/dll/WC/dll_028F_wcpressures.h"
-#include "main/dll/WC/dll_0295_wcapertures.h"
+#include "dlls/objects/650.h"
+#include "dlls/objects/652_WCBouncyCra.h"
+#include "dlls/objects/653_WCLevelCont.h"
+#include "dlls/objects/655_WCPressureS.h"
+#include "dlls/objects/656_WCPushBlock.h"
+#include "dlls/objects/657_WCTile.h"
+#include "dlls/objects/658_WCTrexStatu.h"
+#include "dlls/objects/659.h"
+#include "dlls/objects/660.h"
+#include "dlls/objects/661_WCApertureS.h"
 #include "dlls/objects/662_WCTempleDia.h"
 #include "dlls/objects/663_WCTempleBri.h"
-#include "main/dll/WC/dll_0298_wcfloortile.h"
-#include "main/dll/WC/WCbeacon.h"
+#include "dlls/objects/664_WCFloorTile.h"
+#include "dlls/objects/654_WCBeacon.h"
 #include "main/dll/ARW/dll_029C_arwarwingbo.h"
 #include "main/dll/ARW/dll_029D_arwarwinggu.h"
 #include "main/dll/dll_029B_arwingandrossstuff.h"
@@ -586,7 +591,6 @@ extern ResourceDescriptor gDrCageControlObjDescriptor, gDrCageWithObjDescriptor,
 extern ResourceDescriptor gDrEnergyDiscObjDescriptor, gDrGeneratorObjDescriptor, gDrLightBeaObjDescriptor,
     gDrMusicContObjDescriptor, gDrShackleObjDescriptor, gDrakorDThornBushObjDescriptor, gDrakorEnergyObjDescriptor;
 extern ResourceDescriptor gDrakorMissileObjDescriptor;
-extern ResourceDescriptor gEarthWalkerObjDescriptor;
 extern ResourceDescriptor gFireFlyObjDescriptor;
 extern ResourceDescriptor gKtLazerlightObjDescriptor, gKtLazerwallObjDescriptor, gKtRexFloorSwitchObjDescriptor,
     gKtRexLevelObjDescriptor, gKytesMumObjDescriptor;
@@ -601,9 +605,7 @@ extern ResourceDescriptor gTitleScreenObjDescriptor, gTrickyCurveObjDescriptor;
 extern ResourceDescriptor gVFPDragHeadObjDescriptor, gVFPLiftObjDescriptor, gVFP_Block1ObjDescriptor;
 extern ResourceDescriptor gVFP_LaddersObjDescriptor, gVFP_LevelControlObjDescriptor, gVFP_MiniFireObjDescriptor,
     gVFP_ObjCreatorObjDescriptor, gVFP_PlatformObjDescriptor, gVFP_flamepointObjDescriptor;
-extern ResourceDescriptor gVFP_lavapoolObjDescriptor, gVFP_lavastarObjDescriptor, gVFP_statueballObjDescriptor,
-    gWCBouncyCraObjDescriptor;
-extern ResourceDescriptor gWCLevelContObjDescriptor, gWCPushBlockObjDescriptor, gWCTileObjDescriptor;
+extern ResourceDescriptor gVFP_lavapoolObjDescriptor, gVFP_lavastarObjDescriptor, gVFP_statueballObjDescriptor;
 extern ResourceDescriptor gWM_SpiritSetObjDescriptor, gWM_newcrystalObjDescriptor;
 extern ResourceDescriptor gWM_spiritplaceObjDescriptor, gWM_sunObjDescriptor;
 extern ResourceDescriptor ObjSeq_funcs;
@@ -1789,17 +1791,17 @@ ResourceDescriptor* gResourceDescriptors[] = {
     (ResourceDescriptor*)&gSPScarabObjDescriptor,
     &gSPDrapeObjDescriptor,
     &gSPitembeamObjDescriptor,
-    &gEarthWalkerObjDescriptor,
+    (ResourceDescriptor*)&gEarthWalkerObjDescriptor,
     &gDll28BObjDescriptor,
-    &gWCBouncyCraObjDescriptor,
-    &gWCLevelContObjDescriptor,
+    (ResourceDescriptor*)&gWCBouncyCraObjDescriptor,
+    (ResourceDescriptor*)&gWCLevelContObjDescriptor,
     (ResourceDescriptor*)&gWCBeaconObjDescriptor,
     (ResourceDescriptor*)&gWCPressureSObjDescriptor,
-    &gWCPushBlockObjDescriptor,
-    &gWCTileObjDescriptor,
+    (ResourceDescriptor*)&gWCPushBlockObjDescriptor,
+    (ResourceDescriptor*)&gWCTileObjDescriptor,
     (ResourceDescriptor*)&gWCTrexStatuObjDescriptor,
     (ResourceDescriptor*)&gSunTempleObjDescriptor,
-    (ResourceDescriptor*)&gWCTempleObjDescriptor,
+    (ResourceDescriptor*)&gWCTempleLiftObjDescriptor,
     (ResourceDescriptor*)&gWCApertureSObjDescriptor,
     (ResourceDescriptor*)&gWCTempleDiaObjDescriptor,
     (ResourceDescriptor*)&gWCTempleBriObjDescriptor,

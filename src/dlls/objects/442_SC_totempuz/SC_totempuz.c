@@ -127,7 +127,7 @@ u8 sc_totempuzzle_checkSolvedSequence(GameObject* obj, ScTotemPuzzleState* state
 
         solvedTexture = objFindTexture(obj, 0, 0);
         if (solvedTexture != NULL) {
-            solvedTexture->textureId = SC_TOTEM_PUZZLE_SOLVED_TEXTURE_ID;
+            solvedTexture->frameFixed = SC_TOTEM_PUZZLE_SOLVED_TEXTURE_ID;
         }
     }
 
@@ -226,7 +226,7 @@ void sc_totempuzzle_update(GameObject* obj) {
             }
             texture = objFindTexture(obj, 0, 0);
             if (texture != NULL) {
-                texture->textureId = 0;
+                texture->frameFixed = 0;
             }
         }
     }
@@ -279,7 +279,7 @@ void sc_totempuzzle_init(GameObject* obj, const ScTotemPuzzlePlacement* placemen
     if (obj->anim.bankIndex == SC_TOTEM_PUZZLE_CAP_INDEX) {
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL) {
-            texture->textureId = SC_TOTEM_PUZZLE_SOLVED_TEXTURE_ID;
+            texture->frameFixed = SC_TOTEM_PUZZLE_SOLVED_TEXTURE_ID;
         }
     }
     state->stepIndex = obj->anim.bankIndex;
@@ -289,7 +289,7 @@ void sc_totempuzzle_init(GameObject* obj, const ScTotemPuzzlePlacement* placemen
         state->angle = 32768.0f;
         texture = objFindTexture(obj, 0, 0);
         if (texture != NULL) {
-            texture->textureId = SC_TOTEM_PUZZLE_SOLVED_TEXTURE_ID;
+            texture->frameFixed = SC_TOTEM_PUZZLE_SOLVED_TEXTURE_ID;
         }
     }
     obj->anim.rotX = (s16)(s32)state->angle;

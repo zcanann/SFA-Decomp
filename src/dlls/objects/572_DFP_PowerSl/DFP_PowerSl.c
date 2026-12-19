@@ -73,7 +73,7 @@ void dfppowersl_update(GameObject* obj) {
     powerSl = obj;
     if ((u32)powerSl != 0) {
         state = dfppowersl_getState(powerSl);
-        (*gObjectTriggerInterface)->preempt((int)powerSl, state->sequenceStartFrame);
+        (*gObjectTriggerInterface)->preempt(powerSl, state->sequenceStartFrame);
         (*gObjectTriggerInterface)->runSequence(0, powerSl, 0xffffffff);
     }
     return;

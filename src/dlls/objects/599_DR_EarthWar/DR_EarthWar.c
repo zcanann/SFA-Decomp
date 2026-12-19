@@ -1006,7 +1006,7 @@ void DR_EarthWarrior_init(GameObject* obj, DREarthWarriorPlacement* def) {
     dll_2E_initState(obj, &state->moveLib, -0x2000, 0x31c7, 2);
     dll_2E_setMoveTables(&state->moveLib, &r1, &r2, 2);
     dll_2E_setLookAtMaxDistance(&state->moveLib, 150.0f);
-    state->moveLib.modeBits |= 2;
+    state->moveLib.modeBits |= MOVELIB_STOP_WHEN_ALIGNED;
     state->sub.maxSpeed = 4.32f;
     state->sub.energy = def->energyCapacity;
     state->sub.moveTable = base->moveTable;

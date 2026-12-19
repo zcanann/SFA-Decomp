@@ -445,13 +445,13 @@ void DoorF4_update(GameObject* obj) {
         sequenceId = obj->anim.romDefNo;
         if (sequenceId == DOORF4_WARP_DOOR_SEQUENCE_ID) {
             if (mainGetBit(state->openGameBit) != 0) {
-                (*gObjectTriggerInterface)->preempt((int)obj, 0x75);
+                (*gObjectTriggerInterface)->preempt(obj, 0x75);
                 state->sequenceLatch = 1;
             }
             (*gObjectTriggerInterface)->runSequence(0, obj, -1);
         } else if (sequenceId == DOORF4_ALT_WARP_SEQUENCE_ID) {
             if (mainGetBit(state->openGameBit) != 0) {
-                (*gObjectTriggerInterface)->preempt((int)obj, 0x8a);
+                (*gObjectTriggerInterface)->preempt(obj, 0x8a);
                 state->sequenceLatch = 1;
             }
             (*gObjectTriggerInterface)->runSequence(0, obj, -1);

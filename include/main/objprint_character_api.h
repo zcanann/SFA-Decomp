@@ -39,6 +39,16 @@ typedef struct ObjJointTrackChannel
     u8 pad18[0x30 - 0x18];
 } ObjJointTrackChannel;
 
+/* Maximum rotation in degrees for each joint in the look-at chain. */
+typedef struct ObjJointAimLimits {
+    s16 yaw[15];
+    s16 pitch[15];
+} ObjJointAimLimits;
+
+STATIC_ASSERT(sizeof(ObjJointAimLimits) == 0x3C);
+STATIC_ASSERT(offsetof(ObjJointAimLimits, yaw) == 0);
+STATIC_ASSERT(offsetof(ObjJointAimLimits, pitch) == 0x1E);
+
 typedef struct ObjJointTrackPair
 {
     ObjJointTrackChannel yaw;

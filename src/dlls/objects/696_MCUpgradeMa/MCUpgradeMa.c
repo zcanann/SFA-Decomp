@@ -34,7 +34,7 @@ void mcupgradema_update(GameObject* obj)
     else if (ObjTrigger_IsSet(obj) != 0)
     {
         mainSetBits(setup->collectedGameBit, 1);
-        (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(0, obj, -1);
     }
     else
     {

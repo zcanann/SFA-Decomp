@@ -123,10 +123,10 @@ typedef enum MapId
     MAP_ID_DRPUSHCART      = 0x6B, /* ObjType DR_PushCart */
     MAP_ID_DRLIFTPLAT      = 0x6C, /* ObjType DR_Platform */
     MAP_ID_DIM2STONEPILLAR = 0x6D, /* ObjType DIM2StonePi */
-    MAP_ID_BOSSDRAKORFLATR = 0x6E, /* ObjType WCPushBlock */
+    MAP_ID_BOSSDRAKORFLATR = 0x6E, /* WCPushBlock 0x7DF (DLL 239), blocks for the three switches */
     MAP_ID_WCBOUNCYCRATE   = 0x6F, /* ObjType WCBouncyCra */
-    MAP_ID_WCPUSHBLOCK     = 0x70, /* ObjType WCPushBlock */
-    MAP_ID_WCTEMPLELIFT    = 0x71, /* ObjType WCMoonTempl */
+    MAP_ID_WCPUSHBLOCK     = 0x70, /* WCPushBlock 0x515 (DLL 656), Sun and Moon Temple grids */
+    MAP_ID_WCTEMPLELIFT    = 0x71, /* WCMoonTempl and WCSunTemple */
     MAP_ID_KAMCOLUMN       = 0x72,
     MAP_ID_DBSTEPSTONE     = 0x73,
     MAP_ID_VFPPUSHBLOCK    = 0x74, /* ObjType VFP_Bobbing */

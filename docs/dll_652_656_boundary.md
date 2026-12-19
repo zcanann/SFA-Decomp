@@ -1,7 +1,7 @@
 # DLL 652 / 656 boundary and constant ownership
 
-The stored-cell distance test belongs at the start of WCPushBlock (656),
-following WCBouncyCra (652). Its only source caller is `wcpushblock_update`.
+`wcpushblock_isStartCellClear` is the first function in WCPushBlock (656),
+following WCBouncyCra (652). Its only caller is `wcpushblock_update`.
 Both numbered slots and generated source paths remain unchanged.
 
 The retail constant pools independently establish the boundary. Bouncy-crate
@@ -12,15 +12,14 @@ parameters, a conversion double, and the final `5.0f` literal complete that
 84-byte pool at `803E6DA4`. The previous split put the cell test in 652,
 claimed its margin there, and left the push-block parameters unowned.
 
-Moving the helper restores both natural pool starts without padding or
-compiler changes. The helper uses the existing `WCLevelContInterface`;
-the duplicate partial interface and cross-unit helper declaration are removed.
-Named constants are defined in retail order and read through their addresses
-to avoid additional anonymous literal copies.
+Both units emit their constant pools from ordinary float literals. The
+helper uses `WCLevelContInterface` to look up the block's starting cell
+and checks whether the player is clear of it before the block reappears.
 
-The push-block descriptor retains its proven early position. Its four tile
-tables complete the 84-byte `.data` section at EN `8032B004`; the following
-four zeros are natural linker alignment before WCLevelCont (653).
+The 84 bytes of push-block `.data` consist of a 56-byte descriptor at
+`8032AFB0` followed by the seven-entry jump table for `wcpushblock_update`
+at `8032AFE8`. The four zeros at `8032B004` align WCLevelCont (653), which
+owns the initial and solved tile grids starting at `8032B008`.
 
 | Version | Text boundary | Constant-pool boundary |
 | --- | --- | --- |

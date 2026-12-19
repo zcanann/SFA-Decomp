@@ -1,6 +1,7 @@
 #ifndef MAIN_OBJANIM_INTERNAL_H_
 #define MAIN_OBJANIM_INTERNAL_H_
 
+#include "game/objects/object_class.h"
 #include "game/objects/object_interface.h"
 #include "global.h"
 #include "main/vec_types.h"
@@ -299,7 +300,7 @@ typedef struct ObjAttachPoint {
 } ObjAttachPoint;
 
 typedef struct ObjTextureRuntimeSlot {
-    s32 textureId;
+    s32 frameFixed; /* Texture animation frame with eight fractional bits. */
     u8 pad04[4];
     s16 offsetS;
     s16 offsetT;
@@ -378,7 +379,7 @@ typedef struct ObjDef {
     u8 pad4C[0x4E - 0x4C];
     s16 hitboxFlags;
     s16 dllId;
-    s16 category;
+    s16 category; /* ObjectClassId */
     u8 pad54;
     s8 modelCount;
     s8 group8RegistrationCount;
@@ -541,7 +542,7 @@ typedef struct ObjAnimComponent {
     void* next;        /* 0x38: intrusive object-update list link, sorted by activeHitboxMode */
     f32 loadDistance;  /* 0x3C: wiki ObjInstance.loadDistance (same value as cullDistance2) */
     f32 cullDistance2; /* 0x40: wiki ObjInstance.cullDistance2 - camera-distance opacity term */
-    s16 classId;
+    s16 classId; /* ObjectClassId */
     s16 romDefNo;
     s16 defId;
     u8 pad4A[0x4C - 0x4A];
@@ -684,6 +685,7 @@ STATIC_ASSERT(sizeof(ObjHitVolumeRuntimeTransform) == 0x18);
 STATIC_ASSERT(sizeof(ObjHitVolumeRuntimeBounds) == 0x05);
 STATIC_ASSERT(sizeof(ObjTextureSlotDef) == 0x02);
 STATIC_ASSERT(sizeof(ObjTextureRuntimeSlot) == 0x10);
+STATIC_ASSERT(offsetof(ObjTextureRuntimeSlot, frameFixed) == 0x00);
 
 STATIC_ASSERT(sizeof(ObjDef) == 0x9C);
 STATIC_ASSERT(offsetof(ObjDef, avoidMinDistance) == 0x84);

@@ -464,7 +464,7 @@ int cfguardian_updateMain(GameObject* obj) {
         }
         break;
     case CFGUARDIAN_STATE_RELEASE_SEQUENCE: /* play the release sequence once */
-        (*gObjectTriggerInterface)->runSequence(2, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(2, obj, -1);
         mainSetBits(GAMEBIT_ITEM_CFPowerKey_Got, 1);
         state->questState = CFGUARDIAN_STATE_FLY_ESCAPE;
         break;
@@ -694,7 +694,7 @@ int cfguardian_updateMain(GameObject* obj) {
         }
         if (mainGetBit(GAMEBIT_TargetRelated04B7) != 0) {
             (*gCameraInterface)->setTarget(obj);
-            (*gObjectTriggerInterface)->runSequence(0xb, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0xb, obj, -1);
             mainSetBits(GAMEBIT_TargetRelated04B7, 0);
         }
         if (mainGetBit(GAMEBIT_SpellStoneRelated049A) != 0) {
@@ -707,7 +707,7 @@ int cfguardian_updateMain(GameObject* obj) {
         }
         if (mainGetBit(GAMEBIT_TargetRelated04B7) != 0) {
             (*gCameraInterface)->setTarget(obj);
-            (*gObjectTriggerInterface)->runSequence(0xa, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0xa, obj, -1);
             mainSetBits(GAMEBIT_TargetRelated04B7, 0);
         }
         if (mainGetBit(GAMEBIT_CFGUARDIAN_PARKED) != 0) {
@@ -745,7 +745,7 @@ int cfguardian_updateMain(GameObject* obj) {
             state->chatterPick += 1;
             if (pick != -1) {
                 state->chatterState = CFGUARDIAN_CHATTER_PLAYING;
-                (*gObjectTriggerInterface)->runSequence(pick, (void*)obj, -1);
+                (*gObjectTriggerInterface)->runSequence(pick, obj, -1);
             }
         }
     }
@@ -754,7 +754,7 @@ int cfguardian_updateMain(GameObject* obj) {
                                                         CFGUARDIAN_SEQUENCE_TABLE_ENTRY_COUNT, state->questState);
         if (sequenceChoices[0] != -1) {
             state->chatterState = CFGUARDIAN_CHATTER_PLAYING;
-            (*gObjectTriggerInterface)->runSequence(sequenceChoices[0], (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(sequenceChoices[0], obj, -1);
             mainSetBits(GAMEBIT_ITEM_WaterSpellStone1_902, 0);
         }
     }
@@ -897,7 +897,7 @@ void cfguardian_init(GameObject* obj, CfGuardianPlacement* placement) {
     dll_2E_setReattackDelay(&state->moveLib, 0x12c, 0x64);
     dll_2E_setMoveTables(&state->moveLib, &hitboxTemplateB, &hitboxTemplateA, 4);
     seqPairTablePrepare(gCfGuardianSeqStreamTable, CFGUARDIAN_SEQUENCE_TABLE_ENTRY_COUNT);
-    state->moveLib.modeBits |= 0x2;
+    state->moveLib.modeBits |= MOVELIB_STOP_WHEN_ALIGNED;
 }
 
 void cfguardian_release(void) {

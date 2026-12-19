@@ -330,7 +330,7 @@ void SH_LevelControl_runBloopEvent(GameObject* obj, ShLevelControlState* state) 
         if (((*gScreenTransitionInterface)->isFinished() != 0) &&
             ((((GameObject*)Obj_GetPlayerObject())->objectFlags & OBJECT_OBJFLAG_PARENT_SLACK) == 0)) {
             mainSetBits(GAMEBIT_ITEM_BigScarabBag_Got, 1);
-            (*gObjectTriggerInterface)->runSequence(3, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(3, obj, -1);
             state->bloopEventState = 4;
         }
         break;
@@ -340,7 +340,7 @@ void SH_LevelControl_runBloopEvent(GameObject* obj, ShLevelControlState* state) 
     case 5:
         if (((*gScreenTransitionInterface)->isFinished() != 0) &&
             ((((GameObject*)Obj_GetPlayerObject())->objectFlags & OBJECT_OBJFLAG_PARENT_SLACK) == 0)) {
-            (*gObjectTriggerInterface)->runSequence(2, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(2, obj, -1);
             state->bloopEventState = 6;
         }
         break;
@@ -607,7 +607,7 @@ void SH_LevelControl_update(GameObject* obj) {
                 buttonDisable(0, PAD_BUTTON_MENU);
                 player = Obj_GetPlayerObject();
                 if ((player->objectFlags & OBJECT_OBJFLAG_PARENT_SLACK) == 0) {
-                    (*gObjectTriggerInterface)->runSequence(7, (void*)obj, 0xffffffff);
+                    (*gObjectTriggerInterface)->runSequence(7, obj, 0xffffffff);
                     mainSetBits(GAMEBIT_SH_PushedSwitchInWell, 1);
                 }
             } else {
@@ -662,7 +662,7 @@ void SH_LevelControl_update(GameObject* obj) {
                 buttonDisable(0, PAD_BUTTON_MENU);
                 player = Obj_GetPlayerObject();
                 if ((player->objectFlags & OBJECT_OBJFLAG_PARENT_SLACK) == 0) {
-                    (*gObjectTriggerInterface)->runSequence(4, (void*)obj, 0xffffffff);
+                    (*gObjectTriggerInterface)->runSequence(4, obj, 0xffffffff);
                     mainSetBits(GAMEBIT_SH_Related0177, 1);
                 }
             }

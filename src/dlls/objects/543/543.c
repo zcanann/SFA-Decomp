@@ -194,7 +194,7 @@ void VFP_Platform_update(GameObject* obj)
     {
         if (mainGetBit(state->gameBitId) != 0)
         {
-            (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0, obj, -1);
         }
     }
     else

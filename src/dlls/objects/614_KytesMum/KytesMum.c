@@ -121,7 +121,7 @@ int kytesmum_updateQuestStateCallback(GameObject* obj, int unused, u8* arg)
     if (ObjTrigger_IsSet(obj) != 0)
     {
         obj->animEventCallback = kytesmum_idleCallback;
-        (*gObjectTriggerInterface)->runSequence(next, (void*)obj, -1);
+        (*gObjectTriggerInterface)->runSequence(next, obj, -1);
     }
     return 0;
 }
@@ -209,7 +209,7 @@ int kytesmum_updateNearPlayerCallback(GameObject* obj, int unused, u8* arg)
             buttonDisable(0, PAD_BUTTON_A);
             ((ObjHitsPriorityState*)obj->anim.hitReactState)->hitVolumePriority = 0xb;
             ((ObjHitsPriorityState*)obj->anim.hitReactState)->hitVolumeId = 4;
-            (*gObjectTriggerInterface)->runSequence(randomGetRange(0, 1), (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(randomGetRange(0, 1), obj, -1);
         }
     }
     if ((tricky != 0 && Vec_xzDistance(&obj->anim.worldPosX, &tricky->anim.worldPosX) < 40.0f) ||
@@ -240,7 +240,7 @@ int kytesmum_spawnInteractionCallback(GameObject* obj)
         buttonDisable(0, PAD_BUTTON_A);
         if ((*gGameUIInterface)->isAnyItemBeingUsed() == 0)
         {
-            (*gObjectTriggerInterface)->runSequence(0, (void*)obj, -1);
+            (*gObjectTriggerInterface)->runSequence(0, obj, -1);
         }
         return 0; /* callback always returns 0; the interacted path carries no result */
     }

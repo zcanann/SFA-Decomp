@@ -95,7 +95,7 @@ void dim2icefloe_update(GameObject* obj) {
                 obj->anim.localPosY = -(DIM2_ICE_FLOE_SINK_SPEED * timeDelta - obj->anim.localPosY);
                 if (obj->anim.localPosY < state->curve.sample[1]) {
                     ObjHits_DisableObject(obj);
-                    obj->objectFlags |= 0x100;
+                    obj->objectFlags |= OBJECT_OBJFLAG_INTERSECTION_LINES_DISABLED;
                     playerReleaseLedgeGrabOn(Obj_GetPlayerObject(), obj);
                 }
                 if (obj->anim.localPosY < state->curve.sample[1] - DIM2_ICE_FLOE_SINK_FREE_DISTANCE) {
